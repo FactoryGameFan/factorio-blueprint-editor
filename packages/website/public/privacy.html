@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Privacy - Factorio Blueprint Editor</title>
+        <link rel="icon" href="/favicon.png" />
+        <!--
+            What the site records about a visitor, for visitors. Keep it in step
+            with what is actually stored: packages/worker/wrangler.jsonc (the
+            observability comment says what a request log holds),
+            packages/worker/src/visitorCount.ts (the daily fingerprint), the
+            corsproxyHost log in packages/worker/src/index.ts, and the beacon in
+            packages/website/vite.config.js. Change the date at the bottom when
+            any of them changes.
+        -->
+        <style>
+            :root {
+                color-scheme: dark;
+            }
+            body {
+                margin: 0;
+                background: #1e1e1e;
+                color: #fff;
+                font-family: system-ui, sans-serif;
+                line-height: 1.55;
+            }
+            main {
+                max-width: 680px;
+                margin: 32px auto;
+                padding: 8px 24px 16px;
+                background: #303030;
+                border: 1px solid #888;
+                border-radius: 10px;
+            }
+            h1,
+            h2 {
+                color: #ffe6c0;
+            }
+            h2 {
+                font-size: 1.1em;
+                margin-top: 1.6em;
+            }
+            a {
+                color: #ffe6c0;
+            }
+            code {
+                font-size: 0.95em;
+            }
+            .updated {
+                color: #ccc;
+                font-size: 0.9em;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Privacy</h1>
+            <p>
+                This page says what fbe.factorygamefan.com records when you use it, where it is
+                kept, and for how long.
+            </p>
+
+            <h2>Your blueprints</h2>
+            <p>
+                The editor runs in your browser. A blueprint you open, edit or share stays there.
+                Share links put it after a <code>#</code> in the address, and your browser never
+                sends that part to a server.
+            </p>
+            <p>
+                Two kinds of link are different. A link to a blueprint hosted on another site
+                (<code>source=https://...</code>) is fetched for you through Cloudflare, and the
+                site logs which website it came from, but not the address of the blueprint. A GitHub
+                gist link makes your browser ask GitHub for it directly.
+            </p>
+            <p>
+                The G key opens the
+                <a href="https://oilfieldplanner.factorygamefan.com/oil-field">oil field planner</a
+                >, a separate site with the same owner. It also gets the blueprint after a
+                <code>#</code>, so no server sees it.
+            </p>
+
+            <h2>Request logs</h2>
+            <p>
+                Like any web server, the site's host, Cloudflare, logs each request to the page and
+                each blueprint it fetches for you. A log entry holds your IP address, the rough
+                location Cloudflare matches to it (country, region, city, postal code and map
+                coordinates), your network provider, and the headers your browser sends, such as its
+                name and language. Anything after a <code>?</code> in the address is left out.
+            </p>
+            <p>
+                The logs delete themselves after 7 days. Only the site's owner can read them, and
+                they are used to keep the site working and to see how much it is used.
+            </p>
+
+            <h2>Counting visitors</h2>
+            <p>
+                Each visitor is counted once a day. To tell a repeat visit from a new one, the site
+                keeps a one-way hash of your IP address, browser name, language and the date for 24
+                hours. The count itself stores nothing about you.
+            </p>
+            <p>
+                Cloudflare Web Analytics also counts page views and load times. It sets no cookies.
+            </p>
+
+            <h2>On your own device</h2>
+            <p>
+                Your settings, keybinds and quickbar are saved in your browser's local storage.
+                Clearing this site's data in your browser removes them.
+            </p>
+
+            <h2>What the site does not do</h2>
+            <p>
+                It sets no cookies, shows no ads, and sells or shares nothing. Cloudflare, which
+                hosts the site, is the only other party that handles these records.
+            </p>
+
+            <h2>Questions</h2>
+            <p>
+                Ask on
+                <a href="https://github.com/FactoryGameFan/factorio-blueprint-editor/issues"
+                    >GitHub</a
+                >. Back to the <a href="/">editor</a>.
+            </p>
+
+            <p class="updated">Last updated 2026-11-28.</p>
+        </main>
+    </body>
+</html>
