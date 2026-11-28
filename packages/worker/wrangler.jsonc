@@ -108,6 +108,9 @@
         made here put it in the fragment, which never reaches the Worker
         (sourceParams.ts, #570); this covers the links other sites build.
         `$workers.event.path` is unaffected, so the counts above still work.
+        /corsproxy's target is in the query too, so the Worker logs the
+        target's hostname alone as `corsproxyHost` (src/index.ts), about one
+        extra log event per proxied request.
     */
     // Stack traces in Workers Logs then name src/*.ts lines, not the bundle's.
     "upload_source_maps": true,
