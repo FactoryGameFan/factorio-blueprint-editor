@@ -89,12 +89,32 @@
         $0.60 per million past the included 20 million, so this stays free
         while invocations track the page-view count. If they climb back toward
         the pre-scoping figure, drop this to 0.1 rather than pay for volume.
+
+        What an invocation log holds, because it is more than the counts above
+        need. Read from one 2026-11-27 event: the full request URL and every
+        request header, so the visitor's IP address (cf-connecting-ip and
+        x-real-ip) and User-Agent, plus Cloudflare's guess at their city,
+        postal code, latitude and longitude, and network (ASN). Workers Logs
+        keeps that for 7 days, readable only from this Cloudflare account.
+        That is an ordinary web server access log, and it is kept on purpose:
+        the per-path counts, outcomes and CPU tails behind #312 come from
+        these records, and Workers Logs has no switch that drops the IP alone
+        (Wrangler 4.156 offers only `invocation_logs: false`, which drops the
+        whole record).
+
+        The query string is redacted. 8,337 of the 8,511 requests to / on
+        2026-11-27 carried `?source=`, nearly all a link to a blueprint hosted
+        elsewhere, and a visit's blueprint has no use in a log. Share links
+        made here put it in the fragment, which never reaches the Worker
+        (sourceParams.ts, #570); this covers the links other sites build.
+        `$workers.event.path` is unaffected, so the counts above still work.
     */
     // Stack traces in Workers Logs then name src/*.ts lines, not the bundle's.
     "upload_source_maps": true,
     "observability": {
         "enabled": true,
         "head_sampling_rate": 1,
+        "redact_query_string": true,
     },
     /*
         Unique-visitor counting. src/visitorCount.ts defines what "unique" means
