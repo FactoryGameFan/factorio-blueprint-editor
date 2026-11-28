@@ -330,3 +330,35 @@ describe('/corsproxy answers 502 for a redirect it cannot use', () => {
         expect(calls).toHaveLength(1)
     })
 })
+
+/*
+    Workers Logs redacts the query string, which is where the target travels,
+    so the handler logs the target's hostname itself (#673). Only the
+    hostname: the path and query name the blueprint, and a refused target is
+    caller-chosen text, so neither may reach the log.
+*/
+describe('the proxy logs its target host and nothing more', () => {
+    it('logs the hostname of an accepted target, without its path or query', async () => {
+        stubUpstreams({ 'https://example.com/bp?id=secret-blueprint': { status: 200, body: 'ok' } })
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+        try {
+            const response = await proxy('https://example.com/bp?id=secret-blueprint')
+            expect(response.status).toBe(200)
+            expect(log.mock.calls).toEqual([[{ corsproxyHost: 'example.com' }]])
+        } finally {
+            log.mockRestore()
+        }
+    })
+
+    it('logs nothing for a refused target', async () => {
+        stubUpstreams({})
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+        try {
+            const response = await proxy('http://localhost/anything')
+            expect(response.status).toBeGreaterThanOrEqual(400)
+            expect(log).not.toHaveBeenCalled()
+        } finally {
+            log.mockRestore()
+        }
+    })
+})

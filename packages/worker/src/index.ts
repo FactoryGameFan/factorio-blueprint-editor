@@ -147,6 +147,18 @@ async function handleCorsProxy(request: Request, requestUrl: URL, env: Env): Pro
     const verdict = checkProxyTarget(requestUrl.searchParams.get('url'), requestUrl.hostname)
     if (!verdict.ok) return textResponse(verdict.status, verdict.reason)
 
+    /*
+        Which site was asked for, and nothing else. Workers Logs redacts the
+        query string (wrangler.jsonc), and the target is in it, so without this
+        line the logs could no longer say which sites the proxy serves - the
+        question #312 asked, answered on 2026-11-28 as 61% factorioprints.xyz
+        and 38% www.factorio.school. The hostname only, never the path or query
+        that name the blueprint, and only once the target has passed
+        checkProxyTarget, so a refused caller cannot write arbitrary text here.
+        Query it as `corsproxyHost`.
+    */
+    console.log({ corsproxyHost: verdict.url.hostname })
+
     return proxyHop(request.method, verdict.url, requestUrl, 0)
 }
 
