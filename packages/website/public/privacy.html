@@ -68,6 +68,12 @@
                 sends that part to a server.
             </p>
             <p>
+                An older kind of link puts the blueprint itself after a <code>?</code> instead
+                (<code>?source=</code> followed by the blueprint). Opening one sends the blueprint
+                to Cloudflare with the page request. The logs below leave it out, but it does leave
+                your browser.
+            </p>
+            <p>
                 Two kinds of link are different. A link to a blueprint hosted on another site
                 (<code>source=https://...</code>) is fetched for you through Cloudflare, and the
                 site logs which website it came from, but not the address of the blueprint. A GitHub
@@ -100,7 +106,10 @@
                 hours. The count itself stores nothing about you.
             </p>
             <p>
-                Cloudflare Web Analytics also counts page views and load times. It sets no cookies.
+                Cloudflare Web Analytics also counts page views and load times. It set no cookies
+                when this page was written. Cloudflare keeps its full records for 7 days, then a
+                summary of about a tenth of them for longer, and the site's owner can see the last
+                six months. That summary is not deleted with the request logs above.
             </p>
 
             <h2>On your own device</h2>
