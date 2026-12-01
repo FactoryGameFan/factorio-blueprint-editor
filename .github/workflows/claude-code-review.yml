@@ -23,8 +23,12 @@ jobs:
     # secrets to a fork's code. Do not reach for it here: every outside
     # contribution to this repo arrives from a fork.
     #
-    # In-repo branches, Renovate's included, still run.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Renovate's pull requests are skipped: they started about 360 reviews a
+    # month across Eric's repos, each billed to his subscription, and the
+    # Saturday dependency run reads and checks them anyway (Eric, 2026-11-30).
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'renovate[bot]'
 
     runs-on: ubuntu-latest
     permissions:
@@ -44,9 +48,10 @@ jobs:
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # Renovate and CodeRabbit can both trigger this workflow. The action
-          # refuses any non-human actor unless it is listed here, and it fails
-          # in seconds, before it ever reads the diff.
+          # CodeRabbit can trigger this workflow (Renovate's pull requests are
+          # skipped by the job's `if:`). The action refuses any non-human actor
+          # unless it is listed here, and it fails in seconds, before it ever
+          # reads the diff.
           #
           # coderabbitai[bot] is listed even though CodeRabbit has never OPENED
           # a pull request in this org. The action checks the TRIGGERING actor,
@@ -62,7 +67,7 @@ jobs:
           # any external App invoke this action with a prompt it controls. Note
           # the variable is the weaker spot: editing this line takes a PR, a
           # diff and a review, while setting the variable takes none of them.
-          allowed_bots: "${{ vars.CLAUDE_ALLOWED_BOTS || 'renovate[bot],coderabbitai[bot]' }}"
+          allowed_bots: "${{ vars.CLAUDE_ALLOWED_BOTS || 'coderabbitai[bot]' }}"
           plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
           plugins: 'code-review@claude-code-plugins'
           prompt: '/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
