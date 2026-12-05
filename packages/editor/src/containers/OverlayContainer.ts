@@ -234,12 +234,10 @@ export class OverlayContainer extends Container {
                 }
 
                 for (const connection of fb.pipe_connections) {
-                    if (
-                        !(
-                            connection.connection_type === undefined ||
-                            connection.connection_type === 'normal'
-                        )
-                    )
+                    if (!(
+                        connection.connection_type === undefined ||
+                        connection.connection_type === 'normal'
+                    ))
                         continue
                     /*
                         Factorio 2.1 moved hide_connection_info from the fluid box,

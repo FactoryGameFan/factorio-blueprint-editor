@@ -566,12 +566,10 @@ export class BlueprintAlignment extends Container {
             this.m_PositionDirty = false
         }
         // Same rule for Grid position's own flag, for the same reason.
-        if (
-            !(
-                preserveFocused &&
-                (isFocused(this.m_GridPosXInput) || isFocused(this.m_GridPosYInput))
-            )
-        ) {
+        if (!(
+            preserveFocused &&
+            (isFocused(this.m_GridPosXInput) || isFocused(this.m_GridPosYInput))
+        )) {
             this.m_GridPositionDirty = false
         }
 

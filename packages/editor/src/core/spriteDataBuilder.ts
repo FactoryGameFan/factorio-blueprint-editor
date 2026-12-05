@@ -442,12 +442,9 @@ function generateCovers(e: EntityWithOwnerPrototype, data: IDrawData): readonly 
         }
         if (!fb.pipe_covers) continue
         for (const connection of fb.pipe_connections) {
-            if (
-                !(
-                    connection.connection_type === undefined ||
-                    connection.connection_type === 'normal'
-                )
-            )
+            if (!(
+                connection.connection_type === undefined || connection.connection_type === 'normal'
+            ))
                 continue
 
             const { dir, offset } = fluidConnection(connection, data.dir, data.mirror)
