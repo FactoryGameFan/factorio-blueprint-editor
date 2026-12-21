@@ -132,11 +132,19 @@ runs:
         # the new pair installed each of them in an ubuntu:24.04 container with
         # the same result as the old pair (that image needs libatomic1 added for
         # vp's Node 26; the GitHub runner image already has it).
+        #
+        # Both rotated again by 2026-12-17, failing every job on every branch.
+        # The served files are byte-identical to upstream: install.sh at
+        # 13e96bd4 (#3776), whose whole diff masks credentials in URLs before
+        # printing an error, and install-legacy.sh at 39cc9409 (#3821), the same
+        # one-line template change as before, pnpm@10.34.9 to pnpm@10.34.10. The
+        # pinned 1.9.0 has npm provenance, and the new pair installed it in an
+        # ubuntu:24.04 container.
         curl -fsSL https://vite.plus -o vp-install.sh
         curl -fsSL https://viteplus.dev/install-legacy.sh -o install-legacy.sh
         printf '%s\n' \
-          "5d360005c321fedb48d5a6dafb4e22e6ffc8d5a03e1b3aa3d7ee1c88f9ced3a9  vp-install.sh" \
-          "eb8fce7adae8b8d1b7d328129c67ce09ed5f285a43b9630ee2307606ad742ab9  install-legacy.sh" \
+          "f201b225fbbecca99e351d92b75f1c1c42d94783c86f7616dcee576fcd6b7dc1  vp-install.sh" \
+          "68ab89ca78631044e56e9d05b8b91ae1cbb910fbb7c843f6e9fee3cb874dd6c6  install-legacy.sh" \
           | sha256sum -c -
         VP_HOME="$HOME/.vite-plus" VP_NODE_MANAGER=yes bash vp-install.sh
         # From 1.x the installer looks for a package manager already on PATH,
