@@ -945,6 +945,11 @@ export class BlueprintContainer extends Container {
         return this.overlayContainer.unpairedMarkerEntities
     }
 
+    /** How many underground lines are drawn. See tests/paste-underground-line.spec.ts. */
+    public get undergroundLineCount(): number {
+        return this.overlayContainer.undergroundLineCount
+    }
+
     /** Whether an entity's selection box is drawn as blocked. See tests/persistent-selection.spec.ts. */
     public selectionHighlightBlocked(entityNumber: number): boolean {
         return this.overlayContainer.selectionHighlightBlocked(entityNumber)

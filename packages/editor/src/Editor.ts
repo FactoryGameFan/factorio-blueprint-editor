@@ -249,6 +249,14 @@ export class Editor {
     }
 
     /**
+     * How many underground lines are drawn, for the hovered entity or a paste
+     * preview. See tests/paste-underground-line.spec.ts.
+     */
+    public get undergroundLineCount(): number {
+        return G.BPC.undergroundLineCount
+    }
+
+    /**
      * `History.revision`. A group move or mirror has to be *one* undo step, and
      * counting transactions is the only way a spec can tell one from two - the
      * end state of the entities is the same either way. See

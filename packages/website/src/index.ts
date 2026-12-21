@@ -783,6 +783,7 @@ const testApi = {
     historyRevision: () => editor.historyRevision,
     infoOverlayVisible: () => editor.infoOverlayVisible,
     markedUnpairedUndergrounds: () => editor.unpairedUndergroundMarkers,
+    undergroundLineCount: () => editor.undergroundLineCount,
     /*
         Where an entity sits on screen, so a spec can put the pointer on it.
         Hovering is the only way into EDIT, and that is the entry point for

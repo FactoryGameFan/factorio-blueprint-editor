@@ -709,6 +709,14 @@ export class OverlayContainer extends Container {
             .sort((a, b) => a - b)
     }
 
+    /**
+     * How many underground lines are drawn, for the hovered entity or a paste
+     * preview. See tests/paste-underground-line.spec.ts.
+     */
+    public get undergroundLineCount(): number {
+        return this.undergroundLines.children.length
+    }
+
     public createEntityInfo(entity: Entity, position: IPoint): Container | undefined {
         try {
             const entityInfo = OverlayContainer.createEntityInfo(entity, position)
