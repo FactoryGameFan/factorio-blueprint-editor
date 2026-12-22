@@ -172,3 +172,58 @@ test('R turns a loaded train and undo turns it back', async ({ page }) => {
         westDigest
     )
 })
+
+/*
+    The pointer finds a train where it is drawn (#554). Its tiles followed
+    `direction`, which a blueprint does not give, so an east-west train was
+    found only above and below its rail, and its rail everywhere else.
+*/
+test('a loaded train is hovered along its rail and not beside it', async ({ page }) => {
+    const RAILS = [-9, -7, -5, -3, -1, 1, 3, 5, 7, 9]
+    await suppressOverlays(page)
+    await waitForEditor(page)
+    await loadBlueprint(
+        page,
+        encode({
+            item: 'blueprint',
+            version: version(2, 0, 55),
+            entities: [
+                ...RAILS.map((x, i) => ({
+                    entity_number: i + 1,
+                    name: 'straight-rail',
+                    position: { x, y: 1 },
+                    direction: 4,
+                })),
+                {
+                    entity_number: 11,
+                    name: 'locomotive',
+                    position: { x: 0, y: 1 },
+                    orientation: 0.75,
+                },
+            ],
+        })
+    )
+
+    const at = (id: number): Promise<{ x: number; y: number } | undefined> =>
+        page.evaluate(n => window.__fbe_test.entityScreenPosition(n), id)
+    const [first, last, train] = [await at(1), await at(10), await at(11)]
+    if (!first || !last || !train) throw new Error('the blueprint did not load')
+    const tile = (last.x - first.x) / 18
+
+    const hoveredAt = async (dx: number, dy: number): Promise<number | undefined> => {
+        await page.mouse.move(train.x + dx * tile, train.y + dy * tile)
+        return page.evaluate(() => window.__fbe_test.hoveredEntityNumber())
+    }
+
+    for (const dy of [-0.5, 0.5]) {
+        for (const dx of [-2.5, -0.5, 0.5, 2.5]) {
+            expect(await hoveredAt(dx, dy), `(${dx}, ${dy})`).toBe(11)
+        }
+        // the rail carries on past both ends of the train
+        expect(await hoveredAt(-4.5, dy)).toBeLessThan(11)
+        expect(await hoveredAt(4.5, dy)).toBeLessThan(11)
+    }
+    // above and below the rail, inside the old north-south tiles
+    expect(await hoveredAt(0.5, -2)).toBeUndefined()
+    expect(await hoveredAt(0.5, 2)).toBeUndefined()
+})

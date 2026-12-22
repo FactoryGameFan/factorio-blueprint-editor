@@ -214,7 +214,9 @@ export class EntitySprite extends Sprite {
 
         if ((spriteData as any) === SPRITE_GENERATION_FAILED || spriteData.length === 0) {
             const fdEntity = FD.entities[entity.name]
-            const size = fdEntity ? getEntitySize(fdEntity, entity.direction || 0) : { x: 1, y: 1 }
+            const size = fdEntity
+                ? getEntitySize(fdEntity, entity.direction || 0, entity.orientation)
+                : { x: 1, y: 1 }
             const unknown = new UnknownEntitySprite(
                 entity.name,
                 position || entity.position || { x: 0, y: 0 },

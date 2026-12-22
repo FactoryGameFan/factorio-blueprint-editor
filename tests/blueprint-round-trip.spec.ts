@@ -218,7 +218,7 @@ const EXPECTED = {
     wires: 49257,
     icons: 970,
     threw: 0,
-    positionChecksum: -44090321,
+    positionChecksum: -44099329,
     modelPositionChecksum: -63924553,
     // #336 preserves previously discarded metadata. Removing only those two
     // fields reproduces the prior hash; all geometry and counts above hold.
@@ -235,8 +235,14 @@ const EXPECTED = {
     // moves both position checksums by the same -2153. That is 154 wagons going
     // back up half a tile (-14 each) and one locomotive going back an eighth of
     // a tile (+3); no other entity's place relative to the rest changed.
-    serializedHash: -502419837,
-    withoutMetadataHash: 1241538244,
+    //
+    // #554 gave an east-west train its east-west footprint, which moves the
+    // centre an export is measured from. Six train blueprints now export 2 tiles
+    // over: 51 entities in x (-24 each) and 139 in y (-56 each), which is all of
+    // the -9008 in positionChecksum. modelPositionChecksum holds, because
+    // loading does not read a train's size.
+    serializedHash: 1190176113,
+    withoutMetadataHash: 1655051570,
     parameterBlueprints: 97,
     stockConnectionBlueprints: 28,
 }

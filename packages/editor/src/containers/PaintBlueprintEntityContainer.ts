@@ -127,7 +127,7 @@ export class PaintBlueprintEntityContainer {
     /** Planned against the destination grid before any entity in this paste is placed. */
     public planPlacement(): BlueprintEntityPlacement {
         const position = this.entityPosition
-        const direction = this.entity.direction
+        const { direction, orientation } = this.entity
         const grid = this.bpc.bp.entityPositionGrid
 
         const replacement = grid.checkFastReplaceableGroup(this.entity.name, direction, position)
@@ -136,11 +136,12 @@ export class PaintBlueprintEntityContainer {
         const rotated = grid.checkSameEntityAndDifferentDirection(
             this.entity.name,
             direction,
-            position
+            position,
+            orientation
         )
         if (rotated) return { type: 'rotate' }
 
-        return grid.isAreaAvailable(this.entity.name, position, direction)
+        return grid.isAreaAvailable(this.entity.name, position, direction, orientation)
             ? { type: 'create' }
             : { type: 'blocked' }
     }
@@ -169,7 +170,8 @@ export class PaintBlueprintEntityContainer {
             const entity = this.bpc.bp.entityPositionGrid.checkSameEntityAndDifferentDirection(
                 this.entity.name,
                 direction,
-                position
+                position,
+                this.entity.orientation
             )
             if (entity) entity.direction = direction
             return undefined

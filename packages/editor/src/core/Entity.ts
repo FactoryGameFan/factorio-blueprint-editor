@@ -294,7 +294,7 @@ export class Entity extends EventEmitter<EntityEvents> {
 
     /** Entity size */
     public get size(): IPoint {
-        return getEntitySize(this.entityData, this.direction)
+        return getEntitySize(this.entityData, this.direction, this.orientation)
     }
 
     /** Entity position */
@@ -387,7 +387,7 @@ export class Entity extends EventEmitter<EntityEvents> {
                         grid.removeTileData(
                             this,
                             this.position,
-                            getEntitySize(this.entityData, oldValue ?? 0)
+                            getEntitySize(this.entityData, oldValue ?? 0, this.orientation)
                         )
                         grid.setTileData(this)
                         this.emit('direction')
@@ -1614,10 +1614,12 @@ export class Entity extends EventEmitter<EntityEvents> {
     private rotateDir(ccw: boolean): number {
         if (!this.canBeRotated) return this.direction
         const pr = this.possibleRotations
+        // The prototype's own size: a train on a diagonal covers a square, and
+        // still has to turn by half to stay on its rail.
+        const size = getEntitySize(this.entityData)
         return pr[
             (pr.indexOf(this.direction) +
-                (this.size.x !== this.size.y || this.type === 'underground-belt' ? 2 : 1) *
-                    (ccw ? 3 : 1)) %
+                (size.x !== size.y || this.type === 'underground-belt' ? 2 : 1) * (ccw ? 3 : 1)) %
                 pr.length
         ]
     }
