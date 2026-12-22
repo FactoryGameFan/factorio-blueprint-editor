@@ -339,7 +339,7 @@ export class PaintEntityContainer extends PaintContainer {
             position
         )
         if (snEnt) {
-            snEnt.direction = direction
+            snEnt.turnTo(direction)
             return
         }
 

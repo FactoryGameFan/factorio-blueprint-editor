@@ -1315,8 +1315,12 @@ export class BlueprintContainer extends Container {
                 this.withDeferredSort(() => {
                     for (let i = 0; i < flipped.length; i++) {
                         const { entity, copy } = flipped[i]
-                        // position and direction together: the grid needs both (see relocate)
-                        entity.relocate(targets[i].position, targets[i].direction)
+                        // position and heading together: the grid needs both (see relocate)
+                        entity.relocate(
+                            targets[i].position,
+                            targets[i].direction,
+                            targets[i].orientation
+                        )
                         entity.splitterInputPriority = copy.splitterInputPriority
                         entity.splitterOutputPriority = copy.splitterOutputPriority
                         entity.mirror = copy.mirror

@@ -1,6 +1,11 @@
 import util from '../common/util'
 import { IPoint } from '../types'
-import FD, { getEntitySize, isRollingStock, isUndergroundBelt } from './factorioData'
+import FD, {
+    getEntitySize,
+    isRollingStock,
+    isUndergroundBelt,
+    rollingStockHeading,
+} from './factorioData'
 import { Blueprint } from './Blueprint'
 import { Entity } from './Entity'
 import { IEntityConnectionPoint } from './WireConnections'
@@ -42,6 +47,13 @@ const stackingSize = (entity: Entity): number => {
     const { x, y } = entity.size
     return x * y
 }
+
+/** `direction` says nothing about a loaded train, which reads 0 whichever way it faces. */
+const facesTheSameWay = (entity: Entity, direction: number, orientation?: number): boolean =>
+    isRollingStock(entity.entityData)
+        ? rollingStockHeading(entity.orientation, entity.direction) ===
+          rollingStockHeading(orientation, direction)
+        : entity.direction === direction
 
 /** Moves X and Y to top left corner from middle (anchor 0.5 0.5 => 0 0) */
 const processArea = (area: IArea): IArea => ({
@@ -797,7 +809,7 @@ export class PositionGrid {
             !entity ||
             pos.x !== entity.position.x ||
             pos.y !== entity.position.y ||
-            entity.direction === direction
+            facesTheSameWay(entity, direction, orientation)
         ) {
             return undefined
         }

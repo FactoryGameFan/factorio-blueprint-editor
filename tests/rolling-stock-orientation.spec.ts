@@ -227,3 +227,89 @@ test('a loaded train is hovered along its rail and not beside it', async ({ page
     expect(await hoveredAt(0.5, -2)).toBeUndefined()
     expect(await hoveredAt(0.5, 2)).toBeUndefined()
 })
+
+async function screenPositionOf(page: Page, n: number): Promise<{ x: number; y: number }> {
+    const at = await page.evaluate(id => window.__fbe_test.entityScreenPosition(id), n)
+    if (!at) throw new Error(`no entity ${n}`)
+    return at
+}
+
+/** Drags from one car to the other, which is how both ways of picking a group start. */
+async function dragAcrossTrain(page: Page, key: 'Alt' | 'Control'): Promise<void> {
+    const from = await screenPositionOf(page, 1)
+    const to = await screenPositionOf(page, 2)
+    await page.mouse.move(from.x, from.y)
+    await page.keyboard.down(key)
+    await page.mouse.down()
+    await page.mouse.move(to.x, to.y, { steps: 4 })
+    await page.mouse.up()
+    await page.keyboard.up(key)
+}
+
+/*
+    Turning a group (#552). The game reads `orientation` and ignores a
+    `direction` beside it, so a rotated paste that turned only `direction` was
+    imported facing the old way, sideways to its rotated rails.
+*/
+test('a rotated paste of a loaded train turns it', async ({ page }) => {
+    await suppressOverlays(page)
+    await waitForEditor(page)
+    await loadBlueprint(
+        page,
+        encode({
+            item: 'blueprint',
+            version: version(2, 0, 55),
+            entities: [
+                {
+                    entity_number: 1,
+                    name: 'locomotive',
+                    position: { x: 0, y: 0 },
+                    orientation: 0.75,
+                },
+                {
+                    entity_number: 2,
+                    name: 'cargo-wagon',
+                    position: { x: 8, y: 0 },
+                    orientation: 0.75,
+                },
+                // far out, so the view has room for the paste
+                { entity_number: 3, name: 'wooden-chest', position: { x: -20.5, y: -20.5 } },
+                { entity_number: 4, name: 'wooden-chest', position: { x: 28.5, y: 20.5 } },
+            ],
+        })
+    )
+    const [west] = await page.evaluate(() => window.__fbe_test.spriteDataTally().locomotive)
+
+    const from = await screenPositionOf(page, 1)
+    const to = await screenPositionOf(page, 2)
+    const tile = (to.x - from.x) / 8
+    await dragAcrossTrain(page, 'Control')
+    await page.keyboard.press('KeyR')
+    // clear of the original on every side
+    await page.mouse.move((from.x + to.x) / 2, from.y + 10 * tile, { steps: 4 })
+    await page.mouse.down()
+    await page.mouse.up()
+
+    expect(await exportedOrientations(page)).toEqual([0.75, 0.75, undefined, undefined, 0, 0])
+    const drawn = await page.evaluate(() => window.__fbe_test.spriteDataTally().locomotive)
+    expect(drawn).toHaveLength(2)
+    expect(drawn.filter(digest => digest === west)).toHaveLength(1)
+})
+
+test('Shift+F mirrors a loaded train, in one undo step', async ({ page }) => {
+    await suppressOverlays(page)
+    await waitForEditor(page)
+    await loadBlueprint(page, WEST_TRAIN)
+    const one = await screenPositionOf(page, 1)
+
+    await dragAcrossTrain(page, 'Alt')
+    // off the train, so nothing is hovered or carried
+    await page.mouse.move(one.x, one.y + 200)
+    await page.keyboard.press('Shift+KeyF')
+    expect(await exportedOrientations(page)).toEqual([0.25, 0.25])
+
+    await page.keyboard.down('Control')
+    await page.keyboard.press('KeyZ')
+    await page.keyboard.up('Control')
+    expect(await exportedOrientations(page)).toEqual([0.75, 0.75])
+})

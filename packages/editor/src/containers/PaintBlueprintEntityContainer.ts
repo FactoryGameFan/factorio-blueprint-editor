@@ -173,7 +173,7 @@ export class PaintBlueprintEntityContainer {
                 position,
                 this.entity.orientation
             )
-            if (entity) entity.direction = direction
+            if (entity) entity.turnTo(direction, this.entity.orientation)
             return undefined
         }
 

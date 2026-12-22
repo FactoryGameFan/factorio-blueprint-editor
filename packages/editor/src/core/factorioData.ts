@@ -824,6 +824,11 @@ export function rollingStockHeading(orientation: number | undefined, dir: number
     return Number.isFinite(orientation) ? (orientation as number) : dir / 16
 }
 
+/** An orientation as the game writes it, from 0 up to but not including 1. */
+export function wrapTurn(orientation: number): number {
+    return ((orientation % 1) + 1) % 1
+}
+
 /**
  * The tiles rolling stock covers: the box around its collision box once that is
  * turned to `heading`. It is the usual 2x6 or 6x2 at a cardinal. On a diagonal
