@@ -718,7 +718,9 @@ against the CSP in `packages/website/public/_headers` that permits them.
   turn. The frame order and the diagonal projection come from data.json and
   the `RotatedSprite` docs, checked in the editor but never against the game's
   own render. R on one entity turns `orientation` with `direction`, in one
-  undo step. Rotating or flipping a selection or a paste does not (#552). The
+  undo step, and rotating or flipping a selection or a paste turns it the way
+  the game does (#552): a quarter turn, or a plain mirror read out of the
+  game's own code, since a flip needs a player to measure. The
   position-grid footprint follows the same heading (#554). On a diagonal it is
   the rectangle around the train, so it also claims corner tiles the train does
   not reach. A wagon on a whole-tile position holds 5 tiles where the game

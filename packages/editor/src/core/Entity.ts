@@ -23,6 +23,9 @@ import FD, {
     getCircuitConnector,
     getWireConnectionPoint,
     getEntitySize,
+    isRollingStock,
+    rollingStockHeading,
+    wrapTurn,
     getModule,
     getPossibleRotations,
     isCraftingMachine,
@@ -348,14 +351,20 @@ export class Entity extends EventEmitter<EntityEvents> {
      * wrongly - and undo runs them in the other order, so no ordering fixes
      * it. The direction step below lifts the cells laid with the old
      * footprint and lays the new one, and reads the old footprint from the
-     * value history hands back so it is right on undo as well.
+     * value history hands back so it is right on undo as well. An
+     * `orientation`, which rolling stock is sized from, works the same way.
      */
-    public relocate(position: IPoint, direction: number = this.m_rawEntity.direction ?? 0): void {
+    public relocate(
+        position: IPoint,
+        direction: number = this.m_rawEntity.direction ?? 0,
+        orientation: number | undefined = this.m_rawEntity.orientation
+    ): void {
         // Raw on both sides: the `direction` getter answers for an electric pole
         // from its wires, and a move must not write that onto the entity.
         const moves = !util.areObjectsEquivalent(this.m_rawEntity.position, position)
         const turns = (this.m_rawEntity.direction ?? 0) !== direction
-        if (!moves && !turns) return
+        const turnsOrientation = this.m_rawEntity.orientation !== orientation
+        if (!moves && !turns && !turnsOrientation) return
 
         this.m_BP.history.transaction(undefined, () => {
             if (moves) {
@@ -388,6 +397,21 @@ export class Entity extends EventEmitter<EntityEvents> {
                             this,
                             this.position,
                             getEntitySize(this.entityData, oldValue ?? 0, this.orientation)
+                        )
+                        grid.setTileData(this)
+                        this.emit('direction')
+                    })
+                    .commit()
+            }
+            if (turnsOrientation) {
+                this.m_BP.history
+                    .updateValue(this.m_rawEntity, 'orientation', orientation, 'Change orientation')
+                    .onDone((_newValue, oldValue) => {
+                        const grid = this.m_BP.entityPositionGrid
+                        grid.removeTileData(
+                            this,
+                            this.position,
+                            getEntitySize(this.entityData, this.direction, oldValue)
                         )
                         grid.setTileData(this)
                         this.emit('direction')
@@ -1543,6 +1567,9 @@ export class Entity extends EventEmitter<EntityEvents> {
         const direction = this.constrainDirection((this.direction + (ccw ? 12 : 4)) % 16)
         const updatedRawEntity: IEntity = { ...this.m_rawEntity, position, direction }
         if (direction === 0) delete updatedRawEntity.direction
+        if (this.orientation !== undefined) {
+            updatedRawEntity.orientation = wrapTurn(this.orientation + (ccw ? -0.25 : 0.25))
+        }
 
         return new Entity(updatedRawEntity, this.m_BP)
     }
@@ -1607,6 +1634,11 @@ export class Entity extends EventEmitter<EntityEvents> {
         // everywhere else; see usesMirroring.
         if (usesMirroring(this.entityData) && !this.mirror) updatedRawEntity.mirror = true
         else delete updatedRawEntity.mirror
+        // A plain mirror, front and back not swapped. Read out of the game's
+        // EntityToBeBuiltSettings::prepare, the same in 2.0.77 and 2.1.28.
+        if (this.orientation !== undefined) {
+            updatedRawEntity.orientation = wrapTurn((vertical ? 0.5 : 1) - this.orientation)
+        }
 
         return new Entity(updatedRawEntity, this.m_BP)
     }
@@ -1671,11 +1703,27 @@ export class Entity extends EventEmitter<EntityEvents> {
             .updateValue(
                 this.m_rawEntity,
                 'orientation',
-                (((orientation + turns) % 1) + 1) % 1,
+                wrapTurn(orientation + turns),
                 'Change orientation'
             )
             .onDone(() => this.emit('direction'))
             .commit()
+    }
+
+    /**
+     * Turns the entity where it stands to face the way something pasted or
+     * painted onto it does. A loaded train is drawn and exported by its
+     * `orientation`, so writing `direction` alone would change nothing.
+     */
+    public turnTo(direction: number, orientation?: number): void {
+        if (isRollingStock(this.entityData)) {
+            // Left without an orientation when neither has one, as the editor places it.
+            const oriented = orientation !== undefined || this.orientation !== undefined
+            const heading = oriented ? rollingStockHeading(orientation, direction) : undefined
+            this.relocate(this.position, direction, heading)
+        } else {
+            this.direction = direction
+        }
     }
 
     public canPasteSettings(sourceEntity: Entity): boolean {
