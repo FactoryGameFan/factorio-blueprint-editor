@@ -253,6 +253,11 @@ export interface FbeTestApi {
      */
     markedUnpairedUndergrounds: () => number[]
     /**
+     * How many underground lines are drawn, for the hovered entity or a paste
+     * preview. See tests/paste-underground-line.spec.ts.
+     */
+    undergroundLineCount: () => number
+    /**
      * Where the entity sits in client coordinates - the space a synthetic
      * pointer move takes - or undefined if the loaded blueprint has no such
      * entity. Hovering one is the only way into EDIT.

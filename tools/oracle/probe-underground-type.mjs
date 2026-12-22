@@ -40,6 +40,9 @@ if (v.length !== 3) {
 const MOD_FACTORIO_VERSION = `${v[0]}.${v[1]}`
 const BP_VERSION = v[0] * 2 ** 48 + v[1] * 2 ** 32 + v[2] * 2 ** 16
 
+// 2.1 split `LuaEntity.neighbours` up, and reading the old name throws there.
+const PARTNER = v[0] > 2 || v[1] >= 1 ? 'underground_belt_neighbour' : 'neighbours'
+
 const encode = blueprint =>
     `0${deflateSync(Buffer.from(JSON.stringify({ blueprint }))).toString('base64')}`
 
@@ -129,7 +132,7 @@ script.on_init(function()
     row.built = {}
     local area = {{0, y - 2}, {20, y + 2}}
     for _, e in pairs(surface.find_entities_filtered{area = area, type = "underground-belt"}) do
-      local partner = e.neighbours
+      local partner = e.${PARTNER}
       row.built[#row.built + 1] = {
         x = e.position.x,
         direction = e.direction,
