@@ -20,6 +20,7 @@ import FD, {
     getEntitySize,
     getModuleInventoryIndex,
     hasModuleFunctionality,
+    isRollingStock,
 } from './factorioData'
 import { Entity } from './Entity'
 import { IConnection, WireConnections } from './WireConnections'
@@ -278,9 +279,20 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
                     data.entities.map(e => {
                         const direction = (e.direction || 0) * dirMult
                         let position = util.sumprod(e.position, offset)
-                        // Approximate position of placeable_off_grid entities (i.e. landmines)
-                        if (FD.entities[e.name]?.flags?.includes('placeable-off-grid')) {
-                            const e_size = getEntitySize(FD.entities[e.name])
+                        /*
+                            Approximate position of placeable_off_grid entities (i.e. landmines).
+                            Rolling stock carries the flag too and must keep the position it
+                            came with: a wagon is 5 tiles long and the game writes its centre on
+                            a whole number, so this moved it half a tile, and the game builds
+                            nothing for a wagon that far across its rail (#573, measured in
+                            tools/oracle/fixtures/rolling-stock-position.json).
+                        */
+                        const prototype = FD.entities[e.name]
+                        if (
+                            prototype?.flags?.includes('placeable-off-grid') &&
+                            !isRollingStock(prototype)
+                        ) {
+                            const e_size = getEntitySize(prototype)
                             const size = util.rotatePointBasedOnDir(
                                 [e_size.x / 2, e_size.y / 2],
                                 direction

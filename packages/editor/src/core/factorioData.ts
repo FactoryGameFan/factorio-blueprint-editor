@@ -789,6 +789,20 @@ export function getMaxWireDistance(e: EntityWithOwnerPrototype): number {
     }
 }
 
+/** Whether an entity runs on rails: a locomotive or any kind of wagon. */
+export function isRollingStock(e: EntityWithOwnerPrototype): boolean {
+    switch (e.type) {
+        case 'artillery-wagon':
+        case 'cargo-wagon':
+        case 'fluid-wagon':
+        case 'infinity-cargo-wagon':
+        case 'locomotive':
+            return true
+        default:
+            return false
+    }
+}
+
 export function mapBoundingBox(bb: BoundingBox): [[number, number], [number, number]] {
     const mapP = (p: MapPosition): [number, number] =>
         Array.isArray(p) ? [p[0], p[1]] : [p.x, p.y]

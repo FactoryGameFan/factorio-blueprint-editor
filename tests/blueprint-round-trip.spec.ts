@@ -218,8 +218,8 @@ const EXPECTED = {
     wires: 49257,
     icons: 970,
     threw: 0,
-    positionChecksum: -44088168,
-    modelPositionChecksum: -63922400,
+    positionChecksum: -44090321,
+    modelPositionChecksum: -63924553,
     // #336 preserves previously discarded metadata. Removing only those two
     // fields reproduces the prior hash; all geometry and counts above hold.
     //
@@ -230,8 +230,13 @@ const EXPECTED = {
     // #574 corrects the exported version to 2.0.45.0. Restoring only the old
     // version stamp reproduces (-1287764038, 447347803); all counts and both
     // position checksums remain unchanged.
-    serializedHash: 1975569770,
-    withoutMetadataHash: 1053138571,
+    //
+    // #573 stopped the load from snapping rolling stock to the tile grid, which
+    // moves both position checksums by the same -2153. That is 154 wagons going
+    // back up half a tile (-14 each) and one locomotive going back an eighth of
+    // a tile (+3); no other entity's place relative to the rest changed.
+    serializedHash: -502419837,
+    withoutMetadataHash: 1241538244,
     parameterBlueprints: 97,
     stockConnectionBlueprints: 28,
 }
