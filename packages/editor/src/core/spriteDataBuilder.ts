@@ -59,6 +59,7 @@ import FD, {
     getEnergySource,
     getCircuitConnector,
     getEntitySize,
+    rollingStockHeading,
     getFluidBoxes,
     isCraftingMachine,
     pipeConnectionIndex,
@@ -1281,18 +1282,16 @@ function draw_artillery_turret(
     }
 }
 /**
- * Rolling stock faces any of 256 ways, not one of 16. A blueprint says which
- * with `orientation` and gives no `direction`; the editor's own placements and
- * the synthetic test blueprints give a `direction` and no `orientation`, which
- * is the same heading at a sixteenth of a turn per step.
+ * Rolling stock faces any of 256 ways, not one of 16. `rollingStockHeading`
+ * says which, for the drawing here and for the tiles in `getEntitySize`.
  */
 function rollingStockLayers(
     pictures: RollingStockRotatedSlopedGraphics,
     data: IDrawData
 ): readonly SpriteData[] {
-    const orientation = data.orientation ?? data.dir / 16
+    const heading = rollingStockHeading(data.orientation, data.dir)
     const { rotated } = pictures
-    return (rotated.layers ?? [rotated]).map(l => rotatedSpriteFrame(l, orientation))
+    return (rotated.layers ?? [rotated]).map(l => rotatedSpriteFrame(l, heading))
 }
 function draw_artillery_wagon(
     e: ArtilleryWagonPrototype

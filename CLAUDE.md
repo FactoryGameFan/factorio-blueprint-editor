@@ -718,9 +718,12 @@ against the CSP in `packages/website/public/_headers` that permits them.
   turn. The frame order and the diagonal projection come from data.json and
   the `RotatedSprite` docs, checked in the editor but never against the game's
   own render. R on one entity turns `orientation` with `direction`, in one
-  undo step. Nothing else does: the position-grid footprint still follows
-  `direction`, so an east-west train keeps its north-south box, and rotating
-  or flipping a selection or a paste leaves `orientation` where it was.
+  undo step. Rotating or flipping a selection or a paste does not (#552). The
+  position-grid footprint follows the same heading (#554). On a diagonal it is
+  the rectangle around the train, so it also claims corner tiles the train does
+  not reach. A wagon on a whole-tile position holds 5 tiles where the game
+  blocks 6. In a shared cell a train sorts above its rail, as the game selects
+  it.
 - Planet, space-location and quality icons draw from `FD.spaceLocations` and
   `FD.qualities` (#652), which the exporter writes with only the fields an icon
   needs. `F.CreateIcon` looks them up by name alone, which is safe because no

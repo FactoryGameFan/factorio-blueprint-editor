@@ -1210,6 +1210,7 @@ export class BlueprintContainer extends Container {
             entity,
             position: { x: entity.position.x + delta.x, y: entity.position.y + delta.y },
             direction: entity.direction,
+            orientation: entity.orientation,
         }))
     }
 
@@ -1301,6 +1302,7 @@ export class BlueprintContainer extends Container {
             entity,
             position: { x: copy.position.x + centre.x, y: copy.position.y + centre.y },
             direction: copy.rawEntity.direction ?? 0,
+            orientation: copy.orientation,
         }))
         if (!this.canRelocateGroup(targets)) {
             G.logger({ text: 'The mirrored selection does not fit.', type: 'warning' })

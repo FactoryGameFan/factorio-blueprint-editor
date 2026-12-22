@@ -813,7 +813,42 @@ export function mapBoundingBox(bb: BoundingBox): [[number, number], [number, num
     }
 }
 
-export function getEntitySize(e: EntityWithOwnerPrototype, dir: number = 0): IPoint {
+/**
+ * Which way rolling stock faces, as a fraction of a clockwise turn from north.
+ *
+ * A blueprint says it with `orientation` and gives no `direction`; the editor's
+ * own placements give a `direction` and no `orientation`. The schema only
+ * warns, so an `orientation` that is not a number is read as absent.
+ */
+export function rollingStockHeading(orientation: number | undefined, dir: number): number {
+    return Number.isFinite(orientation) ? (orientation as number) : dir / 16
+}
+
+/**
+ * The tiles rolling stock covers: the box around its collision box once that is
+ * turned to `heading`. It is the usual 2x6 or 6x2 at a cardinal. On a diagonal
+ * the grid can only hold the rectangle around the train, so that one also
+ * claims corner tiles the train does not reach.
+ */
+function getRollingStockSize(e: EntityWithOwnerPrototype, heading: number): IPoint {
+    const bb = mapBoundingBox(need(e, 'collision_box'))
+    const w = Math.abs(bb[0][0]) + Math.abs(bb[1][0])
+    const h = Math.abs(bb[0][1]) + Math.abs(bb[1][1])
+    const cos = Math.abs(Math.cos(2 * Math.PI * heading))
+    const sin = Math.abs(Math.sin(2 * Math.PI * heading))
+    // cos and sin are not quite 0 at a cardinal, which would round up a tile
+    const tiles = (n: number): number => Math.ceil(n - 1e-9)
+    return { x: tiles(cos * w + sin * h), y: tiles(sin * w + cos * h) }
+}
+
+/** `orientation` matters for rolling stock only; see `rollingStockHeading`. */
+export function getEntitySize(
+    e: EntityWithOwnerPrototype,
+    dir: number = 0,
+    orientation?: number
+): IPoint {
+    if (isRollingStock(e)) return getRollingStockSize(e, rollingStockHeading(orientation, dir))
+
     const bb = mapBoundingBox(need(e, 'collision_box'))
     const w = e.tile_width || Math.ceil(Math.abs(bb[0][0]) + Math.abs(bb[1][0]))
     const h = e.tile_height || Math.ceil(Math.abs(bb[0][1]) + Math.abs(bb[1][1]))

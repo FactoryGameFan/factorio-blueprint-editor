@@ -1,6 +1,6 @@
 import util from '../common/util'
 import { IPoint } from '../types'
-import FD, { getEntitySize, isUndergroundBelt } from './factorioData'
+import FD, { getEntitySize, isRollingStock, isUndergroundBelt } from './factorioData'
 import { Blueprint } from './Blueprint'
 import { Entity } from './Entity'
 import { IEntityConnectionPoint } from './WireConnections'
@@ -24,6 +24,23 @@ export interface GroupRelocation {
     entity: Entity
     position: IPoint
     direction: number
+    /** Rolling stock only: its heading there, which `direction` does not carry. */
+    orientation?: number
+}
+
+/**
+ * How much room an entity takes for the purpose of stacking a cell: the smallest
+ * is on top, which is what the pointer finds.
+ *
+ * Rolling stock is far bigger than the rail it stands on, so by size alone the
+ * rail would hide all of it. The game picks the train (selection priority 50
+ * against 45), so it counts as smaller than any rail, the smallest of which is
+ * 4 tiles, and still bigger than a one-tile signal or gate.
+ */
+const stackingSize = (entity: Entity): number => {
+    if (isRollingStock(entity.entityData)) return 3
+    const { x, y } = entity.size
+    return x * y
 }
 
 /** Moves X and Y to top left corner from middle (anchor 0.5 0.5 => 0 0) */
@@ -392,13 +409,9 @@ export class PositionGrid {
                     const entityNumbers = [
                         entity.entityNumber,
                         ...(typeof cell === 'number' ? [cell] : cell),
-                    ]
-                        // Sort entities by their size
-                        .sort((a, b) => {
-                            const sA = this.entityAt(a).size
-                            const sB = this.entityAt(b).size
-                            return sB.x * sB.y - sA.x * sA.y
-                        })
+                    ].sort(
+                        (a, b) => stackingSize(this.entityAt(b)) - stackingSize(this.entityAt(a))
+                    )
 
                     this.grid.set(key, entityNumbers)
                 } else {
@@ -452,7 +465,12 @@ export class PositionGrid {
 
     public canMoveTo(entity: Entity, newPosition: IPoint): boolean {
         this.removeTileData(entity)
-        const spaceAvalible = this.isAreaAvailable(entity.name, newPosition, entity.direction)
+        const spaceAvalible = this.isAreaAvailable(
+            entity.name,
+            newPosition,
+            entity.direction,
+            entity.orientation
+        )
         this.setTileData(entity)
         return spaceAvalible
     }
@@ -474,8 +492,8 @@ export class PositionGrid {
      */
     public canGroupRelocate(targets: readonly GroupRelocation[]): boolean {
         const group = new Set(targets.map(t => t.entity))
-        return targets.every(({ entity, position, direction }) =>
-            this.isAreaAvailable(entity.name, position, direction, group)
+        return targets.every(({ entity, position, direction, orientation }) =>
+            this.isAreaAvailable(entity.name, position, direction, orientation, group)
         )
     }
 
@@ -532,10 +550,11 @@ export class PositionGrid {
         name: string,
         pos: IPoint,
         direction = 0,
+        orientation?: number,
         ignore?: ReadonlySet<Entity>
     ): boolean {
         const placed = { name, type: FD.entities[name].type }
-        const size = getEntitySize(FD.entities[name], direction)
+        const size = getEntitySize(FD.entities[name], direction, orientation)
 
         const straightRails: Entity[] = []
         const halfDiagonalRails: Entity[] = []
@@ -753,7 +772,8 @@ export class PositionGrid {
     public checkSameEntityAndDifferentDirection(
         name: string,
         direction: number,
-        pos: IPoint
+        pos: IPoint,
+        orientation?: number
     ): Entity | undefined {
         if (
             name === 'legacy-straight-rail' ||
@@ -762,7 +782,7 @@ export class PositionGrid {
         )
             return undefined
 
-        const size = getEntitySize(FD.entities[name], direction)
+        const size = getEntitySize(FD.entities[name], direction, orientation)
         const area = {
             x: pos.x,
             y: pos.y,

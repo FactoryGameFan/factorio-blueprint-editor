@@ -309,7 +309,10 @@ const EXPECTED: {
     },
     values: {
         assemblerHasFluidInputs: { false: 347654, true: 3208 },
-        canBeRotated: { false: 103908, true: 246954 },
+        // Moved by 33 when an east-west train got its east-west footprint (#554):
+        // 117 entities the old tiles overlapped can turn now, and 84, all but
+        // one of them rails, share a tile with the train and cannot.
+        canBeRotated: { false: 103875, true: 246987 },
         directionType: { input: 14389, output: 14406, undefined: 322067 },
         filterMode: { blacklist: 139, whitelist: 350723 },
         // The same 151 infinity chests as acceptedFilters.
