@@ -17,7 +17,8 @@ class Book {
     private _active: Blueprint | undefined
     private _activeIndex: number
     private readonly blueprints: IBlueprintBookEntry[]
-    // Export bakes this into positions; re-importing recentres them and loses it.
+    // Export bakes this into positions; re-importing recentres them and loses it,
+    // except on a page that keeps its own origin.
     private readonly gridPositionOffsets = new Map<number, IPoint>()
 
     private readonly label?: string
@@ -108,7 +109,9 @@ class Book {
         */
         const blueprint = getBlueprintAtFlattenedActiveIndex(this.blueprints, next)
         const bp = new Blueprint(structuredClone(blueprint))
-        bp.gridPositionOffset = this.gridPositionOffsets.get(next) ?? { x: 0, y: 0 }
+        if (!bp.keepsSourceOrigin) {
+            bp.gridPositionOffset = this.gridPositionOffsets.get(next) ?? { x: 0, y: 0 }
+        }
         // Restoring book state is not a user edit to undo.
         bp.history.reset()
         this._activeIndex = next

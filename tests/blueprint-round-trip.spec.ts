@@ -218,7 +218,7 @@ const EXPECTED = {
     wires: 49257,
     icons: 970,
     threw: 0,
-    positionChecksum: -44099329,
+    positionChecksum: 118858881,
     modelPositionChecksum: -63924553,
     // #336 preserves previously discarded metadata. Removing only those two
     // fields reproduces the prior hash; all geometry and counts above hold.
@@ -241,8 +241,14 @@ const EXPECTED = {
     // over: 51 entities in x (-24 each) and 139 in y (-56 each), which is all of
     // the -9008 in positionChecksum. modelPositionChecksum holds, because
     // loading does not read a train's size.
-    serializedHash: 1190176113,
-    withoutMetadataHash: 1655051570,
+    //
+    // #693 keeps the coordinates of a blueprint that uses absolute snapping,
+    // where the export used to centre it. That is 326 of these blueprints, 323
+    // of which used to move. Compared one by one with their source strings, all
+    // 326 now export every entity and tile exactly where it was, landmines
+    // aside. modelPositionChecksum holds, because loading did not change.
+    serializedHash: -326939381,
+    withoutMetadataHash: 1475994860,
     parameterBlueprints: 97,
     stockConnectionBlueprints: 28,
 }

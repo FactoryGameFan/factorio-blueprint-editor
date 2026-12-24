@@ -206,6 +206,19 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
      */
     private readonly gridPositionOffsetStore: { gridPositionOffset?: IPoint } = {}
 
+    /**
+     * Where the origin of a blueprint loaded with absolute snapping landed on
+     * the canvas, which an export then measures from. The game puts such a
+     * blueprint on the map by its own coordinates, so centring it instead
+     * builds it on other tiles (#693, tools/oracle/fixtures/blueprint-snap-
+     * origin.json). Undefined for any other blueprint: the game centres those
+     * itself, whatever their coordinates are.
+     *
+     * Set by how the blueprint was loaded and not by the mode it is in now, so
+     * switching the mode never moves what "Grid position" shows.
+     */
+    private readonly sourceOrigin: IPoint | undefined
+
     private m_nextEntityNumber = 1
 
     /**
@@ -235,6 +248,7 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
             }
 
             const offset = getOffset(data)
+            if (data['snap-to-grid'] && data['absolute-snapping']) this.sourceOrigin = offset
 
             if (data.tiles) {
                 this.tiles = new OurMap(
@@ -1097,11 +1111,17 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
             .commit()
     }
 
-    /** `getCenter()` plus the rail-parity nudge `serialize()` and
-     * `getGridPositionDisplay()` both need - split out so the display method
-     * can match what an export would actually centre on without duplicating
-     * the parity arm. */
+    /** Whether an export keeps the coordinates the blueprint was loaded with. */
+    public get keepsSourceOrigin(): boolean {
+        return this.sourceOrigin !== undefined
+    }
+
+    /** The point `serialize()` and `getGridPositionDisplay()` both measure
+     * from: the blueprint's own origin where that has to be kept, or else
+     * `getCenter()` plus the rail-parity nudge. */
     private computeExportCenter(): IPoint {
+        if (this.sourceOrigin) return { ...this.sourceOrigin }
+
         const center = this.getCenter()
         const firstRailPos = this.getFirstRailRelatedEntityPos()
 

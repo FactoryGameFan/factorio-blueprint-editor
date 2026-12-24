@@ -387,6 +387,9 @@ Key files:
   `blueprints[active_index]` is the wrong lookup and can be out of range
   entirely. An active slot that holds nothing is legal and means the first
   blueprint. Measured in the shipped binary; `Book.ts` carries the citation.
+- An export keeps the coordinates of a blueprint loaded with absolute snapping,
+  because the game builds it by them, and centres any other, which the game
+  centres itself (#693, `tools/oracle/fixtures/blueprint-snap-origin.json`).
 - Entity accessors preserve the distinction between absent values and empty or
   zero values. Tests in `entity-accessors.spec.ts` pin this behavior.
 - Logistic filter writes must retain unknown sections and per-filter quality,
