@@ -148,7 +148,9 @@
                 "import_from": {
                     "type": "string"
                 }
-            }
+            },
+            "dependencies": { "quality": ["comparator"] },
+            "$comment": "import_stack returns -1 for a quality without a comparator, measured on 2.0.77 and 2.1.28 (issue #503, tools/oracle/fixtures/filter-quality.json)"
         },
         "LogisticSection": {
             "type": "object",
@@ -342,7 +344,9 @@
                 "comparator": {
                     "$ref": "blueprintSchema.json#/definitions/ComparatorString"
                 }
-            }
+            },
+            "dependencies": { "quality": ["comparator"] },
+            "$comment": "import_stack returns -1 for a quality without a comparator, measured on 2.0.77 and 2.1.28 (issue #503, tools/oracle/fixtures/filter-quality.json)"
         },
         "icons": {
             "type": "array",

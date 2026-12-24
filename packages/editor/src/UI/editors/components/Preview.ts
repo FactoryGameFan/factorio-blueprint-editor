@@ -45,6 +45,7 @@ export class Preview extends Container {
         this.m_Preview = this.generatePreview()
 
         // Attach events
+        this.onEntityChange('quality', this.onEntityChanged)
         this.onEntityChange('recipe', this.onEntityChanged)
         this.onEntityChange('modules', this.onEntityChanged)
         this.onEntityChange('filters', this.onEntityChanged)

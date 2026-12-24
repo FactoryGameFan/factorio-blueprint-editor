@@ -180,6 +180,7 @@ export class EntityContainer {
         this.m_Entity.on('position', onPositionChange)
         this.m_Entity.on('modules', onModulesChange)
 
+        this.m_Entity.on('quality', this.redrawEntityInfo)
         this.m_Entity.on('filters', this.redrawEntityInfo)
         this.m_Entity.on('inserterStackSize', onInserterStackSizeChange)
         this.m_Entity.on('splitterInputPriority', this.redrawEntityInfo)
@@ -199,6 +200,7 @@ export class EntityContainer {
             this.m_Entity.off('position', onPositionChange)
             this.m_Entity.off('modules', onModulesChange)
 
+            this.m_Entity.off('quality', this.redrawEntityInfo)
             this.m_Entity.off('filters', this.redrawEntityInfo)
             this.m_Entity.off('inserterStackSize', onInserterStackSizeChange)
             this.m_Entity.off('splitterInputPriority', this.redrawEntityInfo)
@@ -528,6 +530,8 @@ export class EntityContainer {
     private readonly redrawEntityInfo = (): void => {
         if (
             this.entityInfo !== undefined ||
+            // Any entity can carry one, whatever its type.
+            this.m_Entity.quality !== undefined ||
             this.m_Entity.moduleSlots !== 0 ||
             this.m_Entity.type === 'splitter' ||
             isCraftingMachine(this.m_Entity.entityData) ||

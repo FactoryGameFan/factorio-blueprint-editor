@@ -862,6 +862,10 @@ const testApi = {
         stays because it says them directly, without a dialog layout in between.
     */
     entityFilters: (entityNumber: number) => entityOf(entityNumber).filters,
+    // No dialog can set a quality yet (#503).
+    setEntityQuality: (entityNumber: number, quality: string | undefined) => {
+        entityOf(entityNumber).quality = quality
+    },
     setEntityFilters: (
         entityNumber: number,
         list: { index: number; name: string | undefined; count?: number }[] | undefined
@@ -1028,11 +1032,16 @@ const testApi = {
         toLocal, since the overlay built here is never on stage and its world
         transforms are never computed. Nothing in the overlay rotates, so
         position and scale are the whole transform.
+
+        `live` reads the overlay on screen instead of building one, for a spec
+        that asks whether an edit redrew it. Its frames are not from the centre.
     */
-    qualityBadgeFrames: (entityNumber: number) => {
+    qualityBadgeFrames: (entityNumber: number, live = false) => {
         const entity = bp.entities.get(entityNumber)
         if (entity === undefined) return undefined
-        const info = OverlayContainer.createEntityInfo(entity, { x: 0, y: 0 })
+        const info = live
+            ? EntityContainer.containerOf(entityNumber).liveEntityInfo
+            : OverlayContainer.createEntityInfo(entity, { x: 0, y: 0 })
         const out: { quality: string; x: number; y: number; size: number }[] = []
         const walk = (node: Container, ox: number, oy: number, scale: number): void => {
             for (const child of node.children) {

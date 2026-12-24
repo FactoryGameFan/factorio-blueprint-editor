@@ -1,0 +1,509 @@
+{
+    "issue": 503,
+    "binary": "Version: 2.0.77 (build 84539, linux64, headless)",
+    "paste": [
+        {
+            "target": "requester-chest",
+            "quality": "normal",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "iron-plate",
+                    "quality": "normal",
+                    "comparator": "=",
+                    "count": 75
+                },
+                {
+                    "index": 2,
+                    "name": "copper-cable",
+                    "quality": "normal",
+                    "comparator": "=",
+                    "count": 225
+                }
+            ]
+        },
+        {
+            "target": "requester-chest",
+            "quality": "rare",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "iron-plate",
+                    "quality": "rare",
+                    "comparator": "=",
+                    "count": 75
+                },
+                {
+                    "index": 2,
+                    "name": "copper-cable",
+                    "quality": "rare",
+                    "comparator": "=",
+                    "count": 225
+                }
+            ]
+        },
+        {
+            "target": "requester-chest",
+            "quality": "legendary",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "iron-plate",
+                    "quality": "legendary",
+                    "comparator": "=",
+                    "count": 75
+                },
+                {
+                    "index": 2,
+                    "name": "copper-cable",
+                    "quality": "legendary",
+                    "comparator": "=",
+                    "count": 225
+                }
+            ]
+        },
+        {
+            "target": "buffer-chest",
+            "quality": "normal",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "iron-plate",
+                    "quality": "normal",
+                    "comparator": "=",
+                    "count": 75
+                },
+                {
+                    "index": 2,
+                    "name": "copper-cable",
+                    "quality": "normal",
+                    "comparator": "=",
+                    "count": 225
+                }
+            ]
+        },
+        {
+            "target": "buffer-chest",
+            "quality": "rare",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "iron-plate",
+                    "quality": "rare",
+                    "comparator": "=",
+                    "count": 75
+                },
+                {
+                    "index": 2,
+                    "name": "copper-cable",
+                    "quality": "rare",
+                    "comparator": "=",
+                    "count": 225
+                }
+            ]
+        },
+        {
+            "target": "buffer-chest",
+            "quality": "legendary",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "iron-plate",
+                    "quality": "legendary",
+                    "comparator": "=",
+                    "count": 75
+                },
+                {
+                    "index": 2,
+                    "name": "copper-cable",
+                    "quality": "legendary",
+                    "comparator": "=",
+                    "count": 225
+                }
+            ]
+        },
+        {
+            "target": "storage-chest",
+            "quality": "normal",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "target": "storage-chest",
+            "quality": "rare",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "target": "storage-chest",
+            "quality": "legendary",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "target": "fast-inserter",
+            "quality": "normal",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "iron-plate",
+                    "quality": "normal",
+                    "comparator": "="
+                },
+                {
+                    "index": 2,
+                    "name": "copper-cable",
+                    "quality": "normal",
+                    "comparator": "="
+                }
+            ]
+        },
+        {
+            "target": "fast-inserter",
+            "quality": "rare",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "iron-plate",
+                    "quality": "rare",
+                    "comparator": "="
+                },
+                {
+                    "index": 2,
+                    "name": "copper-cable",
+                    "quality": "rare",
+                    "comparator": "="
+                }
+            ]
+        },
+        {
+            "target": "fast-inserter",
+            "quality": "legendary",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "iron-plate",
+                    "quality": "legendary",
+                    "comparator": "="
+                },
+                {
+                    "index": 2,
+                    "name": "copper-cable",
+                    "quality": "legendary",
+                    "comparator": "="
+                }
+            ]
+        }
+    ],
+    "imports": [
+        {
+            "shape": "splitter",
+            "fields": "bare",
+            "entity": {
+                "entity_number": 1,
+                "name": "splitter",
+                "position": {
+                    "x": 1,
+                    "y": 0.5
+                },
+                "filter": {
+                    "name": "iron-plate"
+                }
+            },
+            "code": 0
+        },
+        {
+            "shape": "splitter",
+            "fields": "complete",
+            "entity": {
+                "entity_number": 1,
+                "name": "splitter",
+                "position": {
+                    "x": 1,
+                    "y": 0.5
+                },
+                "filter": {
+                    "name": "iron-plate",
+                    "quality": "rare",
+                    "comparator": "="
+                }
+            },
+            "code": 0
+        },
+        {
+            "shape": "splitter",
+            "fields": "no comparator",
+            "entity": {
+                "entity_number": 1,
+                "name": "splitter",
+                "position": {
+                    "x": 1,
+                    "y": 0.5
+                },
+                "filter": {
+                    "name": "iron-plate",
+                    "quality": "rare"
+                }
+            },
+            "code": -1
+        },
+        {
+            "shape": "inserter",
+            "fields": "bare",
+            "entity": {
+                "entity_number": 1,
+                "name": "fast-inserter",
+                "position": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "use_filters": true,
+                "filters": [
+                    {
+                        "index": 1,
+                        "name": "iron-plate"
+                    }
+                ]
+            },
+            "code": 0
+        },
+        {
+            "shape": "inserter",
+            "fields": "complete",
+            "entity": {
+                "entity_number": 1,
+                "name": "fast-inserter",
+                "position": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "use_filters": true,
+                "filters": [
+                    {
+                        "index": 1,
+                        "name": "iron-plate",
+                        "quality": "rare",
+                        "comparator": "="
+                    }
+                ]
+            },
+            "code": 0
+        },
+        {
+            "shape": "inserter",
+            "fields": "no comparator",
+            "entity": {
+                "entity_number": 1,
+                "name": "fast-inserter",
+                "position": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "use_filters": true,
+                "filters": [
+                    {
+                        "index": 1,
+                        "name": "iron-plate",
+                        "quality": "rare"
+                    }
+                ]
+            },
+            "code": -1
+        },
+        {
+            "shape": "request",
+            "fields": "bare",
+            "entity": {
+                "entity_number": 1,
+                "name": "requester-chest",
+                "position": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "request_filters": {
+                    "sections": [
+                        {
+                            "index": 1,
+                            "filters": [
+                                {
+                                    "index": 1,
+                                    "count": 10,
+                                    "name": "iron-plate"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            "code": 0
+        },
+        {
+            "shape": "request",
+            "fields": "complete",
+            "entity": {
+                "entity_number": 1,
+                "name": "requester-chest",
+                "position": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "request_filters": {
+                    "sections": [
+                        {
+                            "index": 1,
+                            "filters": [
+                                {
+                                    "index": 1,
+                                    "count": 10,
+                                    "name": "iron-plate",
+                                    "quality": "rare",
+                                    "comparator": "="
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            "code": 0
+        },
+        {
+            "shape": "request",
+            "fields": "no comparator",
+            "entity": {
+                "entity_number": 1,
+                "name": "requester-chest",
+                "position": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "request_filters": {
+                    "sections": [
+                        {
+                            "index": 1,
+                            "filters": [
+                                {
+                                    "index": 1,
+                                    "count": 10,
+                                    "name": "iron-plate",
+                                    "quality": "rare"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            "code": -1
+        },
+        {
+            "shape": "signal",
+            "fields": "bare",
+            "entity": {
+                "entity_number": 1,
+                "name": "constant-combinator",
+                "position": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "control_behavior": {
+                    "sections": {
+                        "sections": [
+                            {
+                                "index": 1,
+                                "filters": [
+                                    {
+                                        "index": 1,
+                                        "count": 5,
+                                        "name": "iron-plate"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "code": 0
+        },
+        {
+            "shape": "signal",
+            "fields": "complete",
+            "entity": {
+                "entity_number": 1,
+                "name": "constant-combinator",
+                "position": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "control_behavior": {
+                    "sections": {
+                        "sections": [
+                            {
+                                "index": 1,
+                                "filters": [
+                                    {
+                                        "index": 1,
+                                        "count": 5,
+                                        "name": "iron-plate",
+                                        "quality": "rare",
+                                        "comparator": "="
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "code": 0
+        },
+        {
+            "shape": "signal",
+            "fields": "no comparator",
+            "entity": {
+                "entity_number": 1,
+                "name": "constant-combinator",
+                "position": {
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "control_behavior": {
+                    "sections": {
+                        "sections": [
+                            {
+                                "index": 1,
+                                "filters": [
+                                    {
+                                        "index": 1,
+                                        "count": 5,
+                                        "name": "iron-plate",
+                                        "quality": "rare"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "code": -1
+        }
+    ]
+}
