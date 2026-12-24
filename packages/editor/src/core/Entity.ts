@@ -577,10 +577,26 @@ export class Entity extends EventEmitter<EntityEvents> {
 
     /**
      * The recipe's quality as the blueprint stores it, undefined when it is left
-     * out. Read-only, like `quality`: drawn as a badge on the recipe icon.
+     * out. Drawn as a badge on the recipe icon. No editor sets it (#503), but
+     * paste settings carries it.
      */
     public get recipeQuality(): string | undefined {
         return this.m_rawEntity.recipe_quality
+    }
+
+    /**
+     * For `pasteSettings`, where the game takes the source's recipe quality along
+     * with its recipe, even onto a machine already set to that recipe
+     * (tools/oracle/fixtures/copy-recipe-quality.json). Emits `recipe`, which is
+     * what redraws the icon the badge sits on.
+     */
+    private writeRecipeQuality(quality: string | undefined): void {
+        if (this.recipeQuality === quality) return
+
+        this.m_BP.history
+            .updateValue(this.m_rawEntity, 'recipe_quality', quality, 'Change recipe quality')
+            .onDone(() => this.emit('recipe', this.recipe))
+            .commit()
     }
 
     /** Recipes this entity can accept */
@@ -1800,6 +1816,9 @@ export class Entity extends EventEmitter<EntityEvents> {
                         ? sourceEntity.recipe
                         : undefined
                 this.recipe = tRecipe
+                this.writeRecipeQuality(
+                    tRecipe === undefined ? undefined : sourceEntity.recipeQuality
+                )
             }
 
             // PASTE DIRECTION (only for type assembling_machine)

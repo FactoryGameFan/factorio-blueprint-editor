@@ -64,6 +64,7 @@ This is the part that saves time, and it is not "open a disassembler":
 | `probe-pole-autoconnect-edges.mjs`   | Auto-wiring's tie order, power-switch copper, and mixed pole types (#343)     |
 | `probe-mirroring.mjs`                | What `mirror` moves on an entity, what a flip does to it, and import (#612)   |
 | `probe-infinity-chest-modes.mjs`     | How 2.1 stores an infinity chest's logistic mode and requests (#611)          |
+| `probe-copy-recipe-quality.mjs`      | Whether a settings paste carries a recipe's quality (#503)                    |
 | `probe-rolling-stock-position.mjs`   | Whether a train half a tile off its place on the rail still builds (#573)     |
 | `probe-rolling-stock-direction.mjs`  | Which way a train faces when its string gives a `direction` (#551)            |
 
