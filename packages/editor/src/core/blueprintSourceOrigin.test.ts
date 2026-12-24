@@ -157,3 +157,27 @@ it('a book page keeps a typed grid position once, however often it is opened', (
         ])
     }
 })
+
+it('a book page keeps its place after a spell in relative snapping', () => {
+    const book = new Book({
+        item: 'blueprint-book',
+        version: 0,
+        active_index: 0,
+        blueprints: [
+            { index: 0, blueprint: data(ABSOLUTE) as IBlueprint },
+            { index: 1, blueprint: data({}) as IBlueprint },
+        ],
+    })
+    const page = book.selectBlueprint(0)
+    page.gridPositionOffset = { x: 3, y: 1 }
+    page.absoluteSnapping = false
+    book.selectBlueprint(1)
+
+    const reopened = book.selectBlueprint(0)
+    expect(reopened.getGridPositionDisplay()).toEqual({ x: -5, y: -3 })
+    reopened.absoluteSnapping = true
+    expect(positions(reopened.serialize())).toEqual([
+        { x: 5.5, y: 3.5 },
+        { x: 8.5, y: 3.5 },
+    ])
+})

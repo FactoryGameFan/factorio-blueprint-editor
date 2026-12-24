@@ -229,7 +229,12 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
      */
     public readonly skippedWires: number = 0
 
-    public constructor(data?: Partial<IBlueprint>) {
+    /**
+     * `keepOrigin` is for a page a `Book` reopens. A page that kept its origin
+     * still has to after it was switched to relative snapping, which its saved
+     * data no longer says.
+     */
+    public constructor(data?: Partial<IBlueprint>, keepOrigin = false) {
         super()
 
         if (data) {
@@ -248,7 +253,9 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
             }
 
             const offset = getOffset(data)
-            if (data['snap-to-grid'] && data['absolute-snapping']) this.sourceOrigin = offset
+            if (keepOrigin || (data['snap-to-grid'] && data['absolute-snapping'])) {
+                this.sourceOrigin = offset
+            }
 
             if (data.tiles) {
                 this.tiles = new OurMap(
