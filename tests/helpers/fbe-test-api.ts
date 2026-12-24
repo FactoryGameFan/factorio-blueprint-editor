@@ -343,6 +343,8 @@ export interface FbeTestApi {
      * tests/paste-cross-type-settings.spec.ts.
      */
     copyCursorBoxVisible: () => boolean
+    /** The display panel hover tooltip's text, or undefined while none is drawn. */
+    entityTooltipText: () => string | undefined
     setEntityFilters: (entityNumber: number, list: TestFilterSlot[] | undefined) => void
     /**
      * Writes a cargo wagon's nested inventory - bar and slot filters together.

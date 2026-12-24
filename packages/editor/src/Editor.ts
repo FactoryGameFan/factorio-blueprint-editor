@@ -407,6 +407,11 @@ export class Editor {
         return G.BPC.overlayContainer.copyCursorBoxVisible
     }
 
+    /** The display panel hover tooltip's text. See tests/display-panel-editor.spec.ts. */
+    public get entityTooltipText(): string | undefined {
+        return G.BPC.overlayContainer.entityTooltipText
+    }
+
     /**
      * The entity count drawn beside a copy, delete or select marquee, or
      * undefined when none is sweeping. See tests/bill-of-materials.spec.ts.

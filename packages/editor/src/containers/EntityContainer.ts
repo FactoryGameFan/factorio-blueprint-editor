@@ -145,6 +145,11 @@ export class EntityContainer {
             this.redraw()
         }
 
+        const onDisplayPanelLabelChange = (): void => {
+            this.redrawEntityInfo()
+            if (G.BPC.hoverContainer === this) this.updateDisplayPanelTooltip(true)
+        }
+
         const onEntityDestroy = (): void => {
             this.redrawSurroundingEntities()
 
@@ -180,8 +185,8 @@ export class EntityContainer {
         this.m_Entity.on('splitterInputPriority', this.redrawEntityInfo)
         this.m_Entity.on('splitterOutputPriority', this.redrawEntityInfo)
         this.m_Entity.on('displayPanelIcon', onDisplayPanelIconChange)
-        this.m_Entity.on('displayPanelText', this.redrawEntityInfo)
-        this.m_Entity.on('displayPanelAlwaysShow', this.redrawEntityInfo)
+        this.m_Entity.on('displayPanelText', onDisplayPanelLabelChange)
+        this.m_Entity.on('displayPanelAlwaysShow', onDisplayPanelLabelChange)
         this.m_Entity.on('station', this.redrawEntityInfo)
         this.m_Entity.on('schedule', this.redrawEntityInfo)
 
@@ -199,8 +204,8 @@ export class EntityContainer {
             this.m_Entity.off('splitterInputPriority', this.redrawEntityInfo)
             this.m_Entity.off('splitterOutputPriority', this.redrawEntityInfo)
             this.m_Entity.off('displayPanelIcon', onDisplayPanelIconChange)
-            this.m_Entity.off('displayPanelText', this.redrawEntityInfo)
-            this.m_Entity.off('displayPanelAlwaysShow', this.redrawEntityInfo)
+            this.m_Entity.off('displayPanelText', onDisplayPanelLabelChange)
+            this.m_Entity.off('displayPanelAlwaysShow', onDisplayPanelLabelChange)
             this.m_Entity.off('station', this.redrawEntityInfo)
             this.m_Entity.off('schedule', this.redrawEntityInfo)
 
@@ -560,15 +565,23 @@ export class EntityContainer {
         G.UI.updateEntityInfoPanel(this.m_Entity)
         this.visualizationArea.show()
 
-        // The always-show label (drawn by createEntityInfo, above) and the hover
-        // tooltip (all lines, per the wiki) would otherwise stack on top of each
-        // other while hovering a panel that has both enabled.
-        if (this.m_Entity.type === 'display-panel' && this.m_Entity.displayPanelText) {
-            if (this.entityInfo !== undefined) {
-                this.entityInfo.visible = false
-            }
-            G.BPC.overlayContainer.showEntityTooltip(this.m_Entity, this.position)
-        }
+        this.updateDisplayPanelTooltip(true)
+    }
+
+    /**
+     * Swaps a display panel's always-show label (drawn by createEntityInfo) for
+     * the hover tooltip (all lines, per the wiki) or back, since the two would
+     * otherwise stack. Hiding never asks for the text: an undo can take it away
+     * while the pointer is on the panel, and the tooltip then stayed up (#234).
+     */
+    private updateDisplayPanelTooltip(hovered: boolean): void {
+        if (this.m_Entity.type !== 'display-panel') return
+
+        const show = hovered && !!this.m_Entity.displayPanelText
+        if (this.entityInfo !== undefined) this.entityInfo.visible = !show
+
+        if (show) G.BPC.overlayContainer.showEntityTooltip(this.m_Entity, this.position)
+        else G.BPC.overlayContainer.hideEntityTooltip()
     }
 
     public pointerOutEventHandler(): void {
@@ -578,12 +591,7 @@ export class EntityContainer {
         G.UI.updateEntityInfoPanel(undefined)
         this.visualizationArea.hide()
 
-        if (this.m_Entity.type === 'display-panel' && this.m_Entity.displayPanelText) {
-            if (this.entityInfo !== undefined) {
-                this.entityInfo.visible = true
-            }
-            G.BPC.overlayContainer.hideEntityTooltip()
-        }
+        this.updateDisplayPanelTooltip(false)
     }
 
     private redrawSurroundingEntities(position: IPoint = this.m_Entity.position): void {

@@ -942,6 +942,8 @@ const testApi = {
         refuses from one it accepts and then writes nothing for.
     */
     copyCursorBoxVisible: () => editor.copyCursorBoxVisible,
+    /** The display panel tooltip's text while it is up. See tests/display-panel-editor.spec.ts. */
+    entityTooltipText: () => editor.entityTooltipText,
     /*
         Constructs a dialog whose constructor throws, and answers whether it did.
         Never added to the display tree, so with registration on the `added`

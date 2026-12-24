@@ -161,8 +161,14 @@ export class OverlayContainer extends Container {
         if (entity.type !== 'display-panel' || !entity.displayPanelText) return
 
         const label = createDisplayPanelLabel(entity.displayPanelText)
+        label.label = entity.displayPanelText
         label.position.set(position.x, position.y - 24)
         this.entityTooltip.addChild(label)
+    }
+
+    /** The hover tooltip's text while one is drawn. */
+    public get entityTooltipText(): string | undefined {
+        return this.entityTooltip.children[0]?.label
     }
 
     public hideEntityTooltip(): void {
