@@ -28,6 +28,7 @@ import { PositionGrid } from './PositionGrid'
 import { History } from './History'
 import { Tile } from './Tile'
 import { need } from './need'
+import { railHalf } from './railLattice'
 import { getFactorioVersion } from './factorioVersion'
 
 /**
@@ -887,18 +888,16 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
         return nr
     }
 
+    /**
+     * Where a cardinal straight rail on the same 2-tile grid as the first rail
+     * would be, which is on odd coordinates in the game. Each rail type has its
+     * own half of that grid, so a rail's own position will not do.
+     */
     public getFirstRailRelatedEntityPos(): IPoint | undefined {
         for (const [, e] of this.entities) {
-            switch (e.type) {
-                case 'legacy-straight-rail':
-                case 'straight-rail':
-                case 'half-diagonal-rail':
-                case 'curved-rail-a':
-                case 'curved-rail-b':
-                case 'train-stop':
-                    return e.position
-                case 'legacy-curved-rail':
-                    return { x: e.position.x - 1, y: e.position.y - 1 }
+            const half = railHalf(e.type, e.direction)
+            if (half) {
+                return { x: e.position.x + half.x - 1, y: e.position.y + half.y - 1 }
             }
         }
         return undefined
@@ -909,14 +908,20 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
     }
 
     /** Full tile extents. Export centering keeps its existing occupancy sizes;
-     * the Grid position reading uses the game's measured tile sizes instead. */
-    private footprintData(gridPosition = false): { x: number; y: number; w: number; h: number }[] {
+     * the Grid position reading, which passes `tileShift`, uses the game's
+     * measured tile sizes instead. */
+    private footprintData(tileShift?: IPoint): { x: number; y: number; w: number; h: number }[] {
         return [
             ...this.entities.valuesArray().map(e => {
-                const size = gridPosition ? getEntityGridSize(e.entityData, e.direction) : e.size
+                const size = tileShift ? getEntityGridSize(e.entityData, e.direction) : e.size
                 return { x: e.position.x, y: e.position.y, w: size.x, h: size.y }
             }),
-            ...this.tiles.valuesArray().map(t => ({ x: t.x, y: t.y, w: 1, h: 1 })),
+            ...this.tiles.valuesArray().map(t => ({
+                x: t.x + (tileShift?.x ?? 0),
+                y: t.y + (tileShift?.y ?? 0),
+                w: 1,
+                h: 1,
+            })),
         ]
     }
 
@@ -1133,12 +1138,14 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
         const firstRailPos = this.getFirstRailRelatedEntityPos()
 
         if (firstRailPos) {
-            if ((firstRailPos.x - center.x) % 2 === 0) {
-                center.x += 1
+            // To the nearest centre that leaves that place on an odd coordinate.
+            // That can be half a tile, which undoes the one a load can add.
+            const nudge = (n: number): number => {
+                const up = (((n - 1) % 2) + 2) % 2
+                return up > 1 ? up - 2 : up
             }
-            if ((firstRailPos.y - center.y) % 2 === 0) {
-                center.y += 1
-            }
+            center.x += nudge(firstRailPos.x - center.x)
+            center.y += nudge(firstRailPos.y - center.y)
         }
 
         return center
@@ -1157,7 +1164,7 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
      * offsets `computeExportCenter()`'s result, so the two stay in lockstep
      * without duplicating that arithmetic.
      *
-     * Reads the minimum corner through `minCorner(footprintData(true))`,
+     * Reads the minimum corner through `minCorner(footprintData(half))`,
      * using runtime tile edges rather than each entity's own centre.
      * The two used to disagree without anything here
      * being able to tell: every case measured so far used 1x1 entities on a
@@ -1188,7 +1195,10 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
     public getGridPositionDisplay(): IPoint {
         const center = this.isEmpty() ? { x: 0, y: 0 } : this.computeExportCenter()
         const offset = this.gridPositionOffset
-        const min = this.isEmpty() ? { x: 0, y: 0 } : this.minCorner(this.footprintData(true))
+        // Tiles are floored on their own in `serialize()`, so where the centre
+        // is on a half tile they sit half a tile further on than they are drawn.
+        const half = { x: center.x - Math.floor(center.x), y: center.y - Math.floor(center.y) }
+        const min = this.isEmpty() ? { x: 0, y: 0 } : this.minCorner(this.footprintData(half))
 
         return {
             x: -Math.floor(min.x - center.x + offset.x),
