@@ -4,6 +4,8 @@ import FD from '../../../core/factorioData'
 import G from '../../../common/globals'
 import F from '../../controls/functions'
 import { Slot } from '../../controls/Slot'
+import { styles } from '../../style'
+import { ICON_BADGE_SCALE } from '../../../core/qualityBadge'
 import { Entity, EntityEvents, IFilterSlot } from '../../../core/Entity'
 
 /** Module Slots for Entity */
@@ -219,13 +221,62 @@ export class Filters extends Container<Slot<number>> {
         }
     }
 
+    /**
+     * The icon of a slot with no amount: the item, the filter's quality and its
+     * comparator. A quality-only filter has no item, and used to look like an
+     * empty slot (#555), so its quality is drawn at full size and its comparator
+     * always, `= normal` and `≠ normal` being near opposites. Beside an item,
+     * the plain `= normal` that nearly every filter carries is left out.
+     *
+     * The layout is this editor's own. How the game's filter slot looks has not
+     * been measured.
+     */
+    private static createFilterIcon({ name, quality, comparator }: IFilterSlot): Container {
+        const icon = new Container()
+        if (name !== undefined) {
+            icon.addChild(F.SafeIcon(name, () => F.CreateIcon(name)))
+            if ((quality ?? 'normal') === 'normal' && (comparator ?? '=') === '=') return icon
+        }
+
+        if (quality !== undefined) {
+            const size = name === undefined ? 32 : 32 * ICON_BADGE_SCALE.filter
+            const badge = F.SafeIcon(quality, () => F.CreateIcon(quality, size))
+            badge.label = `quality:${quality}`
+            if (name !== undefined) badge.position.set(size / 2 - 16, 16 - size / 2)
+            icon.addChild(badge)
+        }
+
+        const text = new Text({ text: comparator ?? '=', style: styles.icon.amount })
+        text.anchor.set(1, 1)
+        text.position.set(17, 17)
+        icon.addChild(text)
+        return icon
+    }
+
     /** Update slot icons */
     private m_UpdateSlots(): void {
+        const held = new Map(this.m_Entity.filters?.map(filter => [filter.index, filter]))
         for (const slot of this.children) {
             const slotIndex = slot.data
             const slotFilter = this.m_Filters[slotIndex]
 
-            if (slotFilter.name === undefined) {
+            if (!this.m_Amount) {
+                /*
+                    A named filter's quality is read from the entity, because
+                    m_Filters leaves it out on purpose: a quality there would be
+                    written onto whatever item is picked next.
+                */
+                const filter = slotFilter.name === undefined ? slotFilter : held.get(slotIndex + 1)
+                const { name, quality, comparator } = filter ?? slotFilter
+                const isSet = (name ?? quality ?? comparator) !== undefined
+                const key = isSet ? [name, quality, comparator].join() : undefined
+                if (slot.iconName === key) continue
+
+                slot.content = isSet
+                    ? Filters.createFilterIcon({ index: slotIndex + 1, name, quality, comparator })
+                    : undefined
+                slot.iconName = key
+            } else if (slotFilter.name === undefined) {
                 if (slot.content !== undefined) {
                     slot.content = undefined
                 }
@@ -236,40 +287,33 @@ export class Filters extends Container<Slot<number>> {
                     cannot prove the property does not change in between.
                 */
                 const name = slotFilter.name
-                if (slot.content === undefined || slot.iconName !== name || this.m_Amount) {
-                    if (this.m_Amount) {
-                        if (slot.content !== undefined) {
-                            const text = slot.children[1] as Text
-                            /*
-                                `?? 1` matches what was actually drawn, not a
-                                guess: the icon below is built by
-                                CreateIconWithAmount, whose `amount` defaults to
-                                1, so a filter with no count rendered as "1".
-                                Comparing against "undefined" would have made
-                                every such slot look stale and rebuild forever.
-                            */
-                            if (text.text !== (slotFilter.count ?? 1).toString()) {
-                                slot.content = undefined
-                            }
-                        }
-                        /*
-                            `CreateIconWithAmount` fills a container rather than
-                            answering one, so the container is built here and
-                            handed back from the callback. A throw part way
-                            through leaves a half-filled container behind, which
-                            is why `SafeIcon`'s empty one is used instead of the
-                            local.
-                        */
-                        slot.content = F.SafeIcon(name, () => {
-                            const container = new Container()
-                            F.CreateIconWithAmount(container, -16, -16, name, slotFilter.count)
-                            return container
-                        })
-                    } else {
-                        slot.content = F.SafeIcon(name, () => F.CreateIcon(name))
+                if (slot.content !== undefined) {
+                    const text = slot.children[1] as Text
+                    /*
+                        `?? 1` matches what was actually drawn, not a
+                        guess: the icon below is built by
+                        CreateIconWithAmount, whose `amount` defaults to
+                        1, so a filter with no count rendered as "1".
+                        Comparing against "undefined" would have made
+                        every such slot look stale and rebuild forever.
+                    */
+                    if (text.text !== (slotFilter.count ?? 1).toString()) {
+                        slot.content = undefined
                     }
-                    slot.iconName = name
                 }
+                /*
+                    `CreateIconWithAmount` fills a container rather than
+                    answering one, so the container is built here and
+                    handed back from the callback. A throw part way
+                    through leaves a half-filled container behind, which
+                    is why `SafeIcon`'s empty one is used instead of the
+                    local.
+                */
+                slot.content = F.SafeIcon(name, () => {
+                    const container = new Container()
+                    F.CreateIconWithAmount(container, -16, -16, name, slotFilter.count)
+                    return container
+                })
             }
         }
 

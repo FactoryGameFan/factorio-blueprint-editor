@@ -63,8 +63,7 @@ async function pasteSettings(page: Page, from: number, to: number): Promise<void
     await page.keyboard.up('Shift')
 }
 
-/** Right-clicks filter slot `index` (0-based) in the inserter dialog for `entityNumber`. */
-async function clearSlot(page: Page, entityNumber: number, index: number): Promise<void> {
+async function openInserter(page: Page, entityNumber: number): Promise<void> {
     // Stepping off first, because hover only updates when the pointer crosses a
     // tile boundary - see openEditorOn in tests/chest-editor.spec.ts.
     const at = await screenOf(page, entityNumber)
@@ -82,6 +81,11 @@ async function clearSlot(page: Page, entityNumber: number, index: number): Promi
                 requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
             )
     )
+}
+
+/** Right-clicks filter slot `index` (0-based) in the inserter dialog for `entityNumber`. */
+async function clearSlot(page: Page, entityNumber: number, index: number): Promise<void> {
+    await openInserter(page, entityNumber)
     const dialog = await page.evaluate(() => window.__fbe_test.topDialogBounds())
     await page.mouse.click(
         dialog.x + FILTERS_X + index * SLOT_PITCH + SLOT_CENTRE,
@@ -137,4 +141,17 @@ test('clearing its own slot in the dialog removes a quality-only filter', async 
     await clearSlot(page, 1, 0)
 
     expect(await filtersOf(page, 1)).toEqual([])
+})
+
+test('the dialog shows a quality-only filter instead of an empty slot', async ({ page }) => {
+    const comparators = async (): Promise<string[]> =>
+        (await page.evaluate(() => window.__fbe_test.topDialogTexts())).filter(t => t === '=')
+
+    // Entity 2 holds no filters, which is what entity 1 used to look like (#555).
+    await openInserter(page, 2)
+    expect(await comparators()).toEqual([])
+    await page.keyboard.press('Escape')
+
+    await openInserter(page, 1)
+    expect(await comparators()).toEqual(['='])
 })
