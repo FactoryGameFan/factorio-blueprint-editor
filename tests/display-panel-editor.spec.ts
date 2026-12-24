@@ -189,6 +189,62 @@ test('hovering hides the always-show label behind the tooltip, and moving away r
 })
 
 /*
+    An undo reaches a panel the pointer is still on, so its text can change, or
+    go away, between hover-in and hover-out (#234). Leaving used to look at the
+    text to decide whether there was a tooltip to take down.
+*/
+for (const { name, text } of [
+    { name: 'takes the text away', text: undefined },
+    { name: 'changes the text', text: INITIAL_TEXT },
+]) {
+    test(`an undo that ${name} while hovered updates the tooltip`, async ({ page }) => {
+        const errors = await load(
+            page,
+            encode({
+                item: 'blueprint',
+                version: version(2, 0, 55),
+                entities: [
+                    {
+                        entity_number: 1,
+                        name: 'display-panel',
+                        position: { x: 0.5, y: 0.5 },
+                        ...(text === undefined ? {} : { text }),
+                        always_show: true,
+                    },
+                ],
+            })
+        )
+        const tooltip = (): Promise<string | undefined> =>
+            page.evaluate(() => window.__fbe_test.entityTooltipText())
+
+        await openEditorOn(page, 1)
+        await focusInputWithValue(page, text ?? '')
+        await page.keyboard.press('ControlOrMeta+A')
+        // one input event, so one undo step: typing makes one per letter
+        await page.keyboard.insertText('New text')
+        await page.keyboard.press('Tab')
+        await page.keyboard.press('Escape')
+        expect(await dialogCount(page)).toBe(0)
+
+        const at = await screenPositionOf(page, 1)
+        await hover(page, at)
+        expect(await tooltip()).toBe('New text')
+
+        await page.keyboard.down('Control')
+        await page.keyboard.press('KeyZ')
+        await page.keyboard.up('Control')
+        expect(await tooltip()).toBe(text)
+        // never both: the label is only there when the tooltip is not
+        if (text !== undefined) expect(await entityInfoVisible(page, 1)).toBe(false)
+
+        await page.mouse.move(at.x, at.y + 240)
+        expect(await tooltip()).toBeUndefined()
+        if (text !== undefined) expect(await entityInfoVisible(page, 1)).toBe(true)
+        expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([])
+    })
+}
+
+/*
     The rest of the dialog's surface (#234): the alt-mode checkbox, the icon
     picker, and the read-only branch a circuit-connected panel gets. Every
     control below is drawn with pixi, so each is found from `topDialogBounds`
