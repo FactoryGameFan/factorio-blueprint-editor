@@ -845,13 +845,15 @@ against the CSP in `packages/website/public/_headers` that permits them.
   measured on the bridges, which variant the game uses differs from seam to
   seam, so reproducing it needs a position hash we would be inventing. That
   applies to all 17 keys, not just the walls, and #362 closed it as wontfix.
-- Quality is drawn but not editable (#503). An entity's own quality, its
+- Quality is editable for recipes, modules and filters, through the row in the
+  item window (`QualityPicker.ts`), but not yet for an entity itself (#503). A
+  chest is offered one exact quality only, because the game will not request an
+  item with no quality or another comparator. An entity's own quality, its
   modules', its recipe's and its inserter or splitter filters' get the alt-mode
   badge (#348), as vectors in `core/qualityBadge.ts` whose placement and sizes
   were measured against 2.0.77 screenshots; the data export carries no quality
   prototypes or icons. Requester and buffer chests get none, because the game
-  draws no request icons on them in alt mode. No editor has a quality picker,
-  so each setter keeps the quality its dialog cannot show.
+  draws no request icons on them in alt mode.
 - An infinity chest's 2.1 logistic mode is kept but not editable (#611). The
   mode is `override_logistic_mode`, and its requests use the ordinary
   `request_filters` sections; `tools/oracle/fixtures/infinity-chest-modes.json`

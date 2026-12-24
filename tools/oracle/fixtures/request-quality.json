@@ -1,0 +1,131 @@
+{
+    "issue": 503,
+    "binary": "Version: 2.0.77 (build 84539, linux64, headless)",
+    "cases": [
+        {
+            "label": "bare",
+            "code": 0,
+            "built": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item"
+                },
+                "min": 0
+            },
+            "set": "Can't specify non zero request with non trivial item filter condition.",
+            "request": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item"
+                },
+                "min": 0
+            },
+            "powered": true,
+            "delivered": {}
+        },
+        {
+            "label": "= normal",
+            "code": 0,
+            "built": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "normal",
+                    "comparator": "="
+                },
+                "min": 30
+            },
+            "set": "ok",
+            "request": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "normal",
+                    "comparator": "="
+                },
+                "min": 30
+            },
+            "powered": true,
+            "delivered": {
+                "normal": 10
+            }
+        },
+        {
+            "label": "= rare",
+            "code": 0,
+            "built": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "rare",
+                    "comparator": "="
+                },
+                "min": 30
+            },
+            "set": "ok",
+            "request": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "rare",
+                    "comparator": "="
+                },
+                "min": 30
+            },
+            "powered": true,
+            "delivered": {
+                "rare": 10
+            }
+        },
+        {
+            "label": "≥ rare",
+            "code": 0,
+            "built": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "rare",
+                    "comparator": "≥"
+                },
+                "min": 0
+            },
+            "set": "Can't specify non zero request with non trivial item filter condition.",
+            "request": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "rare",
+                    "comparator": "≥"
+                },
+                "min": 0
+            },
+            "powered": true,
+            "delivered": {}
+        },
+        {
+            "label": "≠ normal",
+            "code": 0,
+            "built": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "normal",
+                    "comparator": "≠"
+                },
+                "min": 0
+            },
+            "set": "Can't specify non zero request with non trivial item filter condition.",
+            "request": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "normal",
+                    "comparator": "≠"
+                },
+                "min": 0
+            },
+            "powered": true,
+            "delivered": {}
+        }
+    ]
+}

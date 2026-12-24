@@ -427,6 +427,14 @@ export interface FbeTestApi {
      */
     topDialogInventoryTabs: () => { x: number; y: number }[] | undefined
     /**
+     * The item window's quality buttons: `any`, `comparator` or the quality's
+     * name, the button's centre, and whether it is the selected one. Undefined
+     * when that window has none. See tests/quality-picker.spec.ts.
+     */
+    topDialogQualityButtons: () =>
+        | { label: string; x: number; y: number; active: boolean }[]
+        | undefined
+    /**
      * The string of every `Text` in the topmost open dialog, in display-tree
      * order and hidden ones included - pixi text, so a spec has no other way
      * to read it. Throws when nothing is open.

@@ -975,6 +975,7 @@ const testApi = {
     topDialogTexts: () => editor.topDialogTexts,
     topDialogScroll: () => editor.topDialogScroll,
     topDialogInventoryTabs: () => editor.topDialogInventoryTabs,
+    topDialogQualityButtons: () => editor.topDialogQualityButtons,
     shortcutBarBounds: () => editor.shortcutBarBounds,
     /*
         The shortcut bar's hover text is drawn on the canvas, so a spec cannot

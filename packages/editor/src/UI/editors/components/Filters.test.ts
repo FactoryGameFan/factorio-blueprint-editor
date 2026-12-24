@@ -4,6 +4,7 @@ import G from '../../../common/globals'
 import { Blueprint } from '../../../core/Blueprint'
 import { Entity, IFilter } from '../../../core/Entity'
 import { loadData } from '../../../core/factorioData'
+import { QualityChoice, QualityPicker, QualityPickerOptions } from '../../controls/QualityPicker'
 import { Filters } from './Filters'
 
 vi.mock('../../../common/globals', () => ({
@@ -101,7 +102,8 @@ describe('an inserter filter slot (#555)', () => {
         expect(drawn(dialog, 0)).toEqual(plain)
         expect(drawn(dialog, 1)).toEqual({ quality: 'quality:normal', text: '≠' })
         expect(drawn(dialog, 2)).toEqual({ quality: 'quality:rare', text: '=' })
-        expect(drawn(dialog, 3)).toEqual(plain)
+        // No quality is any quality, which is not what normal means.
+        expect(drawn(dialog, 3)).toEqual({ quality: undefined, text: 'Any' })
     })
 
     it('still draws the comparator for a quality it has no icon for', () => {
@@ -116,24 +118,42 @@ describe('an inserter filter slot (#555)', () => {
         expect(drawn(dialog, 0)).toBeUndefined()
     })
 
-    it('picking an item writes what it wrote before, and now shows what it keeps', () => {
-        const { entity, dialog } = open([
-            { index: 1, quality: 'normal', comparator: '≠' },
-            { index: 2, name: 'iron-plate', quality: 'rare', comparator: '=' },
-        ])
-        vi.spyOn(G.UI, 'createInventory').mockImplementation((_title, _items, cb) => {
-            cb?.('copper-plate')
+    /** Clicks a slot and picks copper, at `choice` or at what the picker opened with. */
+    function pick(dialog: Filters, slot: number, choice?: QualityChoice): QualityPickerOptions {
+        let options: QualityPickerOptions | undefined
+        vi.spyOn(G.UI, 'createInventory').mockImplementation((_title, _items, cb, _panel, o) => {
+            if (o === undefined) throw new Error('no quality row')
+            options = o
+            cb('copper-plate', choice ?? new QualityPicker(o).choice)
             return new Container() as never
         })
-        click(dialog, 0, 0)
-        click(dialog, 1, 0)
+        click(dialog, slot, 0)
+        if (options === undefined) throw new Error('no window opened')
+        return options
+    }
 
-        // The quality-only slot keeps its condition; a named one drops it with its item.
+    it('a new filter starts at = normal, and a set one at what it holds (#503)', () => {
+        const { entity, dialog } = open([
+            { index: 1, quality: 'normal', comparator: '≠' },
+            { index: 2, name: 'iron-plate', quality: 'rare', comparator: '≥' },
+            { index: 3, name: 'iron-plate' },
+        ])
+        for (const slot of [0, 1, 2, 3]) expect(pick(dialog, slot).comparator).toBe(true)
+
         expect(entity.filters).toEqual([
             { index: 1, name: 'copper-plate', quality: 'normal', comparator: '≠' },
-            { index: 2, name: 'copper-plate' },
+            { index: 2, name: 'copper-plate', quality: 'rare', comparator: '≥' },
+            { index: 3, name: 'copper-plate' },
+            { index: 4, name: 'copper-plate', quality: 'normal', comparator: '=' },
         ])
-        expect(drawn(dialog, 0)?.text).toBe('≠')
-        expect(drawn(dialog, 1)).toEqual({ quality: undefined, text: undefined })
+    })
+
+    it('picking "any" clears a held quality', () => {
+        const { entity, dialog } = open([
+            { index: 1, name: 'copper-plate', quality: 'rare', comparator: '≥' },
+        ])
+        pick(dialog, 0, { quality: undefined, comparator: undefined })
+        expect(entity.filters).toEqual([{ index: 1, name: 'copper-plate' }])
+        expect(drawn(dialog, 0)?.text).toBe('Any')
     })
 })

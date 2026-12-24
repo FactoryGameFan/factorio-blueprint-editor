@@ -588,9 +588,13 @@ export class Entity extends EventEmitter<EntityEvents> {
 
     /** Sets the recipe and its quality in one undo step. No recipe, no quality. */
     public setRecipe(recipe: string | undefined, quality: string | undefined): void {
+        const isSame = recipe === this.recipe
+        // A recipe with no quality is a normal one, so this would change nothing.
+        if (isSame && (quality ?? 'normal') === (this.recipeQuality ?? 'normal')) return
+
         this.m_BP.history.transaction('Change recipe', () => {
             this.writeRecipeQuality(recipe === undefined ? undefined : quality)
-            if (this.m_rawEntity.recipe === recipe) return
+            if (isSame) return
 
             this.m_BP.history
                 .updateValue(this.m_rawEntity, 'recipe', recipe, 'Change recipe')
