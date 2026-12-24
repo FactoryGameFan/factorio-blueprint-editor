@@ -17,8 +17,10 @@ class Book {
     private _active: Blueprint | undefined
     private _activeIndex: number
     private readonly blueprints: IBlueprintBookEntry[]
-    // Export bakes this into positions; re-importing recentres them and loses it.
+    // Export bakes this into positions; re-importing recentres them and loses it,
+    // except on a page that keeps its own origin.
     private readonly gridPositionOffsets = new Map<number, IPoint>()
+    private readonly pagesKeepingOrigin = new Set<number>()
 
     private readonly label?: string
     private readonly description?: string
@@ -107,8 +109,12 @@ class Book {
             left a page that failed later, in initBP, without its wires.
         */
         const blueprint = getBlueprintAtFlattenedActiveIndex(this.blueprints, next)
-        const bp = new Blueprint(structuredClone(blueprint))
-        bp.gridPositionOffset = this.gridPositionOffsets.get(next) ?? { x: 0, y: 0 }
+        const bp = new Blueprint(structuredClone(blueprint), this.pagesKeepingOrigin.has(next))
+        if (bp.keepsSourceOrigin) {
+            this.pagesKeepingOrigin.add(next)
+        } else {
+            bp.gridPositionOffset = this.gridPositionOffsets.get(next) ?? { x: 0, y: 0 }
+        }
         // Restoring book state is not a user edit to undo.
         bp.history.reset()
         this._activeIndex = next
