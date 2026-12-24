@@ -570,8 +570,8 @@ export class PositionGrid {
 
         const straightRails: Entity[] = []
         const halfDiagonalRails: Entity[] = []
-        let gate: Entity | undefined
-        let curvedRail: Entity | undefined
+        const curvedRails: Entity[] = []
+        const gates: Entity[] = []
         let signal: Entity | undefined
         let otherEntities = false
 
@@ -623,14 +623,14 @@ export class PositionGrid {
         for (const entity of entitiesInArea) {
             switch (entity.type) {
                 case 'gate':
-                    gate = entity
+                    gates.push(entity)
                     break
                 case 'legacy-curved-rail':
                 case 'curved-rail-a':
                 case 'curved-rail-b':
                 case 'elevated-curved-rail-a':
                 case 'elevated-curved-rail-b':
-                    curvedRail = entity
+                    curvedRails.push(entity)
                     break
                 case 'legacy-straight-rail':
                 case 'straight-rail':
@@ -660,9 +660,18 @@ export class PositionGrid {
         const aHalfDiagonalRailIsInTheWay = halfDiagonalRails.some(rail =>
             railOccupiesTheSameCells(rail, name, direction)
         )
+        const aCurvedRailIsInTheWay = curvedRails.some(rail =>
+            railOccupiesTheSameCells(rail, name, direction)
+        )
 
+        /*
+            Any one of them is enough. Measured where two curved rails overlap:
+            the game takes a signal on tiles a legacy-curved-rail covers, though
+            that rail alone never allows one, in 360 of 1144 overlaps (#183,
+            tools/oracle/fixtures/signal-on-two-curves.json).
+        */
         const aRailCanHoldASignal =
-            (curvedRail !== undefined && canHoldASignalOnItsTiles(curvedRail)) ||
+            curvedRails.some(canHoldASignalOnItsTiles) ||
             straightRails.some(canHoldASignalOnItsTiles) ||
             halfDiagonalRails.some(canHoldASignalOnItsTiles)
 
@@ -691,40 +700,44 @@ export class PositionGrid {
             straightRails.length === 1 &&
             railTakesGates(straightRails[0].name, straightRails[0].direction) &&
             straightRails[0].direction % 8 !== direction % 8 &&
-            !gate
+            gates.length === 0
         )
             return true
 
         if (
             isStraightRail &&
-            gate &&
+            gates.length > 0 &&
             railTakesGates(name, direction) &&
-            gate.direction % 8 !== direction % 8 &&
+            gates.every(gate => gate.direction % 8 !== direction % 8) &&
             straightRails.length === 0 &&
             !otherEntities
         )
             return true
 
-        if (isStraightRail && straightRails.length > 0 && !aStraightRailIsInTheWay && !gate)
+        if (
+            isStraightRail &&
+            straightRails.length > 0 &&
+            !aStraightRailIsInTheWay &&
+            gates.length === 0
+        )
             return true
 
         if (isHalfDiagonalRail && halfDiagonalRails.length > 0 && !aHalfDiagonalRailIsInTheWay)
             return true
 
-        if (isCurvedRail && straightRails.length > 0 && !gate) return true
+        if (isCurvedRail && straightRails.length > 0 && gates.length === 0) return true
 
-        if (isHalfDiagonalRail && straightRails.length > 0 && !gate) return true
+        if (isHalfDiagonalRail && straightRails.length > 0 && gates.length === 0) return true
 
         if (isCurvedRail && halfDiagonalRails.length > 0) return true
 
         if (isStraightRail && halfDiagonalRails.length > 0) return true
 
-        if (isStraightRail && curvedRail) return true
+        if (isStraightRail && curvedRails.length > 0) return true
 
-        if (isHalfDiagonalRail && curvedRail) return true
+        if (isHalfDiagonalRail && curvedRails.length > 0) return true
 
-        if (isCurvedRail && curvedRail && !railOccupiesTheSameCells(curvedRail, name, direction))
-            return true
+        if (isCurvedRail && curvedRails.length > 0 && !aCurvedRailIsInTheWay) return true
 
         /*
             A signal only gets this far when its tile overlaps something, since
