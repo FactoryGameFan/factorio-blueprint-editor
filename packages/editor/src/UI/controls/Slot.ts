@@ -6,11 +6,10 @@ import { Button } from './Button'
  */
 export class Slot<Data, Content extends Container = Container> extends Button<Data, Content> {
     /*
-        The item name the slot's icon was last drawn for, absent until it has
-        drawn one. A cache key rather than a label: `Filters.m_UpdateSlots`
-        compares it against the filter's name to decide whether to rebuild the
-        icon, and on a slot that has never drawn anything the comparison has to
-        answer "different", which is what the undefined is for.
+        What the slot's icon was last drawn for - a filter's name, quality and
+        comparator - absent while it draws none. A cache key rather than a
+        label: `Filters.m_UpdateSlots` compares it to decide whether to rebuild
+        the icon.
 
         It was called `name`, which collided with pixi's own `Container.name` -
         deprecated since v8, implemented as an accessor pair that proxies to
