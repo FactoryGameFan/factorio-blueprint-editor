@@ -715,7 +715,8 @@ against the CSP in `packages/website/public/_headers` that permits them.
   128 over half a turn for the wagons with `back_equals_front`, through
   `rotatedSprite.ts` (#520). A blueprint gives it an `orientation` and no
   `direction`; an editor-placed one has a `direction`, read as sixteenths of a
-  turn. The frame order and the diagonal projection come from data.json and
+  turn. The game reads that the same way on import, and `orientation` wins where
+  a string has both (#551). The frame order and the diagonal projection come from data.json and
   the `RotatedSprite` docs, checked in the editor but never against the game's
   own render. R on one entity turns `orientation` with `direction`, in one
   undo step, and rotating or flipping a selection or a paste turns it the way

@@ -62,6 +62,7 @@ This is the part that saves time, and it is not "open a disassembler":
 | `probe-mirroring.mjs`                | What `mirror` moves on an entity, what a flip does to it, and import (#612)   |
 | `probe-infinity-chest-modes.mjs`     | How 2.1 stores an infinity chest's logistic mode and requests (#611)          |
 | `probe-rolling-stock-position.mjs`   | Whether a train half a tile off its place on the rail still builds (#573)     |
+| `probe-rolling-stock-direction.mjs`  | Which way a train faces when its string gives a `direction` (#551)            |
 
 | `probe-cargo-bay-render.mjs` | What cargo bay arrangements actually look like in the game (#378) |
 

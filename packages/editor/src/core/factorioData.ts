@@ -817,7 +817,9 @@ export function mapBoundingBox(bb: BoundingBox): [[number, number], [number, num
  * Which way rolling stock faces, as a fraction of a clockwise turn from north.
  *
  * A blueprint says it with `orientation` and gives no `direction`; the editor's
- * own placements give a `direction` and no `orientation`. The schema only
+ * own placements give a `direction` and no `orientation`. The game reads both
+ * the same way, and `orientation` wins where they disagree (#551, tools/oracle/
+ * fixtures/rolling-stock-direction.json). The schema only
  * warns, so an `orientation` that is not a number is read as absent.
  */
 export function rollingStockHeading(orientation: number | undefined, dir: number): number {

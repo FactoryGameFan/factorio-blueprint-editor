@@ -1,0 +1,799 @@
+{
+    "captured_on": "Version: 2.0.77 (build 84539, linux64, headless)",
+    "exports": [
+        {
+            "name": "locomotive",
+            "heading": 0,
+            "live": 0,
+            "string": {
+                "orientation": 0
+            }
+        },
+        {
+            "name": "locomotive",
+            "heading": 4,
+            "live": 0.25,
+            "string": {
+                "orientation": 0.25
+            }
+        },
+        {
+            "name": "locomotive",
+            "heading": 8,
+            "live": 0.5,
+            "string": {
+                "orientation": 0.5
+            }
+        },
+        {
+            "name": "locomotive",
+            "heading": 12,
+            "live": 0.75,
+            "string": {
+                "orientation": 0.75
+            }
+        },
+        {
+            "name": "cargo-wagon",
+            "heading": 0,
+            "live": 0,
+            "string": {
+                "orientation": 0
+            }
+        },
+        {
+            "name": "cargo-wagon",
+            "heading": 4,
+            "live": 0.25,
+            "string": {
+                "orientation": 0.25
+            }
+        },
+        {
+            "name": "cargo-wagon",
+            "heading": 8,
+            "live": 0.5,
+            "string": {
+                "orientation": 0.5
+            }
+        },
+        {
+            "name": "cargo-wagon",
+            "heading": 12,
+            "live": 0.75,
+            "string": {
+                "orientation": 0.75
+            }
+        },
+        {
+            "name": "fluid-wagon",
+            "heading": 0,
+            "live": 0,
+            "string": {
+                "orientation": 0
+            }
+        },
+        {
+            "name": "fluid-wagon",
+            "heading": 4,
+            "live": 0.25,
+            "string": {
+                "orientation": 0.25
+            }
+        },
+        {
+            "name": "fluid-wagon",
+            "heading": 8,
+            "live": 0.5,
+            "string": {
+                "orientation": 0.5
+            }
+        },
+        {
+            "name": "fluid-wagon",
+            "heading": 12,
+            "live": 0.75,
+            "string": {
+                "orientation": 0.75
+            }
+        },
+        {
+            "name": "artillery-wagon",
+            "heading": 0,
+            "live": 0,
+            "string": {
+                "orientation": 0
+            }
+        },
+        {
+            "name": "artillery-wagon",
+            "heading": 4,
+            "live": 0.25,
+            "string": {
+                "orientation": 0.25
+            }
+        },
+        {
+            "name": "artillery-wagon",
+            "heading": 8,
+            "live": 0.5,
+            "string": {
+                "orientation": 0.5
+            }
+        },
+        {
+            "name": "artillery-wagon",
+            "heading": 12,
+            "live": 0.75,
+            "string": {
+                "orientation": 0.75
+            }
+        }
+    ],
+    "cases": [
+        {
+            "name": "locomotive",
+            "input": {},
+            "code": 0,
+            "imported": {
+                "orientation": 0
+            },
+            "reexported": {
+                "orientation": 0
+            },
+            "built_count": 1,
+            "built": 0
+        },
+        {
+            "name": "locomotive",
+            "input": {
+                "direction": 0
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0
+            },
+            "reexported": {
+                "orientation": 0
+            },
+            "built_count": 1,
+            "built": 0
+        },
+        {
+            "name": "locomotive",
+            "input": {
+                "direction": 4
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "locomotive",
+            "input": {
+                "direction": 8
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.5
+            },
+            "reexported": {
+                "orientation": 0.5
+            },
+            "built_count": 1,
+            "built": 0.5
+        },
+        {
+            "name": "locomotive",
+            "input": {
+                "direction": 12
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "locomotive",
+            "input": {
+                "orientation": 0.25
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "locomotive",
+            "input": {
+                "orientation": 0.5
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.5
+            },
+            "reexported": {
+                "orientation": 0.5
+            },
+            "built_count": 1,
+            "built": 0.5
+        },
+        {
+            "name": "locomotive",
+            "input": {
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "locomotive",
+            "input": {
+                "direction": 0,
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "locomotive",
+            "input": {
+                "direction": 8,
+                "orientation": 0.25
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "locomotive",
+            "input": {
+                "direction": 4,
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {},
+            "code": 0,
+            "imported": {
+                "orientation": 0
+            },
+            "reexported": {
+                "orientation": 0
+            },
+            "built_count": 1,
+            "built": 0
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {
+                "direction": 0
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0
+            },
+            "reexported": {
+                "orientation": 0
+            },
+            "built_count": 1,
+            "built": 0
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {
+                "direction": 4
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {
+                "direction": 8
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.5
+            },
+            "reexported": {
+                "orientation": 0.5
+            },
+            "built_count": 1,
+            "built": 0.5
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {
+                "direction": 12
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {
+                "orientation": 0.25
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {
+                "orientation": 0.5
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.5
+            },
+            "reexported": {
+                "orientation": 0.5
+            },
+            "built_count": 1,
+            "built": 0.5
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {
+                "direction": 0,
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {
+                "direction": 8,
+                "orientation": 0.25
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "cargo-wagon",
+            "input": {
+                "direction": 4,
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {},
+            "code": 0,
+            "imported": {
+                "orientation": 0
+            },
+            "reexported": {
+                "orientation": 0
+            },
+            "built_count": 1,
+            "built": 0
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {
+                "direction": 0
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0
+            },
+            "reexported": {
+                "orientation": 0
+            },
+            "built_count": 1,
+            "built": 0
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {
+                "direction": 4
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {
+                "direction": 8
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.5
+            },
+            "reexported": {
+                "orientation": 0.5
+            },
+            "built_count": 1,
+            "built": 0.5
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {
+                "direction": 12
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {
+                "orientation": 0.25
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {
+                "orientation": 0.5
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.5
+            },
+            "reexported": {
+                "orientation": 0.5
+            },
+            "built_count": 1,
+            "built": 0.5
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {
+                "direction": 0,
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {
+                "direction": 8,
+                "orientation": 0.25
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "fluid-wagon",
+            "input": {
+                "direction": 4,
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {},
+            "code": 0,
+            "imported": {
+                "orientation": 0
+            },
+            "reexported": {
+                "orientation": 0
+            },
+            "built_count": 1,
+            "built": 0
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {
+                "direction": 0
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0
+            },
+            "reexported": {
+                "orientation": 0
+            },
+            "built_count": 1,
+            "built": 0
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {
+                "direction": 4
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {
+                "direction": 8
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.5
+            },
+            "reexported": {
+                "orientation": 0.5
+            },
+            "built_count": 1,
+            "built": 0.5
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {
+                "direction": 12
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {
+                "orientation": 0.25
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {
+                "orientation": 0.5
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.5
+            },
+            "reexported": {
+                "orientation": 0.5
+            },
+            "built_count": 1,
+            "built": 0.5
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {
+                "direction": 0,
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {
+                "direction": 8,
+                "orientation": 0.25
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.25
+            },
+            "reexported": {
+                "orientation": 0.25
+            },
+            "built_count": 1,
+            "built": 0.25
+        },
+        {
+            "name": "artillery-wagon",
+            "input": {
+                "direction": 4,
+                "orientation": 0.75
+            },
+            "code": 0,
+            "imported": {
+                "orientation": 0.75
+            },
+            "reexported": {
+                "orientation": 0.75
+            },
+            "built_count": 1,
+            "built": 0.75
+        }
+    ]
+}
