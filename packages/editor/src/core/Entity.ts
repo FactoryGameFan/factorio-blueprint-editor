@@ -108,6 +108,19 @@ const isSetFilter = (f: IFilter): boolean =>
     !!f.name || f.quality !== undefined || f.comparator !== undefined
 
 /**
+ * A filter's quality and comparator as the game stores them: both or neither.
+ * It refuses the whole blueprint over a quality with no comparator, whatever
+ * holds the filter (tools/oracle/fixtures/filter-quality.json), so a lone
+ * quality gets `=`. An item with no quality means any quality, and the game
+ * drops a comparator left on one, so that goes too.
+ */
+const pairQuality = <T extends IFilter>(filter: T): T => {
+    const { quality, comparator, ...rest } = filter
+    if (quality !== undefined) return { ...filter, comparator: comparator ?? '=' }
+    return filter.name ? (rest as T) : filter
+}
+
+/**
  * The types that carry a top-level `bar` - a chest's inventory limiter.
  *
  * A cargo wagon has the same limiter but nests it under `inventory`, so it is
@@ -184,6 +197,7 @@ export interface EntityEvents {
     direction: []
     mirror: []
     directionType: []
+    quality: []
     recipe: [recipe: string | undefined]
     modules: [modules: (string | undefined)[]]
     splitterInputPriority: [priority: FilterPriority | undefined]
@@ -288,11 +302,24 @@ export class Entity extends EventEmitter<EntityEvents> {
 
     /**
      * The entity's own quality as the blueprint stores it, undefined when the
-     * blueprint leaves it out - which is how Factorio writes normal. Read-only
-     * for now: the editor draws it (#348) but has no picker for it.
+     * blueprint leaves it out - which is how Factorio writes normal, so setting
+     * `normal` leaves it out too. The editor has no picker for it yet (#503).
      */
     public get quality(): string | undefined {
         return this.m_rawEntity.quality
+    }
+    public set quality(quality: string | undefined) {
+        if ((this.quality ?? 'normal') === (quality ?? 'normal')) return
+
+        this.m_BP.history
+            .updateValue(
+                this.m_rawEntity,
+                'quality',
+                quality === 'normal' ? undefined : quality,
+                'Change quality'
+            )
+            .onDone(() => this.emit('quality'))
+            .commit()
     }
 
     /** Entity size */
@@ -554,10 +581,17 @@ export class Entity extends EventEmitter<EntityEvents> {
     public get recipe(): string | undefined {
         return this.m_rawEntity.recipe
     }
+    /** A new recipe starts at normal quality; the same one keeps what it has. */
     public set recipe(recipe: string | undefined) {
-        if (this.m_rawEntity.recipe === recipe) return
+        if (this.m_rawEntity.recipe !== recipe) this.setRecipe(recipe, undefined)
+    }
 
-        this.m_BP.history.transaction(undefined, () => {
+    /** Sets the recipe and its quality in one undo step. No recipe, no quality. */
+    public setRecipe(recipe: string | undefined, quality: string | undefined): void {
+        this.m_BP.history.transaction('Change recipe', () => {
+            this.writeRecipeQuality(recipe === undefined ? undefined : quality)
+            if (this.m_rawEntity.recipe === recipe) return
+
             this.m_BP.history
                 .updateValue(this.m_rawEntity, 'recipe', recipe, 'Change recipe')
                 .onDone(r => this.emit('recipe', r))
@@ -577,19 +611,14 @@ export class Entity extends EventEmitter<EntityEvents> {
 
     /**
      * The recipe's quality as the blueprint stores it, undefined when it is left
-     * out. Drawn as a badge on the recipe icon. No editor sets it (#503), but
-     * paste settings carries it.
+     * out. Drawn as a badge on the recipe icon. Set through `setRecipe`; the
+     * recipe dialog cannot pick one yet (#503).
      */
     public get recipeQuality(): string | undefined {
         return this.m_rawEntity.recipe_quality
     }
 
-    /**
-     * For `pasteSettings`, where the game takes the source's recipe quality along
-     * with its recipe, even onto a machine already set to that recipe
-     * (tools/oracle/fixtures/copy-recipe-quality.json). Emits `recipe`, which is
-     * what redraws the icon the badge sits on.
-     */
+    /** Emits `recipe`, which is what redraws the icon the badge sits on. */
     private writeRecipeQuality(quality: string | undefined): void {
         if (this.recipeQuality === quality) return
 
@@ -697,6 +726,16 @@ export class Entity extends EventEmitter<EntityEvents> {
             modules,
             modules.map((m, i) => (m !== undefined && m === names[i] ? qualities[i] : undefined))
         )
+    }
+
+    /** Sets one slot's module and its quality, leaving the other slots alone. */
+    public setModule(index: number, name: string | undefined, quality?: string): void {
+        const modules = this.modules
+        const qualities = this.moduleQualities
+        modules[index] = name
+        // The game leaves a normal module's quality out.
+        qualities[index] = name === undefined || quality === 'normal' ? undefined : quality
+        this.writeModules(modules, qualities)
     }
 
     /**
@@ -978,7 +1017,9 @@ export class Entity extends EventEmitter<EntityEvents> {
             clears the held one, which a later "any quality" choice needs (#503).
         */
         const merged =
-            filter !== undefined && held?.name === filter ? { ...held, ...incoming } : incoming
+            filter !== undefined && held?.name === filter
+                ? { ...held, ...incoming, index: 1 }
+                : incoming
 
         // used to write { name: undefined } when clearing, which serialized as an
         // empty filter object rather than as no filter at all. Quality and
@@ -987,14 +1028,8 @@ export class Entity extends EventEmitter<EntityEvents> {
         // carries `index` and `count`, and SplitterFilter in the schema takes
         // no other keys.
         //
-        // A quality never goes out alone. Measured on an inserter, a loader
-        // and a cargo wagon, Factorio drops the whole entity for an item
-        // filter holding a quality and no comparator (#497), and the engine
-        // always writes one beside it. All 987 splitter filters with a
-        // quality in the committed corpus carry `=`, so a source that had no
-        // comparator gets that one.
-        const quality = merged?.quality
-        const comparator = merged?.comparator ?? (quality === undefined ? undefined : '=')
+        // A quality never goes out alone; see `pairQuality`.
+        const { quality, comparator } = merged === undefined ? {} : pairQuality(merged)
         const f: SplitterFilter | undefined =
             filter === undefined
                 ? undefined
@@ -1060,7 +1095,7 @@ export class Entity extends EventEmitter<EntityEvents> {
         const held = this.m_rawEntity.filters ?? []
         const filters = _filters?.map(f => {
             const before = held.find(h => h.index === f.index && h.name === f.name)
-            return before === undefined ? f : { ...before, ...f }
+            return pairQuality({ ...before, ...f })
         })
         if (util.areArraysEquivalent(filters, this.m_rawEntity.filters)) return
 
@@ -1159,13 +1194,13 @@ export class Entity extends EventEmitter<EntityEvents> {
                           filter rather than a rebuild.
                       */
                       const before = held.find(h => h.index === f.index && h.name === f.name)
-                      return {
+                      return pairQuality({
                           ...before,
                           ...f,
                           index: f.index,
                           name: f.name,
                           count: f.count ?? before?.count ?? 1,
-                      }
+                      })
                   })
 
         next.sections = [first, ...sections.slice(1)]
@@ -1786,6 +1821,10 @@ export class Entity extends EventEmitter<EntityEvents> {
                 index: i + 1,
                 name: ingredient.name,
                 count: Math.floor((REQUEST_SECONDS * ingredient.amount * speed) / time),
+                // The recipe's own quality, `normal` written out like any other
+                // (tools/oracle/fixtures/filter-quality.json).
+                quality: this.recipeQuality ?? 'normal',
+                comparator: '=',
             }))
     }
 
@@ -1815,10 +1854,9 @@ export class Entity extends EventEmitter<EntityEvents> {
                     sourceEntity.recipe !== undefined && aR.includes(sourceEntity.recipe)
                         ? sourceEntity.recipe
                         : undefined
-                this.recipe = tRecipe
-                this.writeRecipeQuality(
-                    tRecipe === undefined ? undefined : sourceEntity.recipeQuality
-                )
+                // With its quality, even onto a machine already set to that
+                // recipe (tools/oracle/fixtures/copy-recipe-quality.json).
+                this.setRecipe(tRecipe, sourceEntity.recipeQuality)
             }
 
             // PASTE DIRECTION (only for type assembling_machine)
@@ -1981,12 +2019,17 @@ export class Entity extends EventEmitter<EntityEvents> {
                 const ingredients = sourceEntity.recipeIngredientRequests
                 if (ingredients.length > 0) {
                     /*
-                    Names only. The game writes an inserter's filters without
-                    counts - the thirty-seconds arithmetic is a chest's business,
+                    No counts. The game writes an inserter's filters without
+                    them - the thirty-seconds arithmetic is a chest's business,
                     and an inserter filter has nowhere to put a number.
                 */
                     this.filters = ingredients
-                        .map(({ index, name }) => ({ index, name }))
+                        .map(({ index, name, quality, comparator }) => ({
+                            index,
+                            name,
+                            quality,
+                            comparator,
+                        }))
                         .slice(0, this.maxFilters)
                 }
             }

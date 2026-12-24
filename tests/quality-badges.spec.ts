@@ -381,3 +381,35 @@ test.describe('recipe and filter icons', () => {
         expect(await frames(page, 10)).toEqual([])
     })
 })
+
+test("the badge follows a change to the entity's own quality", async ({ page }) => {
+    await suppressOverlays(page)
+    await page.goto('/')
+    await waitForEditor(page)
+    await loadBlueprint(
+        page,
+        encodeBlueprint({
+            item: 'blueprint',
+            version: VERSION,
+            entities: [
+                { entity_number: 1, name: 'assembling-machine-3', position: { x: 1.5, y: 1.5 } },
+                // Draws no overlay at all until it has a quality.
+                { entity_number: 2, name: 'wooden-chest', position: { x: 5.5, y: 0.5 } },
+            ],
+        })
+    )
+
+    for (const entity of [1, 2]) {
+        const drawnAfter = (quality: string) =>
+            page.evaluate(
+                ([n, q]) => {
+                    window.__fbe_test.setEntityQuality(n, q)
+                    return window.__fbe_test.qualityBadgeFrames(n, true)?.map(b => b.quality)
+                },
+                [entity, quality] as const
+            )
+        expect(await drawnAfter('epic')).toEqual(['epic'])
+        expect(await drawnAfter('rare')).toEqual(['rare'])
+        expect(await drawnAfter('normal')).toEqual([])
+    }
+})

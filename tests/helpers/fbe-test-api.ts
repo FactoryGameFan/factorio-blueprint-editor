@@ -149,7 +149,8 @@ export interface FbeTestApi {
      * tests/quality-badges.spec.ts.
      */
     qualityBadgeFrames: (
-        entityNumber: number
+        entityNumber: number,
+        live?: boolean
     ) => { quality: string; x: number; y: number; size: number }[] | undefined
     /**
      * A train stop's live name label, run by run - text runs as their text,
@@ -329,6 +330,7 @@ export interface FbeTestApi {
      * none. See tests/chest-filters.spec.ts.
      */
     entityFilters: (entityNumber: number) => TestFilter[] | undefined
+    setEntityQuality: (entityNumber: number, quality: string | undefined) => void
     /**
      * A write through `Entity.set filters`, saying the value directly where the
      * UI can only say it through a dialog layout. Paste-settings always sends a
