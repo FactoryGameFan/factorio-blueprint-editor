@@ -1,0 +1,118 @@
+{
+    "issue": 503,
+    "binary": "Version: 2.0.77 (build 84539, linux64, headless)",
+    "cases": [
+        {
+            "label": "rare onto empty",
+            "from": {
+                "recipe": "iron-gear-wheel",
+                "quality": "rare"
+            },
+            "before": {
+                "recipe": "none",
+                "quality": "none"
+            },
+            "after": {
+                "recipe": "iron-gear-wheel",
+                "quality": "rare"
+            }
+        },
+        {
+            "label": "rare onto other recipe normal",
+            "from": {
+                "recipe": "iron-gear-wheel",
+                "quality": "rare"
+            },
+            "before": {
+                "recipe": "copper-cable",
+                "quality": "normal"
+            },
+            "after": {
+                "recipe": "iron-gear-wheel",
+                "quality": "rare"
+            }
+        },
+        {
+            "label": "rare onto same recipe normal",
+            "from": {
+                "recipe": "iron-gear-wheel",
+                "quality": "rare"
+            },
+            "before": {
+                "recipe": "iron-gear-wheel",
+                "quality": "normal"
+            },
+            "after": {
+                "recipe": "iron-gear-wheel",
+                "quality": "rare"
+            }
+        },
+        {
+            "label": "normal onto same recipe rare",
+            "from": {
+                "recipe": "iron-gear-wheel",
+                "quality": "normal"
+            },
+            "before": {
+                "recipe": "iron-gear-wheel",
+                "quality": "rare"
+            },
+            "after": {
+                "recipe": "iron-gear-wheel",
+                "quality": "normal"
+            }
+        },
+        {
+            "label": "normal onto other recipe rare",
+            "from": {
+                "recipe": "iron-gear-wheel",
+                "quality": "normal"
+            },
+            "before": {
+                "recipe": "copper-cable",
+                "quality": "rare"
+            },
+            "after": {
+                "recipe": "iron-gear-wheel",
+                "quality": "normal"
+            }
+        },
+        {
+            "label": "empty onto rare",
+            "from": {
+                "recipe": "none",
+                "quality": "none"
+            },
+            "before": {
+                "recipe": "copper-cable",
+                "quality": "rare"
+            },
+            "after": {
+                "recipe": "none",
+                "quality": "none"
+            }
+        },
+        {
+            "label": "machine-3 rare onto machine-1",
+            "from": {
+                "recipe": "iron-gear-wheel",
+                "quality": "rare"
+            },
+            "before": {
+                "recipe": "copper-cable",
+                "quality": "epic"
+            },
+            "after": {
+                "recipe": "iron-gear-wheel",
+                "quality": "rare"
+            }
+        },
+        {
+            "label": "api set_recipe with no quality after rare",
+            "after": {
+                "recipe": "copper-cable",
+                "quality": "normal"
+            }
+        }
+    ]
+}
