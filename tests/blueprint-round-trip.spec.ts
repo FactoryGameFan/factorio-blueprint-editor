@@ -218,7 +218,7 @@ const EXPECTED = {
     wires: 49257,
     icons: 970,
     threw: 0,
-    positionChecksum: 118858881,
+    positionChecksum: 118820577,
     modelPositionChecksum: -63924553,
     // #336 preserves previously discarded metadata. Removing only those two
     // fields reproduces the prior hash; all geometry and counts above hold.
@@ -247,8 +247,13 @@ const EXPECTED = {
     // of which used to move. Compared one by one with their source strings, all
     // 326 now export every entity and tile exactly where it was, landmines
     // aside. modelPositionChecksum holds, because loading did not change.
-    serializedHash: -326939381,
-    withoutMetadataHash: 1475994860,
+    //
+    // #686 puts an export's rails on their own half of the 2-tile rail grid.
+    // Of the blueprints still centred, one had them on the wrong half: mining-
+    // outpost-2-0-73 moves by 1 in y, and its 1368 entities at -28 each are all
+    // of the -38304 in positionChecksum.
+    serializedHash: -1651847433,
+    withoutMetadataHash: 336316728,
     parameterBlueprints: 97,
     stockConnectionBlueprints: 28,
 }

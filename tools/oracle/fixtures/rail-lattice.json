@@ -1,0 +1,937 @@
+{
+    "captured_on": "Version: 2.0.77 (build 84539, linux64, headless)",
+    "rails": [
+        {
+            "name": "straight-rail",
+            "type": "straight-rail",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "straight-rail",
+            "type": "straight-rail",
+            "direction": 2,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "straight-rail",
+            "type": "straight-rail",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "straight-rail",
+            "type": "straight-rail",
+            "direction": 6,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "half-diagonal-rail",
+            "type": "half-diagonal-rail",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "half-diagonal-rail",
+            "type": "half-diagonal-rail",
+            "direction": 2,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "half-diagonal-rail",
+            "type": "half-diagonal-rail",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "half-diagonal-rail",
+            "type": "half-diagonal-rail",
+            "direction": 6,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-a",
+            "type": "curved-rail-a",
+            "direction": 0,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "curved-rail-a",
+            "type": "curved-rail-a",
+            "direction": 2,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "curved-rail-a",
+            "type": "curved-rail-a",
+            "direction": 4,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-a",
+            "type": "curved-rail-a",
+            "direction": 6,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-a",
+            "type": "curved-rail-a",
+            "direction": 8,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "curved-rail-a",
+            "type": "curved-rail-a",
+            "direction": 10,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "curved-rail-a",
+            "type": "curved-rail-a",
+            "direction": 12,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-a",
+            "type": "curved-rail-a",
+            "direction": 14,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-b",
+            "type": "curved-rail-b",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-b",
+            "type": "curved-rail-b",
+            "direction": 2,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-b",
+            "type": "curved-rail-b",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-b",
+            "type": "curved-rail-b",
+            "direction": 6,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-b",
+            "type": "curved-rail-b",
+            "direction": 8,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-b",
+            "type": "curved-rail-b",
+            "direction": 10,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-b",
+            "type": "curved-rail-b",
+            "direction": 12,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "curved-rail-b",
+            "type": "curved-rail-b",
+            "direction": 14,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-straight-rail",
+            "type": "elevated-straight-rail",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-straight-rail",
+            "type": "elevated-straight-rail",
+            "direction": 2,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "elevated-straight-rail",
+            "type": "elevated-straight-rail",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-straight-rail",
+            "type": "elevated-straight-rail",
+            "direction": 6,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "elevated-half-diagonal-rail",
+            "type": "elevated-half-diagonal-rail",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-half-diagonal-rail",
+            "type": "elevated-half-diagonal-rail",
+            "direction": 2,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-half-diagonal-rail",
+            "type": "elevated-half-diagonal-rail",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-half-diagonal-rail",
+            "type": "elevated-half-diagonal-rail",
+            "direction": 6,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 0,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 2,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 4,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 6,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 8,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 10,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 12,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 14,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 2,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 6,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 8,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 10,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 12,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 14,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "legacy-straight-rail",
+            "type": "legacy-straight-rail",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "legacy-straight-rail",
+            "type": "legacy-straight-rail",
+            "direction": 2,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "legacy-straight-rail",
+            "type": "legacy-straight-rail",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "legacy-straight-rail",
+            "type": "legacy-straight-rail",
+            "direction": 6,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "legacy-straight-rail",
+            "type": "legacy-straight-rail",
+            "direction": 10,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "legacy-straight-rail",
+            "type": "legacy-straight-rail",
+            "direction": 14,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "legacy-curved-rail",
+            "type": "legacy-curved-rail",
+            "direction": 0,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "legacy-curved-rail",
+            "type": "legacy-curved-rail",
+            "direction": 2,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "legacy-curved-rail",
+            "type": "legacy-curved-rail",
+            "direction": 4,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "legacy-curved-rail",
+            "type": "legacy-curved-rail",
+            "direction": 6,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "legacy-curved-rail",
+            "type": "legacy-curved-rail",
+            "direction": 8,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "legacy-curved-rail",
+            "type": "legacy-curved-rail",
+            "direction": 10,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "legacy-curved-rail",
+            "type": "legacy-curved-rail",
+            "direction": 12,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "legacy-curved-rail",
+            "type": "legacy-curved-rail",
+            "direction": 14,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "rail-ramp",
+            "type": "rail-ramp",
+            "direction": 0,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "rail-ramp",
+            "type": "rail-ramp",
+            "direction": 4,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "rail-ramp",
+            "type": "rail-ramp",
+            "direction": 8,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "rail-ramp",
+            "type": "rail-ramp",
+            "direction": 12,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "train-stop",
+            "type": "train-stop",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "train-stop",
+            "type": "train-stop",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "train-stop",
+            "type": "train-stop",
+            "direction": 8,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "train-stop",
+            "type": "train-stop",
+            "direction": 12,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 0,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 2,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 4,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 6,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 8,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 10,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 12,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-a",
+            "type": "elevated-curved-rail-a",
+            "direction": 14,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 2,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 6,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 8,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 10,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 12,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-curved-rail-b",
+            "type": "elevated-curved-rail-b",
+            "direction": 14,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-half-diagonal-rail",
+            "type": "elevated-half-diagonal-rail",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-half-diagonal-rail",
+            "type": "elevated-half-diagonal-rail",
+            "direction": 2,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-half-diagonal-rail",
+            "type": "elevated-half-diagonal-rail",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-half-diagonal-rail",
+            "type": "elevated-half-diagonal-rail",
+            "direction": 6,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-straight-rail",
+            "type": "elevated-straight-rail",
+            "direction": 0,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-straight-rail",
+            "type": "elevated-straight-rail",
+            "direction": 2,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "dummy-elevated-straight-rail",
+            "type": "elevated-straight-rail",
+            "direction": 4,
+            "half": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "dummy-elevated-straight-rail",
+            "type": "elevated-straight-rail",
+            "direction": 6,
+            "half": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "dummy-rail-ramp",
+            "type": "rail-ramp",
+            "direction": 0,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "dummy-rail-ramp",
+            "type": "rail-ramp",
+            "direction": 4,
+            "half": [
+                0,
+                1
+            ]
+        },
+        {
+            "name": "dummy-rail-ramp",
+            "type": "rail-ramp",
+            "direction": 8,
+            "half": [
+                1,
+                0
+            ]
+        },
+        {
+            "name": "dummy-rail-ramp",
+            "type": "rail-ramp",
+            "direction": 12,
+            "half": [
+                0,
+                1
+            ]
+        }
+    ],
+    "moved": [
+        {
+            "move": [
+                0,
+                0
+            ],
+            "asked": 14,
+            "code": 0,
+            "imported": 14,
+            "ghosts": 13,
+            "rails": 13,
+            "locomotives": 1
+        },
+        {
+            "move": [
+                0,
+                1
+            ],
+            "asked": 14,
+            "code": 0,
+            "imported": 14,
+            "ghosts": 13,
+            "rails": 13,
+            "locomotives": 0
+        },
+        {
+            "move": [
+                1,
+                0
+            ],
+            "asked": 14,
+            "code": 0,
+            "imported": 14,
+            "ghosts": 14,
+            "rails": 13,
+            "locomotives": 0
+        },
+        {
+            "move": [
+                1,
+                1
+            ],
+            "asked": 14,
+            "code": 0,
+            "imported": 14,
+            "ghosts": 14,
+            "rails": 13,
+            "locomotives": 1
+        }
+    ]
+}

@@ -390,6 +390,10 @@ Key files:
 - An export keeps the coordinates of a blueprint loaded with absolute snapping,
   because the game builds it by them, and centres any other, which the game
   centres itself (#693, `tools/oracle/fixtures/blueprint-snap-origin.json`).
+- Each rail type sits on its own half of the 2-tile rail grid, by type and
+  direction: a diagonal straight rail is on even coordinates where a cardinal
+  one is on odd. `railHalf` in `railLattice.ts` has the measured rule (#686).
+  Line up rails through it, never by comparing two rails' positions.
 - Entity accessors preserve the distinction between absent values and empty or
   zero values. Tests in `entity-accessors.spec.ts` pin this behavior.
 - Logistic filter writes must retain unknown sections and per-filter quality,

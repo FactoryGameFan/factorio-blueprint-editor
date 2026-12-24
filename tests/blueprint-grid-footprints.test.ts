@@ -31,12 +31,13 @@ it('preserves ordinary rail exports before any Grid position edit', () => {
     })
     blueprint.getGridPositionDisplay()
     const exported = blueprint.serialize()
-    // Existing occupancy-based centering, including the import's half-tile shift.
+    // Occupancy-based centering, moved so the rail is on odd coordinates (#686).
+    // The import's half-tile shift is gone: the chest is back on the middle of a tile.
     expect(exported.entities?.map(e => e.position)).toEqual([
-        { x: -3, y: -7.5 },
-        { x: 3.5, y: 9 },
+        { x: -3, y: -7 },
+        { x: 3.5, y: 9.5 },
     ])
-    expect(exported.tiles?.map(t => t.position)).toEqual([{ x: 1, y: 6 }])
+    expect(exported.tiles?.map(t => t.position)).toEqual([{ x: 1, y: 7 }])
 })
 
 // Expected corners come from the game's fixture and exported coordinates, never

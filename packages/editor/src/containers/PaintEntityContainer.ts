@@ -3,6 +3,7 @@ import { DirectionType, IPoint } from '../types'
 import FD, { getEntitySize, getPossibleRotations, isUndergroundBelt } from '../core/factorioData'
 import { Entity } from '../core/Entity'
 import { isRailSignal, RAIL_SEARCH_WINDOW, snapRailSignal } from '../core/railSignalSnapping'
+import { railHalf } from '../core/railLattice'
 import { RAIL_SIGNAL_SPOTS } from '../core/railSignalSpots'
 import { EntitySprite } from './EntitySprite'
 import { VisualizationArea } from './VisualizationArea'
@@ -271,29 +272,17 @@ export class PaintEntityContainer extends PaintContainer {
     public override moveAtCursor(): void {
         if (!this.visible) return
 
-        const railRelatedNames = [
-            'legacy-straight-rail',
-            'straight-rail',
-            'half-diagonal-rail',
-            'legacy-curved-rail',
-            'curved-rail-a',
-            'curved-rail-b',
-            'train-stop',
-        ]
+        const half = railHalf(FD.entities[this.name].type, this.direction)
         const firstRailPos = this.bpc.bp.getFirstRailRelatedEntityPos()
 
         if (isRailSignal(this.name) && this.snapToNearbyRail()) {
             // snapToNearbyRail placed it; fall through to the shared tail below
-        } else if (railRelatedNames.includes(this.name) && firstRailPos) {
-            // grid offsets
-            const oX =
-                -Math.abs(
-                    (Math.abs(this.bpc.gridData.x32) % 2) - (Math.abs(firstRailPos.x - 1) % 2)
-                ) + 1
-            const oY =
-                -Math.abs(
-                    (Math.abs(this.bpc.gridData.y32) % 2) - (Math.abs(firstRailPos.y - 1) % 2)
-                ) + 1
+        } else if (half && firstRailPos) {
+            // the nearest place on this rail's own half of the grid
+            const x = firstRailPos.x + half.x - 1
+            const y = firstRailPos.y + half.y - 1
+            const oX = -Math.abs((Math.abs(this.bpc.gridData.x32) % 2) - (Math.abs(x - 1) % 2)) + 1
+            const oY = -Math.abs((Math.abs(this.bpc.gridData.y32) % 2) - (Math.abs(y - 1) % 2)) + 1
 
             this.setPosition({
                 x: (this.bpc.gridData.x32 + oX) * 32,
