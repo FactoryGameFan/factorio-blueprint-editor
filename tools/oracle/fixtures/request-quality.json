@@ -126,6 +126,51 @@
             },
             "powered": true,
             "delivered": {}
+        },
+        {
+            "label": "= normal and = rare",
+            "code": 0,
+            "built": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "normal",
+                    "comparator": "="
+                },
+                "min": 30
+            },
+            "second": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "rare",
+                    "comparator": "="
+                },
+                "min": 30
+            },
+            "powered": true,
+            "delivered": {
+                "normal": 10,
+                "rare": 10
+            }
+        },
+        {
+            "label": "= rare twice",
+            "code": 0,
+            "built": {},
+            "second": {
+                "value": {
+                    "name": "iron-plate",
+                    "type": "item",
+                    "quality": "rare",
+                    "comparator": "="
+                },
+                "min": 30
+            },
+            "powered": true,
+            "delivered": {
+                "rare": 10
+            }
         }
     ]
 }

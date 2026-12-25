@@ -16,6 +16,11 @@ export interface QualityPickerOptions {
     initial: QualityChoice
     /** Offer "any" and a comparator, which inserter and splitter filters take. */
     comparator?: boolean
+    /**
+     * Whether an item cannot be picked at the selected quality. The window dims
+     * it, and asks again whenever the quality changes.
+     */
+    isTaken?: (item: string, choice: QualityChoice) => boolean
 }
 
 const COMPARATORS: readonly ComparatorString[] = ['=', '≠', '>', '≥', '<', '≤']
@@ -35,6 +40,9 @@ export class QualityPicker extends Container {
     private readonly m_Buttons: Button<string | undefined>[] = []
     private readonly m_ComparatorButton: Button | undefined
     private readonly m_Label: Text
+
+    /** Called after a button changes `choice`. */
+    public onChange: (() => void) | undefined
 
     public constructor({ initial, comparator = false }: QualityPickerOptions) {
         super()
@@ -63,6 +71,7 @@ export class QualityPicker extends Container {
                 if (e.button !== 0) return
                 this.m_Quality = name
                 this.update()
+                this.onChange?.()
             })
             this.m_Buttons.push(button)
             this.addChild(button)
@@ -80,6 +89,7 @@ export class QualityPicker extends Container {
                 const at = COMPARATORS.indexOf(this.m_Comparator)
                 this.m_Comparator = COMPARATORS[(at + step) % COMPARATORS.length]
                 this.update()
+                this.onChange?.()
             })
             this.m_ComparatorButton = button
             this.addChild(button)

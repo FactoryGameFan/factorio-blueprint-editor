@@ -29,6 +29,7 @@ beforeAll(() => {
             spaceLocations: {},
             qualities: { normal: icon('normal'), rare: icon('rare') },
             inventoryLayout: [],
+            utilityConstants: { max_logistic_filter_count: 1000, logistic_slots_per_row: 10 },
             entities: {
                 'bulk-inserter': {
                     type: 'inserter',
@@ -39,6 +40,16 @@ beforeAll(() => {
                         [0.15, 0.15],
                     ],
                     filter_count: 5,
+                },
+                'requester-chest': {
+                    type: 'logistic-container',
+                    logistic_mode: 'requester',
+                    name: 'requester-chest',
+                    size: { width: 1, height: 1 },
+                    collision_box: [
+                        [-0.35, -0.35],
+                        [0.35, 0.35],
+                    ],
                 },
             },
         })
@@ -146,6 +157,46 @@ describe('an inserter filter slot (#555)', () => {
             { index: 3, name: 'copper-plate' },
             { index: 4, name: 'copper-plate', quality: 'normal', comparator: '=' },
         ])
+    })
+
+    it('a chest takes an item once for each quality, and an inserter any number of times (#710)', () => {
+        const bp = new Blueprint({
+            entities: [
+                {
+                    entity_number: 1,
+                    name: 'requester-chest',
+                    position: { x: 0.5, y: 0.5 },
+                    request_filters: {
+                        sections: [
+                            {
+                                index: 1,
+                                filters: [
+                                    {
+                                        index: 1,
+                                        name: 'iron-plate',
+                                        quality: 'rare',
+                                        comparator: '=',
+                                        count: 5,
+                                    },
+                                    { index: 2, name: 'copper-plate', count: 5 },
+                                ],
+                            },
+                        ],
+                    },
+                },
+            ],
+        } as ConstructorParameters<typeof Blueprint>[0])
+        const chest = bp.entities.get(1)
+        if (chest === undefined) throw new Error('no chest')
+        const taken = pick(new Filters(chest), 2, { quality: 'rare', comparator: '=' }).isTaken
+        expect(taken?.('iron-plate', { quality: 'rare' })).toBe(true)
+        expect(taken?.('iron-plate', { quality: 'normal' })).toBe(false)
+        // An old request with no quality counts as normal.
+        expect(taken?.('copper-plate', { quality: 'normal' })).toBe(true)
+        expect(taken?.('copper-plate', { quality: 'rare' })).toBe(false)
+
+        const { dialog } = open([{ index: 1, name: 'iron-plate' }])
+        expect(pick(dialog, 1).isTaken).toBeUndefined()
     })
 
     it('picking "any" clears a held quality', () => {

@@ -9,6 +9,9 @@
     request comes from an imported blueprint, since that is what the editor
     writes. `= normal` and `= rare` are the controls: one quality each, 10 plates.
 
+    The last two cases ask for the same item in two slots (#710): at two
+    qualities, then twice at one.
+
     `on_tick` needs a running game, so this creates a save and benchmarks it.
 
     Usage: node tools/oracle/probe-request-quality.mjs [--write-fixture]
@@ -26,14 +29,18 @@ const binary = spawnSync(factorioBin, ['--version'], { encoding: 'utf8' }).stdou
 const [major, minor, patch] = /Version: (\d+)\.(\d+)\.(\d+)/.exec(binary).slice(1).map(Number)
 const TICKS = 3600
 
+const NORMAL = { quality: 'normal', comparator: '=' }
+const RARE = { quality: 'rare', comparator: '=' }
 const CASES = {
-    bare: {},
-    '= normal': { quality: 'normal', comparator: '=' },
-    '= rare': { quality: 'rare', comparator: '=' },
-    '≥ rare': { quality: 'rare', comparator: '≥' },
-    '≠ normal': { quality: 'normal', comparator: '≠' },
+    bare: [{}],
+    '= normal': [NORMAL],
+    '= rare': [RARE],
+    '≥ rare': [{ quality: 'rare', comparator: '≥' }],
+    '≠ normal': [{ quality: 'normal', comparator: '≠' }],
+    '= normal and = rare': [NORMAL, RARE],
+    '= rare twice': [RARE, RARE],
 }
-const encode = fields =>
+const encode = slots =>
     '0' +
     deflateSync(
         JSON.stringify({
@@ -49,9 +56,12 @@ const encode = fields =>
                             sections: [
                                 {
                                     index: 1,
-                                    filters: [
-                                        { index: 1, name: 'iron-plate', count: 30, ...fields },
-                                    ],
+                                    filters: slots.map((fields, i) => ({
+                                        index: i + 1,
+                                        name: 'iron-plate',
+                                        count: 30,
+                                        ...fields,
+                                    })),
                                 },
                             ],
                         },
@@ -73,16 +83,18 @@ writeFileSync(
     join(modPath, 'control.lua'),
     `
 local CASES = {${Object.entries(CASES)
-        .map(([label, f]) => `{${JSON.stringify(label)}, ${JSON.stringify(encode(f))}}`)
+        .map(
+            ([label, f]) => `{${JSON.stringify(label)}, ${JSON.stringify(encode(f))}, ${f.length}}`
+        )
         .join(',')}}
-local function slot_of(e)
-  local v = e.get_logistic_sections().get_section(1).get_slot(1)
+local function slot_of(e, n)
+  local v = e.get_logistic_sections().get_section(1).get_slot(n or 1)
   return {value = v.value, min = v.min}
 end
 script.on_init(function()
   local s, f = game.surfaces[1], game.forces.player
   f.research_all_technologies()
-  s.request_to_generate_chunks({400, 0}, 15)
+  s.request_to_generate_chunks({600, 0}, 21)
   s.force_generate_chunk_requests()
   storage.cases = {}
   local inv = game.create_inventory(1)
@@ -105,12 +117,17 @@ script.on_init(function()
     local ghost = inv[1].build_blueprint{surface = s, force = f, position = {x + 10.5, 0.5}, build_mode = defines.build_mode.forced}[1]
     local _, to = ghost.revive()
     local built = slot_of(to)
-    -- Asked for by script as well, because the engine says why it refuses.
-    local slot = slot_of(to)
-    slot.min = 30
-    local ok, err = pcall(function() to.get_logistic_sections().get_section(1).set_slot(1, slot) end)
-    storage.cases[i] = {label = c[1], code = code, built = built, set = ok and "ok" or tostring(err),
-      request = slot_of(to), to = to, port = port}
+    local case = {label = c[1], code = code, built = built, to = to, port = port}
+    if c[3] == 2 then
+      case.second = slot_of(to, 2)
+    else
+      -- Asked for by script as well, because the engine says why it refuses.
+      local slot = slot_of(to)
+      slot.min = 30
+      local ok, err = pcall(function() to.get_logistic_sections().get_section(1).set_slot(1, slot) end)
+      case.set, case.request = ok and "ok" or tostring(err), slot_of(to)
+    end
+    storage.cases[i] = case
   end
 end)
 script.on_event(defines.events.on_tick, function(ev)
@@ -119,7 +136,7 @@ script.on_event(defines.events.on_tick, function(ev)
   for i, c in ipairs(storage.cases) do
     local got = {}
     for _, item in pairs(c.to.get_inventory(defines.inventory.chest).get_contents()) do got[item.quality] = item.count end
-    out[i] = {label = c.label, code = c.code, built = c.built, set = c.set, request = c.request, powered = c.port.energy > 0, delivered = got}
+    out[i] = {label = c.label, code = c.code, built = c.built, second = c.second, set = c.set, request = c.request, powered = c.port.energy > 0, delivered = got}
   end
   helpers.write_file("${DUMP}", helpers.table_to_json(out))
 end)`
