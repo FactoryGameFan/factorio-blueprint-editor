@@ -35,7 +35,8 @@ export class Recipe extends Slot<undefined> {
                 this.content = undefined
             }
         } else {
-            this.content = F.SafeIcon(recipe, () => F.CreateIcon(recipe))
+            const quality = this.m_Entity.recipeQuality
+            this.content = F.SafeIcon(recipe, () => F.CreateIconWithQuality(recipe, quality))
         }
         this.emit('changed')
     }
@@ -45,9 +46,13 @@ export class Recipe extends Slot<undefined> {
     private readonly onSlotPointerDown = (e: FederatedPointerEvent): void => {
         e.stopPropagation()
         if (e.button === 0) {
-            G.UI.createInventory('Select Recipe', this.m_Entity.acceptedRecipes, name => {
-                this.m_Entity.recipe = name
-            })
+            G.UI.createInventory(
+                'Select Recipe',
+                this.m_Entity.acceptedRecipes,
+                (name, { quality }) => this.m_Entity.setRecipe(name, quality),
+                true,
+                { initial: { quality: this.m_Entity.recipeQuality } }
+            )
         } else if (e.button === 2) {
             this.m_Entity.recipe = undefined
         }

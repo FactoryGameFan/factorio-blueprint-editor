@@ -6,6 +6,7 @@ import { DebugContainer } from './DebugContainer'
 import { QuickbarPanel } from './QuickbarPanel'
 import { EntityInfoPanel } from './EntityInfoPanel'
 import { InventoryDialog } from './InventoryDialog'
+import { QualityChoice, QualityPickerOptions } from './controls/QualityPicker'
 import { ImportDialog } from './ImportDialog'
 import { ExportDialog, setReencodeDebounceMsForTests } from './ExportDialog'
 import { BookButton } from './BookButton'
@@ -226,6 +227,14 @@ export class UIContainer extends Container {
         return top instanceof InventoryDialog ? top.groupTabCentres : undefined
     }
 
+    /** The quality picker's buttons in the topmost dialog, when it has one. See tests/quality-picker.spec.ts. */
+    public get topDialogQualityButtons():
+        | { label: string; x: number; y: number; active: boolean }[]
+        | undefined {
+        const top = this.topDialog
+        return top instanceof InventoryDialog ? top.qualityButtons : undefined
+    }
+
     /** How many dialogs are open. 0 when the canvas has none. */
     public get openDialogCount(): number {
         return this.dialogsContainer.children.length
@@ -324,10 +333,17 @@ export class UIContainer extends Container {
     public createInventory(
         title: string | undefined,
         itemsFilter: string[] | undefined,
-        selectedCallBack: (selectedItem: string) => void,
-        showRecipePanel = true
+        selectedCallBack: (selectedItem: string, quality: QualityChoice) => void,
+        showRecipePanel = true,
+        quality?: QualityPickerOptions
     ): InventoryDialog {
-        const inv = new InventoryDialog(title, itemsFilter, selectedCallBack, showRecipePanel)
+        const inv = new InventoryDialog(
+            title,
+            itemsFilter,
+            selectedCallBack,
+            showRecipePanel,
+            quality
+        )
         this.dialogsContainer.addChild(inv)
         return inv
     }

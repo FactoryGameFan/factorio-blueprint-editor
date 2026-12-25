@@ -48,7 +48,7 @@ export class Modules extends Container<Slot<number>> {
             // from the test to the use.
             const module = this.m_Modules[slotIndex]
             if (module !== undefined) {
-                slot.content = F.SafeIcon(module, () => F.CreateIcon(module))
+                slot.content = this.createIcon(slotIndex, module)
             }
             this.addChild(slot)
         }
@@ -69,6 +69,11 @@ export class Modules extends Container<Slot<number>> {
         this.once('destroyed', () => this.m_Entity.off(event, fn))
     }
 
+    private createIcon(index: number, module: string): Container {
+        const quality = this.m_Entity.moduleQualities[index]
+        return F.SafeIcon(module, () => F.CreateIconWithQuality(module, quality))
+    }
+
     /** Update Content Icon. An undefined module empties the slot. */
     private updateContent(slot: Slot<number>, module: string | undefined): void {
         if (module === undefined) {
@@ -76,7 +81,7 @@ export class Modules extends Container<Slot<number>> {
                 slot.content = undefined
             }
         } else {
-            slot.content = F.SafeIcon(module, () => F.CreateIcon(module))
+            slot.content = this.createIcon(slot.data, module)
         }
         this.emit('changed')
     }
@@ -88,10 +93,13 @@ export class Modules extends Container<Slot<number>> {
         const slot = e.target as Slot<number>
         const index = slot.data
         if (e.button === 0) {
-            G.UI.createInventory('Select Module', this.m_Entity.acceptedModules, name => {
-                this.m_Modules[index] = name
-                this.m_Entity.modules = this.m_Modules
-            })
+            G.UI.createInventory(
+                'Select Module',
+                this.m_Entity.acceptedModules,
+                (name, { quality }) => this.m_Entity.setModule(index, name, quality),
+                true,
+                { initial: { quality: this.m_Entity.moduleQualities[index] } }
+            )
         } else if (e.button === 2) {
             this.m_Modules[index] = undefined
             this.m_Entity.modules = this.m_Modules

@@ -3,6 +3,7 @@ import FD, { localisedName, recipeIngredients, recipeResults } from '../core/fac
 import F from './controls/functions'
 import { Dialog } from './controls/Dialog'
 import { Button } from './controls/Button'
+import { QualityChoice, QualityPicker, QualityPickerOptions } from './controls/QualityPicker'
 import { SCROLL_TRACK_W, ScrollArea } from './controls/ScrollArea'
 import { colors, styles } from './style'
 
@@ -66,6 +67,9 @@ export class InventoryDialog extends Dialog {
     /** Clips the items, scrolls them, and draws the scrollbar */
     private readonly m_ScrollArea: ScrollArea
 
+    /** The quality row, when the caller asked for one */
+    private readonly m_QualityPicker: QualityPicker | undefined
+
     /** Whether the recipe panel was built - `setPosition` needs it after the constructor has returned */
     private readonly m_ShowRecipePanel: boolean
 
@@ -75,6 +79,8 @@ export class InventoryDialog extends Dialog {
     private static readonly VP_W = 380
     private static readonly VP_H = 304
     private static readonly ROW_H = 38
+    /** Where the quality row starts. It takes the last row of items, so the dialog keeps its height. */
+    private static readonly QUALITY_Y = 400
 
     /** Whether an item qualifies for a group tab, mirroring the population loop below */
     private static itemQualifies(itemName: string, itemsFilter: string[] | undefined): boolean {
@@ -114,11 +120,14 @@ export class InventoryDialog extends Dialog {
         // Not optional: picking an item is the whole point of the dialog, and all
         // five call sites pass one. Optional only made the invocation below a
         // type error, with nothing to do about it that was not a fiction.
-        selectedCallBack: (selectedItem: string) => void,
+        selectedCallBack: (selectedItem: string, quality: QualityChoice) => void,
         // Off for DisplayPanelIcon/BlueprintIconSlot: both pick from
         // items/fluids/signals with no recipe, so the panel would only ever
         // show as a permanently empty bar.
-        showRecipePanel = true
+        showRecipePanel = true,
+        // For the callers whose pick has a quality. The callback gets what is
+        // selected when an item is clicked, or nothing without a row.
+        quality?: QualityPickerOptions
     ) {
         super(InventoryDialog.computeWidth(itemsFilter), 442, title)
 
@@ -142,12 +151,18 @@ export class InventoryDialog extends Dialog {
         // beside the items, not over them.
         this.m_ScrollArea = new ScrollArea({
             width: D.VP_W,
-            height: D.VP_H,
+            height: quality === undefined ? D.VP_H : D.VP_H - D.ROW_H,
             trackX: this.width - D.VP_X - SCROLL_TRACK_W,
         })
         this.m_ScrollArea.position.set(D.VP_X, D.VP_Y)
         this.addChild(this.m_ScrollArea)
         this.m_InventoryItems = this.m_ScrollArea.content as Container<InventoryItems>
+
+        if (quality !== undefined) {
+            this.m_QualityPicker = new QualityPicker(quality)
+            this.m_QualityPicker.position.set(D.VP_X, D.QUALITY_Y)
+            this.addChild(this.m_QualityPicker)
+        }
 
         let groupIndex = 0
         for (const group of FD.inventoryLayout) {
@@ -185,7 +200,7 @@ export class InventoryDialog extends Dialog {
                     button.on('pointerdown', e => {
                         e.stopPropagation()
                         if (e.button === 0) {
-                            selectedCallBack(item.name)
+                            selectedCallBack(item.name, this.m_QualityPicker?.choice ?? {})
                             this.close()
                         }
                     })
@@ -311,6 +326,24 @@ export class InventoryDialog extends Dialog {
             const at = button.toGlobal({ x: 0, y: 0 })
             return { x: at.x + button.width / 2, y: at.y + button.height / 2 }
         })
+    }
+
+    /** The quality row's buttons, for specs in the same way as `groupTabCentres`. */
+    public get qualityButtons():
+        | { label: string; x: number; y: number; active: boolean }[]
+        | undefined {
+        return this.m_QualityPicker?.children
+            .filter(child => child instanceof Button)
+            .filter(button => button.visible)
+            .map(button => {
+                const at = button.toGlobal({ x: 0, y: 0 })
+                return {
+                    label: button.label.slice('quality-picker:'.length),
+                    x: at.x + button.width / 2,
+                    y: at.y + button.height / 2,
+                    active: button.active,
+                }
+            })
     }
 
     /** Points the scroll area at the shown group: its height, and where it was left */

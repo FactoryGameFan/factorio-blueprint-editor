@@ -5,7 +5,6 @@ import G from '../../../common/globals'
 import F from '../../controls/functions'
 import { Slot } from '../../controls/Slot'
 import { styles } from '../../style'
-import { ICON_BADGE_SCALE } from '../../../core/qualityBadge'
 import { Entity, EntityEvents, IFilterSlot } from '../../../core/Entity'
 
 /** Module Slots for Entity */
@@ -226,7 +225,8 @@ export class Filters extends Container<Slot<number>> {
      * comparator. A quality-only filter has no item, and used to look like an
      * empty slot (#555), so its quality is drawn at full size and its comparator
      * always, `= normal` and `≠ normal` being near opposites. Beside an item,
-     * the plain `= normal` that nearly every filter carries is left out.
+     * the plain `= normal` that nearly every filter carries is left out, and one
+     * with no quality says "Any", because it takes every quality (#503).
      *
      * The layout is this editor's own. How the game's filter slot looks has not
      * been measured.
@@ -235,18 +235,19 @@ export class Filters extends Container<Slot<number>> {
         const icon = new Container()
         if (name !== undefined) {
             icon.addChild(F.SafeIcon(name, () => F.CreateIcon(name)))
-            if ((quality ?? 'normal') === 'normal' && (comparator ?? '=') === '=') return icon
-        }
-
-        if (quality !== undefined) {
-            const size = name === undefined ? 32 : 32 * ICON_BADGE_SCALE.filter
-            const badge = F.SafeIcon(quality, () => F.CreateIcon(quality, size))
+            if (quality === 'normal' && (comparator ?? '=') === '=') return icon
+            if (quality !== undefined) icon.addChild(F.CreateCornerQuality(quality))
+        } else if (quality !== undefined) {
+            const badge = F.SafeIcon(quality, () => F.CreateIcon(quality))
             badge.label = `quality:${quality}`
-            if (name !== undefined) badge.position.set(size / 2 - 16, 16 - size / 2)
             icon.addChild(badge)
         }
 
-        const text = new Text({ text: comparator ?? '=', style: styles.icon.amount })
+        const isAny = name !== undefined && quality === undefined
+        const text = new Text({
+            text: isAny ? 'Any' : (comparator ?? '='),
+            style: styles.icon.amount,
+        })
         text.anchor.set(1, 1)
         text.position.set(17, 17)
         icon.addChild(text)
@@ -312,6 +313,8 @@ export class Filters extends Container<Slot<number>> {
                 slot.content = F.SafeIcon(name, () => {
                     const container = new Container()
                     F.CreateIconWithAmount(container, -16, -16, name, slotFilter.count)
+                    const quality = held.get(slotIndex + 1)?.quality ?? 'normal'
+                    if (quality !== 'normal') container.addChild(F.CreateCornerQuality(quality))
                     return container
                 })
             }
@@ -333,13 +336,17 @@ export class Filters extends Container<Slot<number>> {
                         .filter(filter => filter.index !== index + 1)
                         .map(filter => filter.name)
                 )
+                const isChest = this.m_Entity.type === 'logistic-container'
+                const held = this.m_Entity.filters?.find(filter => filter.index === index + 1)
                 const inv = G.UI.createInventory(
                     'Select Filter',
-                    this.m_Entity.acceptedFilters.filter(
-                        name => this.m_Entity.type !== 'logistic-container' || !usedNames.has(name)
-                    ),
-                    name => {
+                    this.m_Entity.acceptedFilters.filter(name => !isChest || !usedNames.has(name)),
+                    (name, { quality, comparator }) => {
                         this.m_Filters[index].name = name
+                        // Written even when undefined, which is what clears the
+                        // held quality when "any" is picked.
+                        this.m_Filters[index].quality = quality
+                        this.m_Filters[index].comparator = comparator
                         if (this.m_Amount) {
                             this.m_Filters[index].count = FD.items[name].stack_size
                         }
@@ -348,6 +355,18 @@ export class Filters extends Container<Slot<number>> {
                         if (this.m_Amount) {
                             this.emit('selected', index, this.m_Filters[index].count)
                         }
+                    },
+                    true,
+                    {
+                        /*
+                            An empty slot starts at `= normal`, what the game's
+                            own exports nearly always hold. A chest gets no
+                            "any" and no comparator: the game will not request
+                            an item at anything but one exact quality
+                            (tools/oracle/fixtures/request-quality.json).
+                        */
+                        initial: held ?? { quality: 'normal' },
+                        comparator: !isChest,
                     }
                 )
                 inv.on('close', () => this.emit('selection-ended'))

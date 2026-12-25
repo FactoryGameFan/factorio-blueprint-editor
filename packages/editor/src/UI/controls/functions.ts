@@ -16,6 +16,7 @@ import FD, {
 } from '../../core/factorioData'
 import { styles } from '../style'
 import {
+    ICON_BADGE_SCALE,
     QUALITY_BADGE_FRAME,
     QUALITY_PIP_RADIUS,
     QUALITY_PIP_STROKE,
@@ -354,6 +355,28 @@ function CreateQualityBadge(
 }
 
 /**
+ * An icon for a dialog slot, with its quality in the bottom-left corner. Normal
+ * is left out, as the game leaves it out in alt mode.
+ */
+function CreateIconWithQuality(name: string, quality: string | undefined): Container {
+    const icon = new Container()
+    icon.addChild(CreateIcon(name))
+    if (quality !== undefined && quality !== 'normal') {
+        icon.addChild(CreateCornerQuality(quality))
+    }
+    return icon
+}
+
+/** The quality icon that sits in the bottom-left corner of a 32 px slot icon. */
+function CreateCornerQuality(quality: string): Container {
+    const size = 32 * ICON_BADGE_SCALE.filter
+    const badge = SafeIcon(quality, () => CreateIcon(quality, size))
+    badge.label = `quality:${quality}`
+    badge.position.set(size / 2 - 16, 16 - size / 2)
+    return badge
+}
+
+/**
  * Creates an icon with amount on host at coordinates
  * @param host - Container on top of which the icon shall be created
  * @param x - Horizontal position of icon from top left corner
@@ -479,6 +502,8 @@ export default {
     CreateIcon,
     CreateIconFrom,
     CreateIconWithAmount,
+    CreateIconWithQuality,
+    CreateCornerQuality,
     CreateQualityBadge,
     CreateRecipe,
     SafeIcon,

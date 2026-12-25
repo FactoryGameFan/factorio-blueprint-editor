@@ -448,6 +448,11 @@ export class Editor {
         return G.UI.topDialogScroll
     }
 
+    /** See `UIContainer.topDialogQualityButtons`. */
+    public get topDialogQualityButtons(): UIContainer['topDialogQualityButtons'] {
+        return G.UI.topDialogQualityButtons
+    }
+
     /** The centre of each group tab of the topmost dialog, when that is an inventory. */
     public get topDialogInventoryTabs(): { x: number; y: number }[] | undefined {
         return G.UI.topDialogInventoryTabs
@@ -864,10 +869,8 @@ export class Editor {
                         if (Dialog.anyOpen()) {
                             Dialog.closeLast()
                         } else {
-                            G.UI.createInventory(
-                                'Inventory',
-                                undefined,
-                                G.BPC.spawnPaintContainer.bind(G.BPC)
+                            G.UI.createInventory('Inventory', undefined, name =>
+                                G.BPC.spawnPaintContainer(name)
                             )
                         }
                         return true
