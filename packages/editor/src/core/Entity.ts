@@ -1781,9 +1781,24 @@ export class Entity extends EventEmitter<EntityEvents> {
         }
     }
 
+    /**
+     * What a logistic chest's filters are for, or undefined for anything without
+     * them. All logistic chests share one type, so the type cannot tell.
+     */
+    private get chestFilterKind(): 'storage' | 'request' | undefined {
+        const ed = this.entityData
+        if (!isLogisticContainer(ed)) return undefined
+        if (ed.logistic_mode === 'storage') return 'storage'
+        return ed.logistic_mode === 'requester' || ed.logistic_mode === 'buffer'
+            ? 'request'
+            : undefined
+    }
+
     public canPasteSettings(sourceEntity: Entity): boolean {
         if (sourceEntity === this) return false
         if (sourceEntity.type === this.type) return true
+        // The game leaves a storage chest alone here (#707).
+        if (this.chestFilterKind === 'storage') return false
         return CROSS_TYPE_PASTE.get(sourceEntity.type)?.has(this.type) ?? false
     }
 
@@ -1907,7 +1922,13 @@ export class Entity extends EventEmitter<EntityEvents> {
 
             // PASTE FILTERS
             const aF = this.acceptedFilters
-            if (aF.length > 0 && sourceEntity.acceptedFilters) {
+            // Between logistic chests, only from one that uses its filters the
+            // same way. The rest leave the target's alone (#707, `chests` in
+            // tools/oracle/fixtures/filter-quality.json).
+            const sameFilterKind =
+                sourceEntity.type !== 'logistic-container' ||
+                sourceEntity.chestFilterKind === this.chestFilterKind
+            if (sameFilterKind && aF.length > 0 && sourceEntity.acceptedFilters) {
                 if (sourceEntity.filters && sourceEntity.filters.length > 0) {
                     /*
                     Capped by what the target can hold, not by what its dialog

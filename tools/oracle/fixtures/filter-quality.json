@@ -216,6 +216,287 @@
             ]
         }
     ],
+    "chests": [
+        {
+            "source": "assembling-machine-3",
+            "empty": false,
+            "target": "storage-chest",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "source": "assembling-machine-3",
+            "empty": true,
+            "target": "storage-chest",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "source": "assembling-machine-3",
+            "empty": false,
+            "target": "requester-chest",
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "iron-plate",
+                    "quality": "rare",
+                    "comparator": "=",
+                    "count": 75
+                },
+                {
+                    "index": 2,
+                    "name": "copper-cable",
+                    "quality": "rare",
+                    "comparator": "=",
+                    "count": 225
+                }
+            ]
+        },
+        {
+            "source": "assembling-machine-3",
+            "empty": true,
+            "target": "requester-chest",
+            "filters": "none"
+        },
+        {
+            "source": "requester-chest",
+            "empty": false,
+            "target": "storage-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "source": "requester-chest",
+            "empty": true,
+            "target": "storage-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "source": "buffer-chest",
+            "empty": false,
+            "target": "storage-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "source": "buffer-chest",
+            "empty": true,
+            "target": "storage-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "source": "storage-chest",
+            "empty": false,
+            "target": "requester-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 7
+                }
+            ]
+        },
+        {
+            "source": "storage-chest",
+            "empty": true,
+            "target": "requester-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 7
+                }
+            ]
+        },
+        {
+            "source": "storage-chest",
+            "empty": false,
+            "target": "buffer-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 7
+                }
+            ]
+        },
+        {
+            "source": "storage-chest",
+            "empty": true,
+            "target": "buffer-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 7
+                }
+            ]
+        },
+        {
+            "source": "storage-chest",
+            "empty": false,
+            "target": "storage-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "stone",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "source": "storage-chest",
+            "empty": true,
+            "target": "storage-chest",
+            "bar": 4,
+            "filters": "none"
+        },
+        {
+            "source": "requester-chest",
+            "empty": false,
+            "target": "buffer-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "stone",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 7
+                }
+            ]
+        },
+        {
+            "source": "requester-chest",
+            "empty": true,
+            "target": "buffer-chest",
+            "bar": 4,
+            "filters": "none"
+        },
+        {
+            "source": "passive-provider-chest",
+            "empty": false,
+            "target": "storage-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "source": "passive-provider-chest",
+            "empty": true,
+            "target": "storage-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 0
+                }
+            ]
+        },
+        {
+            "source": "passive-provider-chest",
+            "empty": false,
+            "target": "requester-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 7
+                }
+            ]
+        },
+        {
+            "source": "passive-provider-chest",
+            "empty": true,
+            "target": "requester-chest",
+            "bar": 4,
+            "filters": [
+                {
+                    "index": 1,
+                    "name": "coal",
+                    "quality": "epic",
+                    "comparator": "=",
+                    "count": 7
+                }
+            ]
+        }
+    ],
     "imports": [
         {
             "shape": "splitter",
