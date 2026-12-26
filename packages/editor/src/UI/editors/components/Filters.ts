@@ -331,16 +331,11 @@ export class Filters extends Container<Slot<number>> {
         if (e.button === 0) {
             if (!this.m_Amount || this.m_Filters[index].name === undefined) {
                 this.emit('selection-started')
-                const usedNames = new Set(
-                    this.m_Filters
-                        .filter(filter => filter.index !== index + 1)
-                        .map(filter => filter.name)
-                )
                 const isChest = this.m_Entity.type === 'logistic-container'
                 const held = this.m_Entity.filters?.find(filter => filter.index === index + 1)
                 const inv = G.UI.createInventory(
                     'Select Filter',
-                    this.m_Entity.acceptedFilters.filter(name => !isChest || !usedNames.has(name)),
+                    this.m_Entity.acceptedFilters,
                     (name, { quality, comparator }) => {
                         this.m_Filters[index].name = name
                         // Written even when undefined, which is what clears the
@@ -367,6 +362,19 @@ export class Filters extends Container<Slot<number>> {
                         */
                         initial: held ?? { quality: 'normal' },
                         comparator: !isChest,
+                        // A chest holds one request for each item and quality.
+                        // The game drops the first of two that match (#710,
+                        // tools/oracle/fixtures/request-quality.json).
+                        // Read at each ask, as undo can bring one back meanwhile.
+                        isTaken: isChest
+                            ? (name, { quality }) =>
+                                  (this.m_Entity.filters ?? []).some(
+                                      other =>
+                                          other.index !== index + 1 &&
+                                          other.name === name &&
+                                          (other.quality ?? 'normal') === quality
+                                  )
+                            : undefined,
                     }
                 )
                 inv.on('close', () => this.emit('selection-ended'))

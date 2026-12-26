@@ -172,6 +172,28 @@ test('a chest request always gets one exact quality', async ({ page }) => {
     expect(await request()).toMatchObject({ quality: 'normal', comparator: '=' })
 })
 
+test('a chest requests one item at two qualities, but not twice at one (#710)', async ({
+    page,
+}) => {
+    await openWindow(page, 3, CHEST)
+    await pickFirstItem(page)
+
+    await openWindow(page, 3, { x: CHEST.x + 38, y: CHEST.y })
+    const firstItem = await inTopDialog(page, { x: 12, y: 126 })
+    await click(page, firstItem)
+    // Refused, so the window is still open.
+    expect(await page.evaluate(() => window.__fbe_test.openDialogCount())).toBe(2)
+    await press(page, 'rare')
+    await pickFirstItem(page)
+
+    const { filters } = (await exported(page, 3)).request_filters.sections[0]
+    expect(filters).toMatchObject([
+        { index: 1, quality: 'normal' },
+        { index: 2, quality: 'rare' },
+    ])
+    expect(filters[1].name).toBe(filters[0].name)
+})
+
 test('the windows with no quality to pick have no row', async ({ page }) => {
     await page.keyboard.press('KeyE')
     expect(await page.evaluate(() => window.__fbe_test.openDialogCount())).toBe(1)

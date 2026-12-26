@@ -164,6 +164,18 @@ export class InventoryDialog extends Dialog {
             this.addChild(this.m_QualityPicker)
         }
 
+        // Dimmed rather than left out, so nothing moves as the quality changes.
+        const isTaken = (item: string): boolean =>
+            quality?.isTaken?.(item, this.m_QualityPicker?.choice ?? {}) ?? false
+        const itemButtons: { name: string; button: Button }[] = []
+        const dimTaken = (): void => {
+            for (const { name, button } of itemButtons) {
+                const taken = isTaken(name)
+                button.alpha = taken ? 0.45 : 1
+                button.cursor = taken ? 'default' : 'pointer'
+            }
+        }
+
         let groupIndex = 0
         for (const group of FD.inventoryLayout) {
             // Make creative entities available only in the main inventory
@@ -199,7 +211,7 @@ export class InventoryDialog extends Dialog {
                     button.content = F.CreateIcon(item.name)
                     button.on('pointerdown', e => {
                         e.stopPropagation()
-                        if (e.button === 0) {
+                        if (e.button === 0 && !isTaken(item.name)) {
                             selectedCallBack(item.name, this.m_QualityPicker?.choice ?? {})
                             this.close()
                         }
@@ -217,6 +229,7 @@ export class InventoryDialog extends Dialog {
                     })
 
                     inventoryGroupItems.addChild(button)
+                    itemButtons.push({ name: item.name, button })
 
                     itemColIndex += 1
                     subgroupHasItems = true
@@ -277,6 +290,9 @@ export class InventoryDialog extends Dialog {
                 groupIndex += 1
             }
         }
+
+        dimTaken()
+        if (this.m_QualityPicker !== undefined) this.m_QualityPicker.onChange = dimTaken
 
         // Detached placeholders when the recipe panel is hidden - keeps
         // updateRecipeVisualization a safe no-op rather than needing its own

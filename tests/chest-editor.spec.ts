@@ -333,7 +333,7 @@ test('picking an item in a filter slot sets the filter on the chest', async ({ p
     expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([])
 })
 
-test('logistic filter pickers exclude used items and offer them again after clearing', async ({
+test('logistic filter pickers refuse used items and offer them again after clearing', async ({
     page,
 }) => {
     const errors = await loadChests(page)
@@ -344,6 +344,12 @@ test('logistic filter pickers exclude used items and offer them again after clea
         await page.mouse.click(slot.x, slot.y)
         const item = await firstInventoryItem(page)
         await page.mouse.click(item.x, item.y)
+        if (index === 1) {
+            // Taken by the first slot, so the window stays open for another.
+            expect(await dialogCount(page)).toBe(2)
+            await page.mouse.click(item.x + SLOT_PITCH, item.y)
+        }
+        expect(await dialogCount(page)).toBe(1)
     }
     const filters = (await filtersOf(page, 3)) as { index: number; name: string }[]
     expect(errors).toEqual([])
