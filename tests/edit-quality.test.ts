@@ -25,6 +25,13 @@ type Filter = {
 const read = (file: string): string => fs.readFileSync(path.resolve(process.cwd(), file), 'utf8')
 const fixture = JSON.parse(read('tools/oracle/fixtures/filter-quality.json')) as {
     paste: { target: string; quality: string; filters: Filter[] }[]
+    chests: {
+        source: string
+        empty: boolean
+        target: string
+        bar?: number
+        filters: Filter[] | 'none'
+    }[]
     imports: { shape: string; fields: string; entity: Record<string, unknown>; code: number }[]
 }
 
@@ -191,7 +198,7 @@ describe("a filter's quality and comparator go together", () => {
 
 describe("a pasted machine writes its recipe's quality, as the game does", () => {
     for (const { target, quality, filters } of fixture.paste) {
-        // The game leaves a storage chest alone, which the editor does not yet do.
+        // Refused, so there is no undo step. Covered with the other chests below.
         if (target === 'storage-chest') continue
 
         it(`${quality} onto ${target}`, () => {
@@ -215,6 +222,53 @@ describe("a pasted machine writes its recipe's quality, as the game does", () =>
         expect(exported(entities[1]).filters).toEqual([
             { index: 1, name: 'iron-plate', quality: 'normal', comparator: '=' },
         ])
+    })
+})
+
+/*
+    All logistic chests share a type, but filters only pass between two storage
+    chests, or between two that request. The inventory limit always does (#707).
+*/
+describe('pasting onto a chest gives the filters the game gives', () => {
+    const held = (chest: string, name: string): Record<string, unknown> => {
+        if (chest === MACHINE) return { recipe: 'electronic-circuit', recipe_quality: 'rare' }
+        if (chest === 'passive-provider-chest') return {}
+        const count = chest === 'storage-chest' ? 0 : 7
+        const filters = [{ index: 1, name, quality: 'epic', comparator: '=', count }]
+        return { request_filters: { sections: [{ index: 1, filters }] } }
+    }
+
+    for (const { source, empty, target, bar, filters } of fixture.chests) {
+        it(`${empty ? 'an empty ' : ''}${source} onto ${target}`, () => {
+            const { entities } = build(
+                {
+                    name: source,
+                    ...(bar === undefined ? {} : { bar }),
+                    ...(empty ? {} : held(source, 'stone')),
+                },
+                { name: target, ...held(target, 'coal') }
+            )
+            const [from, to] = entities
+            to.pasteSettings(from)
+            const raw = exported(to)
+            const got = raw.request_filters?.sections?.[0]?.filters ?? []
+            expect(got).toEqual(filters === 'none' ? [] : filters)
+            expect(raw.bar).toBe(bar)
+        })
+    }
+
+    it('a machine is refused by a storage chest, so no paste is offered', () => {
+        const { bp, entities } = build(
+            { name: MACHINE, recipe: 'electronic-circuit' },
+            { name: 'storage-chest', ...held('storage-chest', 'coal') },
+            { name: 'requester-chest' }
+        )
+        const [machine, storage, requester] = entities
+        expect(storage.canPasteSettings(machine)).toBe(false)
+        expect(requester.canPasteSettings(machine)).toBe(true)
+        const revision = bp.history.revision
+        storage.pasteSettings(machine)
+        expect(bp.history.revision).toBe(revision)
     })
 })
 
