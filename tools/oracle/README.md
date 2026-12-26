@@ -67,6 +67,7 @@ This is the part that saves time, and it is not "open a disassembler":
 | `probe-copy-recipe-quality.mjs`      | Whether a settings paste carries a recipe's quality (#503)                    |
 | `probe-filter-quality.mjs`           | Quality on pasted requests and filters, and without a comparator (#503)       |
 | `probe-request-quality.mjs`          | Which qualities a chest can request, and what robots bring (#503)             |
+| `probe-replace-quality.mjs`          | What replacing or pasting over an entity does to its quality (#503)           |
 | `probe-rolling-stock-position.mjs`   | Whether a train half a tile off its place on the rail still builds (#573)     |
 | `probe-rolling-stock-direction.mjs`  | Which way a train faces when its string gives a `direction` (#551)            |
 

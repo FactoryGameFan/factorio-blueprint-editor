@@ -5,7 +5,7 @@ import { PaintContainer } from './PaintContainer'
 import { PaintBlueprintEntityContainer } from './PaintBlueprintEntityContainer'
 import { BlueprintContainer } from './BlueprintContainer'
 
-export class PaintBlueprintContainer extends PaintContainer {
+export class PaintBlueprintContainer extends PaintContainer<EntitySprite> {
     private readonly bp: Blueprint
     private readonly entities = new Map<Entity, PaintBlueprintEntityContainer>()
 

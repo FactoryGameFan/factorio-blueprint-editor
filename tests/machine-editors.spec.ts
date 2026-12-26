@@ -43,7 +43,8 @@ const MODULE_COLUMNS = 4
 
 /** TempEditor's size, which none of these machines should grow. */
 const DIALOG_WIDTH = 402
-const DIALOG_HEIGHT = 171
+// 36 of it is the quality row every entity window ends with.
+const DIALOG_HEIGHT = 207
 
 interface Machine {
     name: string

@@ -344,24 +344,6 @@ export class InventoryDialog extends Dialog {
         })
     }
 
-    /** The quality row's buttons, for specs in the same way as `groupTabCentres`. */
-    public get qualityButtons():
-        | { label: string; x: number; y: number; active: boolean }[]
-        | undefined {
-        return this.m_QualityPicker?.children
-            .filter(child => child instanceof Button)
-            .filter(button => button.visible)
-            .map(button => {
-                const at = button.toGlobal({ x: 0, y: 0 })
-                return {
-                    label: button.label.slice('quality-picker:'.length),
-                    x: at.x + button.width / 2,
-                    y: at.y + button.height / 2,
-                    active: button.active,
-                }
-            })
-    }
-
     /** Points the scroll area at the shown group: its height, and where it was left */
     private showScrollFor(group: Container | undefined): void {
         this.m_ScrollArea.contentHeight = group ? (this.m_ContentHeights.get(group) ?? 0) : 0

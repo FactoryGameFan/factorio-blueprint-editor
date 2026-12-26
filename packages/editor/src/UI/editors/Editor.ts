@@ -2,6 +2,7 @@ import EventEmitter from 'eventemitter3'
 import { Entity, EntityEvents } from '../../core/Entity'
 import { localisedName } from '../../core/factorioData'
 import { Dialog } from '../controls/Dialog'
+import { QualityPicker } from '../controls/QualityPicker'
 import { Preview } from './components/Preview'
 import { Recipe } from './components/Recipe'
 import { Modules } from './components/Modules'
@@ -9,6 +10,9 @@ import { Filters } from './components/Filters'
 
 /** Editor */
 export abstract class Editor extends Dialog {
+    /** Added to every editor's own height, for the quality row under it. */
+    private static readonly QUALITY_ROW_H = 36
+
     /** Blueprint Editor Entity reference */
     protected readonly m_Entity: Entity
 
@@ -19,11 +23,11 @@ export abstract class Editor extends Dialog {
      * Base Constructor for Editors
      *
      * @param width - Width of the Editor Dialog
-     * @param height - Height of the Editor Dialog
+     * @param height - Height of the Editor Dialog, without the quality row
      * @param entity - Reference to Entity Data
      */
     public constructor(width: number, height: number, entity: Entity) {
-        super(width, height, localisedName(entity.entityData))
+        super(width, height + Editor.QUALITY_ROW_H, localisedName(entity.entityData))
 
         // Store reference to entity for later use
         this.m_Entity = entity
@@ -32,6 +36,16 @@ export abstract class Editor extends Dialog {
         this.m_Preview = new Preview(this.m_Entity, 114)
         this.m_Preview.position.set(12, 45)
         this.addChild(this.m_Preview)
+
+        // The entity's own quality. The editor's height ends in a 12 px margin,
+        // half of which goes above the row.
+        const quality = new QualityPicker({ initial: { quality: entity.quality } })
+        quality.position.set(12, height - 6)
+        quality.onChange = () => {
+            this.m_Entity.quality = quality.choice.quality
+        }
+        this.onEntityChange('quality', () => quality.select(this.m_Entity.quality ?? 'normal'))
+        this.addChild(quality)
 
         // Close on entity destroy
         this.m_Entity.once('destroy', () => this.close())

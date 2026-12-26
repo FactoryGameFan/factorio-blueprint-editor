@@ -1,0 +1,318 @@
+{
+    "issue": 503,
+    "binary": "Version: 2.0.77 (build 84539, linux64, headless)",
+    "replace": [
+        {
+            "from": "assembling-machine-3",
+            "from_quality": "rare",
+            "to": "assembling-machine-3",
+            "to_quality": "normal",
+            "direction": 0,
+            "entities": [
+                {
+                    "entity_number": 1,
+                    "name": "assembling-machine-3",
+                    "recipe": "electronic-circuit",
+                    "recipe_quality": "epic",
+                    "items": [
+                        {
+                            "id": {
+                                "name": "speed-module",
+                                "quality": "rare"
+                            },
+                            "items": {
+                                "in_inventory": [
+                                    {
+                                        "inventory": 4,
+                                        "stack": 0
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "from": "assembling-machine-3",
+            "from_quality": "normal",
+            "to": "assembling-machine-3",
+            "to_quality": "rare",
+            "direction": 0,
+            "entities": [
+                {
+                    "entity_number": 1,
+                    "name": "assembling-machine-3",
+                    "quality": "rare",
+                    "recipe": "electronic-circuit",
+                    "recipe_quality": "epic",
+                    "items": [
+                        {
+                            "id": {
+                                "name": "speed-module",
+                                "quality": "rare"
+                            },
+                            "items": {
+                                "in_inventory": [
+                                    {
+                                        "inventory": 4,
+                                        "stack": 0
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "from": "assembling-machine-2",
+            "from_quality": "rare",
+            "to": "assembling-machine-3",
+            "to_quality": "normal",
+            "direction": 0,
+            "entities": [
+                {
+                    "entity_number": 1,
+                    "name": "assembling-machine-3",
+                    "recipe": "electronic-circuit",
+                    "recipe_quality": "epic",
+                    "items": [
+                        {
+                            "id": {
+                                "name": "speed-module",
+                                "quality": "rare"
+                            },
+                            "items": {
+                                "in_inventory": [
+                                    {
+                                        "inventory": 4,
+                                        "stack": 0
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "from": "assembling-machine-2",
+            "from_quality": "rare",
+            "to": "assembling-machine-3",
+            "to_quality": "epic",
+            "direction": 0,
+            "entities": [
+                {
+                    "entity_number": 1,
+                    "name": "assembling-machine-3",
+                    "quality": "epic",
+                    "recipe": "electronic-circuit",
+                    "recipe_quality": "epic",
+                    "items": [
+                        {
+                            "id": {
+                                "name": "speed-module",
+                                "quality": "rare"
+                            },
+                            "items": {
+                                "in_inventory": [
+                                    {
+                                        "inventory": 4,
+                                        "stack": 0
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "from": "fast-inserter",
+            "from_quality": "normal",
+            "to": "fast-inserter",
+            "to_quality": "epic",
+            "direction": 0,
+            "entities": [
+                {
+                    "entity_number": 1,
+                    "name": "fast-inserter",
+                    "quality": "epic",
+                    "filters": [
+                        {
+                            "index": 1,
+                            "name": "coal",
+                            "quality": "rare",
+                            "comparator": "="
+                        }
+                    ],
+                    "use_filters": true
+                }
+            ]
+        },
+        {
+            "from": "fast-inserter",
+            "from_quality": "normal",
+            "to": "fast-inserter",
+            "to_quality": "epic",
+            "direction": 4,
+            "entities": [
+                {
+                    "entity_number": 1,
+                    "name": "fast-inserter",
+                    "direction": 4,
+                    "quality": "epic",
+                    "filters": [
+                        {
+                            "index": 1,
+                            "name": "coal",
+                            "quality": "rare",
+                            "comparator": "="
+                        }
+                    ],
+                    "use_filters": true
+                }
+            ]
+        },
+        {
+            "from": "requester-chest",
+            "from_quality": "normal",
+            "to": "requester-chest",
+            "to_quality": "epic",
+            "direction": 0,
+            "entities": [
+                {
+                    "entity_number": 1,
+                    "name": "requester-chest",
+                    "quality": "epic",
+                    "request_filters": {
+                        "sections": [
+                            {
+                                "index": 1,
+                                "filters": [
+                                    {
+                                        "index": 1,
+                                        "name": "coal",
+                                        "quality": "rare",
+                                        "comparator": "=",
+                                        "count": 7
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "from": "transport-belt",
+            "from_quality": "rare",
+            "to": "fast-transport-belt",
+            "to_quality": "normal",
+            "direction": 4,
+            "entities": [
+                {
+                    "entity_number": 1,
+                    "name": "fast-transport-belt",
+                    "direction": 4
+                }
+            ]
+        },
+        {
+            "from": "straight-rail",
+            "from_quality": "normal",
+            "to": "straight-rail",
+            "to_quality": "rare",
+            "direction": 0,
+            "entities": [
+                {
+                    "entity_number": 1,
+                    "name": "straight-rail",
+                    "quality": "rare"
+                }
+            ]
+        },
+        {
+            "from": "medium-electric-pole",
+            "from_quality": "normal",
+            "to": "medium-electric-pole",
+            "to_quality": "rare",
+            "direction": 0,
+            "entities": [
+                {
+                    "entity_number": 1,
+                    "name": "medium-electric-pole",
+                    "quality": "rare"
+                }
+            ]
+        }
+    ],
+    "paste": [
+        {
+            "mode": "normal",
+            "over": "normal",
+            "pasted": "rare",
+            "stays": true,
+            "ghosts": 0
+        },
+        {
+            "mode": "normal",
+            "over": "rare",
+            "pasted": "normal",
+            "stays": true,
+            "ghosts": 0
+        },
+        {
+            "mode": "normal",
+            "over": "rare",
+            "pasted": "rare",
+            "stays": true,
+            "ghosts": 0
+        },
+        {
+            "mode": "forced",
+            "over": "normal",
+            "pasted": "rare",
+            "stays": true,
+            "ghosts": 0
+        },
+        {
+            "mode": "forced",
+            "over": "rare",
+            "pasted": "normal",
+            "stays": true,
+            "ghosts": 0
+        },
+        {
+            "mode": "forced",
+            "over": "rare",
+            "pasted": "rare",
+            "stays": true,
+            "ghosts": 0
+        },
+        {
+            "mode": "superforced",
+            "over": "normal",
+            "pasted": "rare",
+            "stays": true,
+            "ghosts": 0,
+            "becomes": "rare"
+        },
+        {
+            "mode": "superforced",
+            "over": "rare",
+            "pasted": "normal",
+            "stays": true,
+            "ghosts": 0,
+            "becomes": "normal"
+        },
+        {
+            "mode": "superforced",
+            "over": "rare",
+            "pasted": "rare",
+            "stays": true,
+            "ghosts": 0
+        }
+    ]
+}

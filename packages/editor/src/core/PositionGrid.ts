@@ -830,6 +830,30 @@ export class PositionGrid {
     }
 
     /**
+     * The entity that putting this one here would change to another quality: the
+     * same thing in the same place, facing the same way. Unlike the two checks
+     * above it answers for rails and shared cells too, as an exact match cannot
+     * be a rail meant to go beside the one there
+     * (tools/oracle/fixtures/replace-quality.json).
+     */
+    public checkSameEntityAndDifferentQuality(
+        name: string,
+        direction: number,
+        pos: IPoint,
+        quality: string | undefined
+    ): Entity | undefined {
+        const size = getEntitySize(FD.entities[name], direction)
+        return this.getEntitiesInArea({ x: pos.x, y: pos.y, w: size.x, h: size.y }).find(
+            entity =>
+                entity.name === name &&
+                entity.position.x === pos.x &&
+                entity.position.y === pos.y &&
+                facesTheSameWay(entity, direction) &&
+                (entity.quality ?? 'normal') !== (quality ?? 'normal')
+        )
+    }
+
+    /**
      * The entity number of the underground partner of an entity, if it has one.
      *
      * Walks `searchDirection` one tile at a time out to `maxDistance`, and stops
