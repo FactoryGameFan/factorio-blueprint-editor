@@ -194,6 +194,9 @@ describe('an inserter filter slot (#555)', () => {
         // An old request with no quality counts as normal.
         expect(taken?.('copper-plate', { quality: 'normal' })).toBe(true)
         expect(taken?.('copper-plate', { quality: 'rare' })).toBe(false)
+        // The window stays open over an undo, which can bring a request back.
+        chest.filters = [{ index: 1, name: 'copper-plate', quality: 'rare', comparator: '=' }]
+        expect(taken?.('copper-plate', { quality: 'rare' })).toBe(true)
 
         const { dialog } = open([{ index: 1, name: 'iron-plate' }])
         expect(pick(dialog, 1).isTaken).toBeUndefined()

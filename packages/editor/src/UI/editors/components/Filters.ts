@@ -333,9 +333,6 @@ export class Filters extends Container<Slot<number>> {
                 this.emit('selection-started')
                 const isChest = this.m_Entity.type === 'logistic-container'
                 const held = this.m_Entity.filters?.find(filter => filter.index === index + 1)
-                const others = (this.m_Entity.filters ?? []).filter(
-                    filter => filter.index !== index + 1
-                )
                 const inv = G.UI.createInventory(
                     'Select Filter',
                     this.m_Entity.acceptedFilters,
@@ -368,10 +365,12 @@ export class Filters extends Container<Slot<number>> {
                         // A chest holds one request for each item and quality.
                         // The game drops the first of two that match (#710,
                         // tools/oracle/fixtures/request-quality.json).
+                        // Read at each ask, as undo can bring one back meanwhile.
                         isTaken: isChest
                             ? (name, { quality }) =>
-                                  others.some(
+                                  (this.m_Entity.filters ?? []).some(
                                       other =>
+                                          other.index !== index + 1 &&
                                           other.name === name &&
                                           (other.quality ?? 'normal') === quality
                                   )
