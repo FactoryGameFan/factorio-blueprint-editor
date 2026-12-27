@@ -1,4 +1,5 @@
 import FD, { hasIcon, IconSource, recipeIconSource } from './factorioData'
+import { SignalType } from '../types'
 
 /*
     Factorio draws an icon tag inside a player-typed name - `[item=iron-plate]`,
@@ -93,4 +94,14 @@ export function iconTagSource(type: IconTagType, name: string): IconSource | und
                     ? FD.qualities[name]
                     : FD.entities[name]
     return hasIcon(prototype) ? prototype : undefined
+}
+
+/** The same for a signal in a blueprint, which names its types a little differently. */
+export function signalIconSource(
+    type: SignalType | undefined,
+    name: string
+): IconSource | undefined {
+    // An asteroid chunk is not in the data, but the item of the same name is.
+    if (type === undefined || type === 'asteroid-chunk') return iconTagSource('item', name)
+    return iconTagSource(type === 'virtual' ? 'virtual-signal' : type, name)
 }
