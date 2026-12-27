@@ -8,8 +8,8 @@ ENV CARGO_HOME=/home/vp/.cargo \
 ENV PATH=/home/vp/.cargo/bin:${PATH}
 
 # sh.rustup.rs serves rustup-init.sh from rustup's stable release. This digest
-# is the 1.29.3 script; its only change from 1.29.2 is the version line in the
+# is the 1.29.4 script; its only change from 1.29.3 is the version line in the
 # help text.
-ADD --chmod=0644 --checksum=sha256:d890e2fef6fa991b19cde2e608199bc1dca4e37f41f884edf8849ff693048de6 https://sh.rustup.rs /tmp/rustup-init.sh
+ADD --chmod=0644 --checksum=sha256:ebecdaf415e016c8f33721c5f8fddcd6bfb50e35a571113ff581baa9de4283a1 https://sh.rustup.rs /tmp/rustup-init.sh
 RUN sh /tmp/rustup-init.sh -y --no-modify-path --profile minimal \
     --default-toolchain stable --component rust-analyzer,rust-src,rustfmt,clippy
