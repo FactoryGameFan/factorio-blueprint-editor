@@ -65,6 +65,7 @@ import FD, {
     pipeConnectionIndex,
 } from './factorioData'
 import { PositionGrid } from './PositionGrid'
+import { signalIconSource } from './richTextIcons'
 import { Entity } from './Entity'
 import {
     dirLayers,
@@ -2043,37 +2044,35 @@ function draw_decider_combinator(
     }
 }
 function draw_display_panel(e: DisplayPanelPrototype): (data: IDrawData) => readonly SpriteData[] {
-    return (data: IDrawData) => {
-        const out = [...dirLayers(need(e, 'sprites'), util.getDirName(data.dir))]
-        if (data.displayPanelIcon && data.displayPanelIcon.name) {
-            // TODO: move this out
-            const map = () => {
-                switch (need(data, 'displayPanelIcon').type) {
-                    case undefined:
-                    case 'item':
-                        return FD.items
-                    case 'fluid':
-                        return FD.fluids
-                    case 'virtual':
-                        return FD.signals
-                    case 'recipe':
-                        return FD.recipes
-                    case 'entity':
-                        return FD.entities
-                    default:
-                        throw new Error('Missing signal type mapping!')
-                }
-            }
-            const s = map()[data.displayPanelIcon.name]
-            out.push({
-                filename: s.icon,
-                size: s.icon_size || 64,
-                scale: 0.5 * (e.icon_draw_specification?.scale || 1),
-                shift: e.icon_draw_specification?.shift,
-            })
+    return (data: IDrawData) => [
+        ...dirLayers(need(e, 'sprites'), util.getDirName(data.dir)),
+        ...displayPanelIconLayers(e, data.displayPanelIcon),
+    ]
+}
+/** The icon's layers, or none for a name the data does not have, such as a mod's. */
+function displayPanelIconLayers(
+    e: DisplayPanelPrototype,
+    signal: ISignal | undefined
+): readonly SpriteData[] {
+    if (signal?.name === undefined) return []
+    const source = signalIconSource(signal.type, signal.name)
+    if (source === undefined) return []
+
+    const panelScale = e.icon_draw_specification?.scale || 1
+    const [x, y] = util.vectorToTuple(e.icon_draw_specification?.shift ?? [0, 0])
+    const layers = source.icons ?? [{ icon: need(source, 'icon'), icon_size: source.icon_size }]
+    return layers.map(layer => {
+        const size = layer.icon_size || 64
+        // An icon is 32 px across, and its layers are placed in those pixels.
+        const [dx, dy] = util.vectorToTuple(layer.shift ?? [0, 0])
+        return {
+            filename: layer.icon,
+            size,
+            scale: (layer.scale || 32 / size) * panelScale,
+            shift: [x + (dx / 32) * panelScale, y + (dy / 32) * panelScale],
+            ...(layer.tint === undefined ? {} : { tint: layer.tint }),
         }
-        return out
-    }
+    })
 }
 function draw_electric_energy_interface(
     e: ElectricEnergyInterfacePrototype
