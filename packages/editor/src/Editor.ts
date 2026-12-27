@@ -599,6 +599,12 @@ export class Editor {
         G.BPC.spawnPaintContainer(entities, 0)
     }
 
+    /** Building the canvas once is far faster than moving every sprite on it. */
+    private readonly redrawBlueprint = (moved: IPoint): void => {
+        void this.loadBlueprint(G.bp)
+        G.BPC.follow(moved)
+    }
+
     public async loadBlueprint(bp: Blueprint): Promise<void> {
         const last = G.BPC
         const lastBp = G.bp
@@ -658,9 +664,12 @@ export class Editor {
         Dialog.closeAll()
         G.UI.updateBookButton()
         G.app.stage.addChildAt(G.BPC, i)
+        if (bp === lastBp) next.takeViewFrom(last)
         if (last.parent) {
             last.destroy()
         }
+        lastBp?.off('turn', this.redrawBlueprint)
+        bp.on('turn', this.redrawBlueprint)
 
         /*
             Here rather than in bpString's load warnings, because a book page is

@@ -37,6 +37,10 @@ const SLOT_NAMES = [
     'green-wire',
     'Undo',
     'Redo',
+    'Flip horizontally',
+    'Flip vertically',
+    'Rotate counterclockwise',
+    'Rotate clockwise',
     'Export image',
 ]
 

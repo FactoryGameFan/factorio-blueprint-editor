@@ -47,6 +47,7 @@ This is the part that saves time, and it is not "open a disassembler":
 | `probe-rail-placement.mjs`           | Where a signal and a gate may sit relative to every rail orientation (#95)    |
 | `probe-rail-lattice.mjs`             | Which half of the 2-tile rail grid each rail sits on (#686)                   |
 | `probe-elevated-rail-collision.mjs`  | What an elevated rail collides with, and what may sit under one (#133)        |
+| `probe-turn-blueprint.mjs`           | What a whole-blueprint turn does to each entity and to a snapped grid         |
 | `probe-rail-on-rail.mjs`             | Which rail may be laid across which, over 1444 ordered pairs (#133)           |
 | `probe-rail-occupancy.mjs`           | Which tiles a rail really blocks, and whether one answer serves (#133)        |
 | `probe-rail-signal-spots.mjs`        | Every legal signal position, and whether the #95 window clipped them (#133)   |

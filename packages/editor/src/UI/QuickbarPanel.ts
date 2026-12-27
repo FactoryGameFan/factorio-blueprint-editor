@@ -17,6 +17,7 @@ import {
     QUICKBAR_WIDTH,
     barLength,
     bottomBarTop,
+    quickbarLeft,
 } from './barLayout'
 import { styles } from './style'
 
@@ -263,7 +264,7 @@ export class QuickbarPanel extends Panel {
      */
     protected override setPosition(): void {
         this.position.set(
-            Math.max(0, G.app.screen.width / 2 - this.width / 2),
+            quickbarLeft(G.app.screen.width),
             bottomBarTop(G.app.screen.height, this.height)
         )
     }

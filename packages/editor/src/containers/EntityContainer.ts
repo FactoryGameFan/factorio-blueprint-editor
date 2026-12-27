@@ -196,6 +196,7 @@ export class EntityContainer {
         G.BPC.on('destroyed', () => {
             this.m_Entity.off('recipe', onRecipeChange)
             this.m_Entity.off('direction', onDirectionChange)
+            this.m_Entity.off('mirror', onDirectionChange)
             this.m_Entity.off('directionType', onDirectionTypeChange)
             this.m_Entity.off('position', onPositionChange)
             this.m_Entity.off('modules', onModulesChange)
