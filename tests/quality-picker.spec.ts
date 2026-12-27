@@ -17,6 +17,8 @@ const RECIPE = { x: 208, y: 45 }
 const MODULES = { x: 208, y: 83 }
 const INSERTER = { x: 208, y: 70 }
 const CHEST = { x: 208, y: 45 }
+const PANEL_ICON = { x: 140, y: 65 }
+const BLUEPRINT_ICON = { x: 12, y: 119 }
 
 const BLUEPRINT = encodeBlueprint({
     item: 'blueprint',
@@ -27,21 +29,27 @@ const BLUEPRINT = encodeBlueprint({
         { entity_number: 2, name: 'bulk-inserter', position: { x: 6.5, y: 0.5 } },
         // Below, not further right, where a hover did not register reliably.
         { entity_number: 3, name: 'requester-chest', position: { x: 0.5, y: 5.5 } },
+        // Between the others: further out moves one under the shortcut bar.
+        { entity_number: 4, name: 'display-panel', position: { x: 3.5, y: 2.5 } },
     ],
 })
 
-async function click(page: Page, at: { x: number; y: number }): Promise<void> {
-    // Two frames, so pixi has placed a dialog that was only just added.
-    await page.evaluate(
+/** Two frames, so pixi has placed a dialog that was only just added. */
+const settle = (page: Page): Promise<void> =>
+    page.evaluate(
         () =>
             new Promise<void>(resolve =>
                 requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
             )
     )
+
+async function click(page: Page, at: { x: number; y: number }): Promise<void> {
+    await settle(page)
     await page.mouse.click(at.x, at.y)
 }
 
 const inTopDialog = async (page: Page, at: { x: number; y: number }) => {
+    await settle(page)
     const dialog = await page.evaluate(() => window.__fbe_test.topDialogBounds())
     return { x: dialog.x + at.x + SLOT_CENTRE, y: dialog.y + at.y + SLOT_CENTRE }
 }
@@ -193,6 +201,98 @@ test('a chest requests one item at two qualities, but not twice at one (#710)', 
     ])
     expect(filters[1].name).toBe(filters[0].name)
 })
+
+/*
+    An icon takes a quality whatever kind of signal it is, has no comparator, and
+    is written with no quality at normal
+    (tools/oracle/fixtures/signal-quality.json).
+*/
+const ICONS: {
+    what: string
+    open: (page: Page) => Promise<void>
+    icon: (page: Page) => Promise<any>
+}[] = [
+    {
+        what: 'display panel',
+        open: page => openWindow(page, 4, PANEL_ICON),
+        icon: async page => (await exported(page, 4)).icon,
+    },
+    {
+        what: 'blueprint',
+        open: async page => {
+            await page.evaluate(() => window.__fbe_test.openBlueprintInfoEditor())
+            await click(page, await inTopDialog(page, BLUEPRINT_ICON))
+            expect(await page.evaluate(() => window.__fbe_test.openDialogCount())).toBe(2)
+        },
+        icon: async page => {
+            const source = await page.evaluate(() => window.__fbe_test.encodeLoaded())
+            return decodeBlueprintString(source).blueprint.icons?.[0].signal
+        },
+    },
+]
+for (const { what, open, icon } of ICONS) {
+    test(`a ${what} icon is picked with its quality, which can then change alone (#713)`, async ({
+        page,
+    }) => {
+        await open(page)
+        expect(await labels(page)).toEqual(QUALITIES)
+        expect(await selected(page)).toEqual(['normal'])
+        await press(page, 'rare')
+        await pickFirstItem(page)
+        const rare = await icon(page)
+        expect(rare.name).toBeTruthy()
+        expect(rare.quality).toBe('rare')
+
+        await open(page)
+        expect(await selected(page)).toEqual(['rare'])
+        await press(page, 'legendary')
+        await pickFirstItem(page)
+        expect(await icon(page)).toEqual({ ...rare, quality: 'legendary' })
+
+        await page.keyboard.press('ControlOrMeta+KeyZ')
+        expect(await icon(page), 'one undo step').toEqual(rare)
+
+        await open(page)
+        await press(page, 'normal')
+        await pickFirstItem(page)
+        const { quality: _, ...normal } = rare
+        expect(await icon(page)).toEqual(normal)
+    })
+
+    test(`a ${what} icon keeps its type at a new quality, and an unchanged pick is no undo step`, async ({
+        page,
+    }) => {
+        // The window's first item, as an icon of a type no pick here would write.
+        const signal = { type: 'recipe', name: 'wooden-chest' }
+        await loadBlueprint(
+            page,
+            encodeBlueprint({
+                item: 'blueprint',
+                version: packVersion(2, 0, 77),
+                icons: [{ index: 1, signal }],
+                entities: [
+                    {
+                        entity_number: 4,
+                        name: 'display-panel',
+                        position: { x: 0.5, y: 0.5 },
+                        icon: signal,
+                    },
+                ],
+            })
+        )
+        await open(page)
+        await press(page, 'rare')
+        await pickFirstItem(page)
+        expect(await icon(page)).toEqual({ ...signal, quality: 'rare' })
+
+        await open(page)
+        await pickFirstItem(page)
+        expect(await icon(page)).toEqual({ ...signal, quality: 'rare' })
+
+        await page.keyboard.press('ControlOrMeta+KeyZ')
+        expect(await icon(page)).toEqual(signal)
+    })
+}
 
 test('the windows with no quality to pick have no row', async ({ page }) => {
     // Blueprint info, which has icon slots but nothing with a quality.

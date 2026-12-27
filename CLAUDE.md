@@ -845,8 +845,10 @@ against the CSP in `packages/website/public/_headers` that permits them.
   measured on the bridges, which variant the game uses differs from seam to
   seam, so reproducing it needs a position hash we would be inventing. That
   applies to all 17 keys, not just the walls, and #362 closed it as wontfix.
-- Quality is editable for recipes, modules, filters and entities, through one row
-  of buttons (`QualityPicker.ts`), but not for signals (#503). An entity gets its
+- Quality is editable for recipes, modules, filters, entities, and display panel
+  and blueprint icons, through one row of buttons (`QualityPicker.ts`).
+  Combinator signals keep theirs but have no editor, and no badge is drawn for a
+  signal's quality on the map (#713). An entity gets its
   own from the inventory, Q, painting over it, or its window. Painting over keeps
   the rest of the entity, and pasting a blueprint over the same entity leaves its
   quality alone, both as the game does

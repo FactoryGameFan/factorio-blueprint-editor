@@ -1,0 +1,662 @@
+{
+    "issue": 713,
+    "binary": "Version: 2.0.77 (build 84539, linux64, headless)",
+    "results": [
+        {
+            "signal": {
+                "name": "iron-plate"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "name": "iron-plate"
+            },
+            "panelIcon": {
+                "name": "iron-plate"
+            },
+            "builtPanelIcon": {
+                "name": "iron-plate"
+            }
+        },
+        {
+            "signal": {
+                "name": "iron-plate",
+                "quality": "normal"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "name": "iron-plate"
+            },
+            "panelIcon": {
+                "name": "iron-plate"
+            },
+            "builtPanelIcon": {
+                "name": "iron-plate"
+            }
+        },
+        {
+            "signal": {
+                "name": "iron-plate",
+                "quality": "rare"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "name": "iron-plate",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "name": "iron-plate",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "name": "iron-plate",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "iron-plate",
+                "quality": "rare",
+                "comparator": "="
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "name": "iron-plate",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "name": "iron-plate",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "name": "iron-plate",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "assembling-machine-3"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "name": "assembling-machine-3"
+            },
+            "panelIcon": {
+                "name": "assembling-machine-3"
+            },
+            "builtPanelIcon": {
+                "name": "assembling-machine-3"
+            }
+        },
+        {
+            "signal": {
+                "name": "assembling-machine-3",
+                "quality": "normal"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "name": "assembling-machine-3"
+            },
+            "panelIcon": {
+                "name": "assembling-machine-3"
+            },
+            "builtPanelIcon": {
+                "name": "assembling-machine-3"
+            }
+        },
+        {
+            "signal": {
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "assembling-machine-3",
+                "quality": "rare",
+                "comparator": "="
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "water",
+                "type": "fluid"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "fluid",
+                "name": "water"
+            },
+            "panelIcon": {
+                "type": "fluid",
+                "name": "water"
+            },
+            "builtPanelIcon": {
+                "type": "fluid",
+                "name": "water"
+            }
+        },
+        {
+            "signal": {
+                "name": "water",
+                "type": "fluid",
+                "quality": "normal"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "fluid",
+                "name": "water"
+            },
+            "panelIcon": {
+                "type": "fluid",
+                "name": "water"
+            },
+            "builtPanelIcon": {
+                "type": "fluid",
+                "name": "water"
+            }
+        },
+        {
+            "signal": {
+                "name": "water",
+                "type": "fluid",
+                "quality": "rare"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "fluid",
+                "name": "water",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "fluid",
+                "name": "water",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "fluid",
+                "name": "water",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "water",
+                "type": "fluid",
+                "quality": "rare",
+                "comparator": "="
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "fluid",
+                "name": "water",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "fluid",
+                "name": "water",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "fluid",
+                "name": "water",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "signal-A",
+                "type": "virtual"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "virtual",
+                "name": "signal-A"
+            },
+            "panelIcon": {
+                "type": "virtual",
+                "name": "signal-A"
+            },
+            "builtPanelIcon": {
+                "type": "virtual",
+                "name": "signal-A"
+            }
+        },
+        {
+            "signal": {
+                "name": "signal-A",
+                "type": "virtual",
+                "quality": "normal"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "virtual",
+                "name": "signal-A"
+            },
+            "panelIcon": {
+                "type": "virtual",
+                "name": "signal-A"
+            },
+            "builtPanelIcon": {
+                "type": "virtual",
+                "name": "signal-A"
+            }
+        },
+        {
+            "signal": {
+                "name": "signal-A",
+                "type": "virtual",
+                "quality": "rare"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "virtual",
+                "name": "signal-A",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "virtual",
+                "name": "signal-A",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "virtual",
+                "name": "signal-A",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "signal-A",
+                "type": "virtual",
+                "quality": "rare",
+                "comparator": "="
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "virtual",
+                "name": "signal-A",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "virtual",
+                "name": "signal-A",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "virtual",
+                "name": "signal-A",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "assembling-machine-3",
+                "type": "entity"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3"
+            },
+            "panelIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3"
+            },
+            "builtPanelIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3"
+            }
+        },
+        {
+            "signal": {
+                "name": "assembling-machine-3",
+                "type": "entity",
+                "quality": "normal"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3"
+            },
+            "panelIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3"
+            },
+            "builtPanelIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3"
+            }
+        },
+        {
+            "signal": {
+                "name": "assembling-machine-3",
+                "type": "entity",
+                "quality": "rare"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "assembling-machine-3",
+                "type": "entity",
+                "quality": "rare",
+                "comparator": "="
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "entity",
+                "name": "assembling-machine-3",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "electronic-circuit",
+                "type": "recipe"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit"
+            },
+            "panelIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit"
+            },
+            "builtPanelIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit"
+            }
+        },
+        {
+            "signal": {
+                "name": "electronic-circuit",
+                "type": "recipe",
+                "quality": "normal"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit"
+            },
+            "panelIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit"
+            },
+            "builtPanelIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit"
+            }
+        },
+        {
+            "signal": {
+                "name": "electronic-circuit",
+                "type": "recipe",
+                "quality": "rare"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "electronic-circuit",
+                "type": "recipe",
+                "quality": "rare",
+                "comparator": "="
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "recipe",
+                "name": "electronic-circuit",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "nauvis",
+                "type": "space-location"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "space-location",
+                "name": "nauvis"
+            },
+            "panelIcon": {
+                "type": "space-location",
+                "name": "nauvis"
+            },
+            "builtPanelIcon": {
+                "type": "space-location",
+                "name": "nauvis"
+            }
+        },
+        {
+            "signal": {
+                "name": "nauvis",
+                "type": "space-location",
+                "quality": "normal"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "space-location",
+                "name": "nauvis"
+            },
+            "panelIcon": {
+                "type": "space-location",
+                "name": "nauvis"
+            },
+            "builtPanelIcon": {
+                "type": "space-location",
+                "name": "nauvis"
+            }
+        },
+        {
+            "signal": {
+                "name": "nauvis",
+                "type": "space-location",
+                "quality": "rare"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "space-location",
+                "name": "nauvis",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "space-location",
+                "name": "nauvis",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "space-location",
+                "name": "nauvis",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "nauvis",
+                "type": "space-location",
+                "quality": "rare",
+                "comparator": "="
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "space-location",
+                "name": "nauvis",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "space-location",
+                "name": "nauvis",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "space-location",
+                "name": "nauvis",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "epic",
+                "type": "quality"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "quality",
+                "name": "epic"
+            },
+            "panelIcon": {
+                "type": "quality",
+                "name": "epic"
+            },
+            "builtPanelIcon": {
+                "type": "quality",
+                "name": "epic"
+            }
+        },
+        {
+            "signal": {
+                "name": "epic",
+                "type": "quality",
+                "quality": "normal"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "quality",
+                "name": "epic"
+            },
+            "panelIcon": {
+                "type": "quality",
+                "name": "epic"
+            },
+            "builtPanelIcon": {
+                "type": "quality",
+                "name": "epic"
+            }
+        },
+        {
+            "signal": {
+                "name": "epic",
+                "type": "quality",
+                "quality": "rare"
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "quality",
+                "name": "epic",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "quality",
+                "name": "epic",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "quality",
+                "name": "epic",
+                "quality": "rare"
+            }
+        },
+        {
+            "signal": {
+                "name": "epic",
+                "type": "quality",
+                "quality": "rare",
+                "comparator": "="
+            },
+            "status": 0,
+            "blueprintIcon": {
+                "type": "quality",
+                "name": "epic",
+                "quality": "rare"
+            },
+            "panelIcon": {
+                "type": "quality",
+                "name": "epic",
+                "quality": "rare"
+            },
+            "builtPanelIcon": {
+                "type": "quality",
+                "name": "epic",
+                "quality": "rare"
+            }
+        }
+    ]
+}
