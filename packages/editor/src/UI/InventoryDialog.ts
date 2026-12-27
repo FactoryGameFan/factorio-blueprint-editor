@@ -133,8 +133,6 @@ export class InventoryDialog extends Dialog {
 
         this.m_ShowRecipePanel = showRecipePanel
 
-        const D = InventoryDialog
-
         this.m_InventoryGroups = new Container()
         this.m_InventoryGroups.position.set(12, 46)
         this.addChild(this.m_InventoryGroups)
@@ -150,17 +148,20 @@ export class InventoryDialog extends Dialog {
         // strand itself deep inside the dialog instead of at its edge. It sits
         // beside the items, not over them.
         this.m_ScrollArea = new ScrollArea({
-            width: D.VP_W,
-            height: quality === undefined ? D.VP_H : D.VP_H - D.ROW_H,
-            trackX: this.width - D.VP_X - SCROLL_TRACK_W,
+            width: InventoryDialog.VP_W,
+            height:
+                quality === undefined
+                    ? InventoryDialog.VP_H
+                    : InventoryDialog.VP_H - InventoryDialog.ROW_H,
+            trackX: this.width - InventoryDialog.VP_X - SCROLL_TRACK_W,
         })
-        this.m_ScrollArea.position.set(D.VP_X, D.VP_Y)
+        this.m_ScrollArea.position.set(InventoryDialog.VP_X, InventoryDialog.VP_Y)
         this.addChild(this.m_ScrollArea)
         this.m_InventoryItems = this.m_ScrollArea.content as Container<InventoryItems>
 
         if (quality !== undefined) {
             this.m_QualityPicker = new QualityPicker(quality)
-            this.m_QualityPicker.position.set(D.VP_X, D.QUALITY_Y)
+            this.m_QualityPicker.position.set(InventoryDialog.VP_X, InventoryDialog.QUALITY_Y)
             this.addChild(this.m_QualityPicker)
         }
 
@@ -249,7 +250,7 @@ export class InventoryDialog extends Dialog {
                 // Record content height so wheel scrolling can be clamped
                 let contentH = 0
                 for (const child of inventoryGroupItems.children) {
-                    contentH = Math.max(contentH, child.position.y + D.ROW_H)
+                    contentH = Math.max(contentH, child.position.y + InventoryDialog.ROW_H)
                 }
                 this.m_ContentHeights.set(inventoryGroupItems, contentH)
 
