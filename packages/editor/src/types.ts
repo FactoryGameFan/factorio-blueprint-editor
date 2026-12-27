@@ -35,6 +35,8 @@ export type WireColor = 'copper' | 'red' | 'green'
 export interface ISignal {
     name?: string
     type?: SignalType
+    /** Absent at normal, which is how the game writes it. */
+    quality?: string
 }
 
 /** If not specified, defaults to "<" */

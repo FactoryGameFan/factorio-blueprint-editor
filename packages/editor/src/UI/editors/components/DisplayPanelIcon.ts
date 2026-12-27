@@ -37,7 +37,7 @@ export class DisplayPanelIcon extends Slot<undefined> {
             }
         } else {
             const name = icon.name
-            this.content = F.SafeIcon(name, () => F.CreateIcon(name))
+            this.content = F.SafeIcon(name, () => F.CreateIconWithQuality(name, icon.quality))
         }
         this.emit('changed')
     }
@@ -49,13 +49,20 @@ export class DisplayPanelIcon extends Slot<undefined> {
             G.UI.createInventory(
                 'Select Icon',
                 this.m_Entity.acceptedDisplayPanelIcons,
-                name => {
+                (name, { quality }) => {
+                    const old = this.m_Entity.displayPanelIcon
                     this.m_Entity.displayPanelIcon = {
                         name,
-                        type: this.m_Entity.displayPanelIconType(name),
+                        // The same icon at another quality is still the same kind.
+                        type:
+                            old?.name === name
+                                ? old.type
+                                : this.m_Entity.displayPanelIconType(name),
+                        quality: quality === 'normal' ? undefined : quality,
                     }
                 },
-                false
+                false,
+                { initial: { quality: this.m_Entity.displayPanelIcon?.quality } }
             )
         } else if (e.button === 2) {
             this.m_Entity.displayPanelIcon = undefined

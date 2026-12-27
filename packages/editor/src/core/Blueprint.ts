@@ -721,12 +721,14 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
             .commit()
     }
 
-    /** The icon's name only - `icons` itself stores the whole `ISignal`
-     * (name and type both, see that field's own comment), but every
-     * caller here only ever wants the name back: `F.CreateIcon` resolves
-     * the type itself from FD, and `setIcon` below is the only writer. */
+    /** The icon's name only: `F.CreateIcon` resolves the type itself from FD. */
     public getIcon(index: 1 | 2 | 3 | 4): string | undefined {
         return this.icons.get(index)?.name
+    }
+
+    /** The quality the icon was given, or undefined at normal. */
+    public getIconQuality(index: 1 | 2 | 3 | 4): string | undefined {
+        return this.icons.get(index)?.quality
     }
 
     /**
@@ -740,16 +742,25 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
      * ever has a name to offer, so this derives the type the same way
      * `computeAutoIcons`'s own local `setIcon` does. That is a real guess and
      * not the "trust what was parsed" case issue #264 fixed - there is
-     * nothing parsed to trust for an icon the user is choosing fresh.
+     * nothing parsed to trust for an icon the user is choosing fresh. Changing
+     * only the quality keeps the type that was there.
      */
-    public setIcon(index: 1 | 2 | 3 | 4, name: string | undefined): void {
-        if (this.icons.get(index)?.name === name) return
+    public setIcon(index: 1 | 2 | 3 | 4, name: string | undefined, quality?: string): void {
+        const old = this.icons.get(index)
+        const newQuality = quality === 'normal' ? undefined : quality
+        if (old?.name === name && (old?.quality ?? 'normal') === (newQuality ?? 'normal')) return
 
         this.history
             .updateMap(
                 this.icons,
                 index,
-                name === undefined ? undefined : { name, type: deriveSignalType(name) },
+                name === undefined
+                    ? undefined
+                    : {
+                          name,
+                          type: old?.name === name ? old.type : deriveSignalType(name),
+                          quality: newQuality,
+                      },
                 'Change blueprint icon'
             )
             .onDone(() => this.emit('icon', index))

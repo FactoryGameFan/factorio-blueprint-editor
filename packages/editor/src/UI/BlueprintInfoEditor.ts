@@ -37,7 +37,8 @@ class BlueprintIconSlot extends Slot<undefined> {
         if (name === undefined) {
             if (this.content !== undefined) this.content = undefined
         } else {
-            this.content = F.SafeIcon(name, () => F.CreateIcon(name))
+            const quality = this.m_Blueprint.getIconQuality(this.m_Index)
+            this.content = F.SafeIcon(name, () => F.CreateIconWithQuality(name, quality))
         }
         this.emit('changed')
     }
@@ -48,10 +49,11 @@ class BlueprintIconSlot extends Slot<undefined> {
             G.UI.createInventory(
                 'Select Icon',
                 acceptedSignalIcons(),
-                name => {
-                    this.m_Blueprint.setIcon(this.m_Index, name)
+                (name, { quality }) => {
+                    this.m_Blueprint.setIcon(this.m_Index, name, quality)
                 },
-                false
+                false,
+                { initial: { quality: this.m_Blueprint.getIconQuality(this.m_Index) } }
             )
         } else if (e.button === 2) {
             this.m_Blueprint.setIcon(this.m_Index, undefined)
