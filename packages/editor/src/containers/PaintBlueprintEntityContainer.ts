@@ -162,7 +162,12 @@ export class PaintBlueprintEntityContainer {
         const direction = this.entity.direction
 
         if (placement.type === 'replace') {
-            this.bpc.bp.fastReplaceEntity(this.entity.name, direction, position)
+            this.bpc.bp.fastReplaceEntity(
+                this.entity.name,
+                direction,
+                position,
+                this.entity.quality
+            )
             return undefined
         }
 

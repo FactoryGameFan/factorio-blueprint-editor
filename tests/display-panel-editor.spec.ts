@@ -426,8 +426,9 @@ test('a connected panel shows its conditions read-only, capped at 20 rows', asyn
     await openEditorOn(page, 1)
     expect(await dialogCount(page)).toBe(1)
 
-    // 222 plus one 26px row for each of the 20 shown and one for "+5 more".
-    expect((await renderedDialogBounds(page)).height).toBe(222 + 21 * 26)
+    // 222 plus one 26px row for each of the 20 shown and one for "+5 more",
+    // then 36 for the quality row.
+    expect((await renderedDialogBounds(page)).height).toBe(222 + 21 * 26 + 36)
 
     const texts = await page.evaluate(() => window.__fbe_test.topDialogTexts())
     expect(texts).toContain('Conditions (read only):')

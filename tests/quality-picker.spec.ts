@@ -195,7 +195,8 @@ test('a chest requests one item at two qualities, but not twice at one (#710)', 
 })
 
 test('the windows with no quality to pick have no row', async ({ page }) => {
-    await page.keyboard.press('KeyE')
+    // Blueprint info, which has icon slots but nothing with a quality.
+    await page.evaluate(() => window.__fbe_test.openBlueprintInfoEditor())
     expect(await page.evaluate(() => window.__fbe_test.openDialogCount())).toBe(1)
     expect(await page.evaluate(() => window.__fbe_test.topDialogQualityButtons())).toBeUndefined()
 })

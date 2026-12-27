@@ -175,6 +175,23 @@ export class OverlayContainer extends Container {
         this.entityTooltip.removeChildren()
     }
 
+    /** The badge for an entity's own quality, placed from the entity's centre. */
+    public static createEntityQualityBadge(
+        name: string,
+        direction: number,
+        size: IPoint,
+        quality: string | undefined
+    ): Container | undefined {
+        const selectionBox = FD.entities[name].selection_box
+        if (selectionBox === undefined) return undefined
+        const corner = entityBadgeCorner(mapBoundingBox(selectionBox), direction)
+        return F.CreateQualityBadge(
+            quality,
+            { x: corner.x * 32, y: corner.y * 32 },
+            entityBadgeSize(size) * 32
+        )
+    }
+
     /** undefined when the entity has nothing to draw, which is most of them. */
     public static createEntityInfo(entity: Entity, position: IPoint): Container | undefined {
         const entityInfo = new Container()
@@ -569,16 +586,13 @@ export class OverlayContainer extends Container {
             Last, so it draws over anything else near the corner. Entity info is
             32 px per tile, the units every other element here is placed in.
         */
-        const selectionBox = entity.entityData.selection_box
-        if (selectionBox !== undefined) {
-            const corner = entityBadgeCorner(mapBoundingBox(selectionBox), entity.direction)
-            const badge = F.CreateQualityBadge(
-                entity.quality,
-                { x: corner.x * 32, y: corner.y * 32 },
-                entityBadgeSize(entity.size) * 32
-            )
-            if (badge) entityInfo.addChild(badge)
-        }
+        const badge = OverlayContainer.createEntityQualityBadge(
+            entity.name,
+            entity.direction,
+            entity.size,
+            entity.quality
+        )
+        if (badge) entityInfo.addChild(badge)
 
         if (entityInfo.children.length !== 0) {
             entityInfo.position.set(position.x, position.y)

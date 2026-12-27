@@ -6,7 +6,7 @@ import { DebugContainer } from './DebugContainer'
 import { QuickbarPanel } from './QuickbarPanel'
 import { EntityInfoPanel } from './EntityInfoPanel'
 import { InventoryDialog } from './InventoryDialog'
-import { QualityChoice, QualityPickerOptions } from './controls/QualityPicker'
+import { QualityChoice, QualityPicker, QualityPickerOptions } from './controls/QualityPicker'
 import { ImportDialog } from './ImportDialog'
 import { ExportDialog, setReencodeDebounceMsForTests } from './ExportDialog'
 import { BookButton } from './BookButton'
@@ -232,7 +232,7 @@ export class UIContainer extends Container {
         | { label: string; x: number; y: number; active: boolean }[]
         | undefined {
         const top = this.topDialog
-        return top instanceof InventoryDialog ? top.qualityButtons : undefined
+        return top?.children.find(child => child instanceof QualityPicker)?.buttonStates
     }
 
     /** How many dialogs are open. 0 when the canvas has none. */

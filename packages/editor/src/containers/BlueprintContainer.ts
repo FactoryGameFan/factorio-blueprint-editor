@@ -780,7 +780,7 @@ export class BlueprintContainer extends Container {
                     entity.effectiveDirectionType === 'output'
                         ? (entity.direction + 8) % 16
                         : entity.direction
-                this.spawnPaintContainer(itemName, direction)
+                this.spawnPaintContainer(itemName, direction, entity.quality)
             }
         } else if (this.mode === EditorMode.PAINT) {
             this.painting.destroy()
@@ -1738,7 +1738,12 @@ export class BlueprintContainer extends Container {
         return blob
     }
 
-    public spawnPaintContainer(itemNameOrEntities: string | Entity[], direction = 0): void {
+    /** `quality` is for placing one entity. Copied entities bring their own. */
+    public spawnPaintContainer(
+        itemNameOrEntities: string | Entity[],
+        direction = 0,
+        quality?: string
+    ): void {
         if (this.mode === EditorMode.PAINT) {
             this.painting.destroy()
         }
@@ -1773,7 +1778,7 @@ export class BlueprintContainer extends Container {
                     )
                 } else {
                     this.paintContainer = this.entityPaintSlot.addChild(
-                        new PaintEntityContainer(this, placeResult, direction)
+                        new PaintEntityContainer(this, placeResult, direction, quality)
                     )
                 }
             } else {

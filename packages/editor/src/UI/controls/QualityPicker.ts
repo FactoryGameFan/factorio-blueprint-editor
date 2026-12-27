@@ -29,7 +29,8 @@ const SIZE = 30
 const PITCH = 32
 
 /**
- * A row of quality buttons, drawn in the item window under the items (#503).
+ * A row of quality buttons, drawn in the item window under the items and at the
+ * bottom of an entity's window (#503).
  *
  * The layout is this editor's own. The game's has not been measured.
  */
@@ -115,6 +116,28 @@ export class QualityPicker extends Container {
         return this.m_Quality === undefined
             ? { quality: undefined, comparator: undefined }
             : { quality: this.m_Quality, comparator: this.m_Comparator }
+    }
+
+    /** Each visible button's name, centre and state, for specs, which cannot find a pixi button. */
+    public get buttonStates(): { label: string; x: number; y: number; active: boolean }[] {
+        return this.children
+            .filter(child => child instanceof Button)
+            .filter(button => button.visible)
+            .map(button => {
+                const at = button.toGlobal({ x: SIZE / 2, y: SIZE / 2 })
+                return {
+                    label: button.label.slice('quality-picker:'.length),
+                    x: at.x,
+                    y: at.y,
+                    active: button.active,
+                }
+            })
+    }
+
+    /** Selects a quality that was changed elsewhere, such as by undo. */
+    public select(quality: string | undefined): void {
+        this.m_Quality = quality
+        this.update()
     }
 
     private update(): void {

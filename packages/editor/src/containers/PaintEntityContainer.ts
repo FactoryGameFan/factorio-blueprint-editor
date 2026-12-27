@@ -6,6 +6,7 @@ import { isRailSignal, RAIL_SEARCH_WINDOW, snapRailSignal } from '../core/railSi
 import { railHalf } from '../core/railLattice'
 import { RAIL_SIGNAL_SPOTS } from '../core/railSignalSpots'
 import { EntitySprite } from './EntitySprite'
+import { OverlayContainer } from './OverlayContainer'
 import { VisualizationArea } from './VisualizationArea'
 import { PaintContainer } from './PaintContainer'
 import { BlueprintContainer } from './BlueprintContainer'
@@ -21,8 +22,8 @@ export class PaintEntityContainer extends PaintContainer {
     /** How many legal spots R has stepped around the current rail */
     private snapRotation = 0
 
-    public constructor(bpc: BlueprintContainer, name: string, direction: number) {
-        super(bpc, name)
+    public constructor(bpc: BlueprintContainer, name: string, direction: number, quality?: string) {
+        super(bpc, name, quality)
 
         this.direction = direction
         this.directionType = FD.entities[name].type === 'loader' ? 'output' : 'input'
@@ -82,6 +83,12 @@ export class PaintEntityContainer extends PaintContainer {
                 this.name,
                 direction,
                 position
+            ) ||
+            this.bpc.bp.entityPositionGrid.checkSameEntityAndDifferentQuality(
+                this.name,
+                direction,
+                position,
+                this.quality
             ) ||
             this.bpc.bp.entityPositionGrid.isAreaAvailable(this.name, position, direction)
         ) {
@@ -186,12 +193,22 @@ export class PaintEntityContainer extends PaintContainer {
 
     protected override redraw(): void {
         this.removeChildren()
+        const direction =
+            this.directionType === 'input' ? this.direction : (this.direction + 8) % 16
         const sprites = EntitySprite.getParts({
             name: this.name,
-            direction: this.directionType === 'input' ? this.direction : (this.direction + 8) % 16,
+            direction,
             directionType: this.directionType,
         })
         this.addChild(...sprites)
+
+        const badge = OverlayContainer.createEntityQualityBadge(
+            this.name,
+            direction,
+            this.size,
+            this.quality
+        )
+        if (badge) this.addChild(badge)
     }
 
     /**
@@ -320,7 +337,7 @@ export class PaintEntityContainer extends PaintContainer {
         const direction =
             this.directionType === 'input' ? this.direction : (this.direction + 8) % 16
 
-        if (this.bpc.bp.fastReplaceEntity(this.name, direction, position)) return
+        if (this.bpc.bp.fastReplaceEntity(this.name, direction, position, this.quality)) return
 
         const snEnt = this.bpc.bp.entityPositionGrid.checkSameEntityAndDifferentDirection(
             this.name,
@@ -328,7 +345,22 @@ export class PaintEntityContainer extends PaintContainer {
             position
         )
         if (snEnt) {
-            snEnt.turnTo(direction)
+            this.bpc.bp.history.transaction('Turn entity', () => {
+                snEnt.turnTo(direction)
+                snEnt.quality = this.quality
+            })
+            return
+        }
+
+        // The rest of the entity stays, as in the game (#503).
+        const sameEntity = this.bpc.bp.entityPositionGrid.checkSameEntityAndDifferentQuality(
+            this.name,
+            direction,
+            position,
+            this.quality
+        )
+        if (sameEntity) {
+            sameEntity.quality = this.quality
             return
         }
 
@@ -338,6 +370,7 @@ export class PaintEntityContainer extends PaintContainer {
                     name: this.name,
                     position,
                     direction,
+                    quality: this.quality,
                     type:
                         fd.type === 'underground-belt' || fd.type === 'loader'
                             ? this.directionType

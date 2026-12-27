@@ -18,15 +18,17 @@ export enum Axis {
     Y,
 }
 
-export abstract class PaintContainer extends Container<EntitySprite> {
+export abstract class PaintContainer<Child extends Container = Container> extends Container<Child> {
     protected readonly bpc: BlueprintContainer
     private _name: string
+    /** What gets placed has this quality. Undefined is normal, as in a blueprint. */
+    protected readonly quality: string | undefined
     private icon: Container
     private _blocked = false
     private _posConstraint?: Axis
     private _children_tint: ColorSource
 
-    protected constructor(bpc: BlueprintContainer, name: string) {
+    protected constructor(bpc: BlueprintContainer, name: string, quality?: string) {
         super()
         this.bpc = bpc
 
@@ -37,13 +39,15 @@ export abstract class PaintContainer extends Container<EntitySprite> {
             when there was no previous icon. Same calls in the same order.
         */
         this._name = name
-        this.icon = F.CreateIcon(this.getItemName())
+        this.quality = quality === 'normal' ? undefined : quality
+        this.icon = F.CreateIconWithQuality(this.getItemName(), this.quality)
         G.UI.addPaintIcon(this.icon)
 
         this._children_tint = F.rgbToColorSource(0.4, 1, 0.4)
 
-        this.on('childAdded', (s: EntitySprite) => {
-            s.tint = this._children_tint
+        // The sprites only: a quality badge has to keep its colour.
+        this.on('childAdded', (s: Container) => {
+            if (s instanceof EntitySprite) s.tint = this._children_tint
         })
 
         this.bpc.on('globalpointermove', this.updateIconPos, this)
@@ -79,7 +83,7 @@ export abstract class PaintContainer extends Container<EntitySprite> {
         // Not `?.` any more: the constructor draws the first icon, so every call
         // that reaches here has one to replace.
         this.icon.destroy()
-        this.icon = F.CreateIcon(this.getItemName())
+        this.icon = F.CreateIconWithQuality(this.getItemName(), this.quality)
         G.UI.addPaintIcon(this.icon)
     }
 
@@ -95,7 +99,7 @@ export abstract class PaintContainer extends Container<EntitySprite> {
             0.4
         )
         for (const s of this.children) {
-            s.tint = this._children_tint
+            if (s instanceof EntitySprite) s.tint = this._children_tint
         }
     }
 

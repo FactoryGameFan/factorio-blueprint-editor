@@ -303,7 +303,7 @@ export class Entity extends EventEmitter<EntityEvents> {
     /**
      * The entity's own quality as the blueprint stores it, undefined when the
      * blueprint leaves it out - which is how Factorio writes normal, so setting
-     * `normal` leaves it out too. The editor has no picker for it yet (#503).
+     * `normal` leaves it out too.
      */
     public get quality(): string | undefined {
         return this.m_rawEntity.quality

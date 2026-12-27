@@ -845,8 +845,12 @@ against the CSP in `packages/website/public/_headers` that permits them.
   measured on the bridges, which variant the game uses differs from seam to
   seam, so reproducing it needs a position hash we would be inventing. That
   applies to all 17 keys, not just the walls, and #362 closed it as wontfix.
-- Quality is editable for recipes, modules and filters, through the row in the
-  item window (`QualityPicker.ts`), but not yet for an entity itself (#503). A
+- Quality is editable for recipes, modules, filters and entities, through one row
+  of buttons (`QualityPicker.ts`), but not for signals (#503). An entity gets its
+  own from the inventory, Q, painting over it, or its window. Painting over keeps
+  the rest of the entity, and pasting a blueprint over the same entity leaves its
+  quality alone, both as the game does
+  (`tools/oracle/fixtures/replace-quality.json`). The quickbar holds names only. A
   chest is offered one exact quality only, because the game will not request an
   item with no quality or another comparator. An entity's own quality, its
   modules', its recipe's and its inserter or splitter filters' get the alt-mode

@@ -869,8 +869,12 @@ export class Editor {
                         if (Dialog.anyOpen()) {
                             Dialog.closeLast()
                         } else {
-                            G.UI.createInventory('Inventory', undefined, name =>
-                                G.BPC.spawnPaintContainer(name)
+                            G.UI.createInventory(
+                                'Inventory',
+                                undefined,
+                                (name, { quality }) => G.BPC.spawnPaintContainer(name, 0, quality),
+                                true,
+                                { initial: {} }
                             )
                         }
                         return true
