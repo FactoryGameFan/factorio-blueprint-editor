@@ -258,6 +258,40 @@ for (const { what, open, icon } of ICONS) {
         const { quality: _, ...normal } = rare
         expect(await icon(page)).toEqual(normal)
     })
+
+    test(`a ${what} icon keeps its type at a new quality, and an unchanged pick is no undo step`, async ({
+        page,
+    }) => {
+        // The window's first item, as an icon of a type no pick here would write.
+        const signal = { type: 'recipe', name: 'wooden-chest' }
+        await loadBlueprint(
+            page,
+            encodeBlueprint({
+                item: 'blueprint',
+                version: packVersion(2, 0, 77),
+                icons: [{ index: 1, signal }],
+                entities: [
+                    {
+                        entity_number: 4,
+                        name: 'display-panel',
+                        position: { x: 0.5, y: 0.5 },
+                        icon: signal,
+                    },
+                ],
+            })
+        )
+        await open(page)
+        await press(page, 'rare')
+        await pickFirstItem(page)
+        expect(await icon(page)).toEqual({ ...signal, quality: 'rare' })
+
+        await open(page)
+        await pickFirstItem(page)
+        expect(await icon(page)).toEqual({ ...signal, quality: 'rare' })
+
+        await page.keyboard.press('ControlOrMeta+KeyZ')
+        expect(await icon(page)).toEqual(signal)
+    })
 }
 
 test('the windows with no quality to pick have no row', async ({ page }) => {

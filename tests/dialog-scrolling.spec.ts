@@ -216,16 +216,17 @@ for (const { name, open, pagesApart } of dialogs) {
             const baseline = await open(page)
             const { viewport, maxScroll } = await scrollOf(page)
             if (pagesApart) {
-                // More than a page and less than two, so a page, a jump to the end and a clamp all differ.
+                // More than a page and not a whole number of them, so a page, a
+                // jump to the end and a clamp all differ.
                 expect(maxScroll).toBeGreaterThan(viewport.height)
-                expect(maxScroll).toBeLessThan(2 * viewport.height)
+                expect(maxScroll % viewport.height).toBeGreaterThan(0)
             }
-            await page.mouse.click(...xy(await trackPointBelowThumb(page)))
-            await settle(page)
-            expect((await scrollOf(page)).scroll).toBe(Math.min(viewport.height, maxScroll))
-            await page.mouse.click(...xy(await trackPointBelowThumb(page)))
-            await settle(page)
-            expect((await scrollOf(page)).scroll).toBe(maxScroll)
+            const pages = Math.ceil(maxScroll / viewport.height)
+            for (let i = 1; i <= pages; i++) {
+                await page.mouse.click(...xy(await trackPointBelowThumb(page)))
+                await settle(page)
+                expect((await scrollOf(page)).scroll).toBe(Math.min(i * viewport.height, maxScroll))
+            }
             await page.mouse.click(...xy(await trackPointAboveThumb(page)))
             await settle(page)
             expect((await scrollOf(page)).scroll).toBe(Math.max(0, maxScroll - viewport.height))

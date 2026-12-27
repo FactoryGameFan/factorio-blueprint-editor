@@ -51,6 +51,8 @@ export class DisplayPanelIcon extends Slot<undefined> {
                 this.m_Entity.acceptedDisplayPanelIcons,
                 (name, { quality }) => {
                     const old = this.m_Entity.displayPanelIcon
+                    // Picked again unchanged: no undo step for nothing.
+                    if (old?.name === name && (old.quality ?? 'normal') === quality) return
                     this.m_Entity.displayPanelIcon = {
                         name,
                         // The same icon at another quality is still the same kind.
