@@ -1357,6 +1357,9 @@ export class BlueprintContainer extends Container {
     public follow(moved: IPoint): void {
         const scale = this.viewport.getCurrentScale() * 32
         this.viewport.translateBy(-moved.x * scale, -moved.y * scale)
+        // Asked for here, since a pointer on tile (0, 0) has not left the tile this started on.
+        this.gridData.recalculate()
+        this.updateHoverContainer()
     }
 
     /**

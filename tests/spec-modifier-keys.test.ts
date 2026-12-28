@@ -213,6 +213,15 @@ const ALLOWLIST: AllowedChord[] = [
             'box, Escape, and a click on the inserter that opens a fresh dialog ' +
             'whose box is not focused, so no DOM input has focus by then.',
     },
+    {
+        file: 'turn-blueprint.spec.ts',
+        chord: 'Control+KeyZ',
+        reason:
+            "drives the editor's own undo keybind through actions.ts, same as " +
+            "chest-filters.spec.ts's entry above. The spec only clicks the " +
+            'shortcut bar and moves over the canvas, and opens no dialog, so no ' +
+            'DOM input has focus.',
+    },
 ]
 
 interface Found {

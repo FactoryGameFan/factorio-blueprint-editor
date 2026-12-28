@@ -210,17 +210,43 @@ for (const [what, blueprint, button, reason] of [
     })
 }
 
-test('a still pointer hovers what a turn or an undo puts under it', async ({ page }) => {
-    await load(page, LAYOUT)
-    const at = await page.evaluate(() => window.__fbe_test.entityScreenPosition(1))
-    if (!at) throw new Error('the assembling machine is not on screen')
-    await press(page, 'cw')
-    await page.mouse.move(at.x, at.y)
-    await page.keyboard.press('ControlOrMeta+KeyZ')
-    await expect
-        .poll(() => page.evaluate(() => window.__fbe_test.entityScreenPosition(1)))
-        .toEqual(at)
-    await expect.poll(() => page.evaluate(() => window.__fbe_test.hoveredEntityNumber())).toBe(1)
+test('a still pointer hovers what an undo puts under it', async ({ page }) => {
+    // Four chests around the middle, so that one is on tile (0, 0), where a new canvas starts.
+    const spots = [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+    ]
+    await load(page, {
+        entities: spots.map(([x, y], i) => ({
+            entity_number: i + 1,
+            name: 'wooden-chest',
+            position: { x: x + 0.5, y: y + 0.5 },
+        })),
+    })
+    const tiles: unknown[] = []
+    for (let n = 1; n <= spots.length; n++) {
+        const look = () =>
+            page.evaluate(
+                k => ({
+                    tile: window.__fbe_test.entityPosition(k),
+                    screen: window.__fbe_test.entityScreenPosition(k),
+                }),
+                n
+            )
+        const start = await look()
+        if (!start.screen) throw new Error(`chest ${n} is not on screen`)
+        tiles.push(start.tile)
+        await press(page, 'cw')
+        await page.mouse.move(start.screen.x, start.screen.y)
+        await page.keyboard.press('Control+KeyZ')
+        await expect.poll(look).toEqual(start)
+        await expect
+            .poll(() => page.evaluate(() => window.__fbe_test.hoveredEntityNumber()))
+            .toBe(n)
+    }
+    expect(tiles).toContainEqual({ x: 0.5, y: 0.5 })
 })
 
 test('a turn does not repeat the warning about a skipped wire', async ({ page }) => {
