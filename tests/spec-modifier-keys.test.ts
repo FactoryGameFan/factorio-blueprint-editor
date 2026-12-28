@@ -129,6 +129,24 @@ const ALLOWLIST: AllowedChord[] = [
             'DOM input has focus at that point in the spec.',
     },
     {
+        file: 'entity-quality.spec.ts',
+        chord: 'Control+KeyZ',
+        reason:
+            "drives the editor's own undo keybind through actions.ts, same as " +
+            "chest-filters.spec.ts's entry above. One press follows Escape and a " +
+            "click on the canvas, the other a click on the entity window's quality " +
+            'row, which is canvas too, so no DOM input has focus.',
+    },
+    {
+        file: 'quality-picker.spec.ts',
+        chord: 'Control+KeyZ',
+        reason:
+            "drives the editor's own undo keybind through actions.ts, same as " +
+            "chest-filters.spec.ts's entry above. Each press follows a click on an " +
+            'item in the inventory dialog, which is canvas, and the spec asserts the ' +
+            'undo took effect, which it could not if a field had swallowed the chord.',
+    },
+    {
         file: 'blueprint-grid-position.spec.ts',
         chord: 'Control+KeyZ',
         reason:

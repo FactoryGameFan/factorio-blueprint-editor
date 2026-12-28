@@ -160,7 +160,7 @@ for (const c of FIXTURE.replace) {
         expect({ direction: 0, ...target }).toEqual({ direction: 0, ...game })
 
         // One undo step takes all of it back.
-        await page.keyboard.press('ControlOrMeta+KeyZ')
+        await page.keyboard.press('Control+KeyZ')
         expect((await exported(page)).find(e => e.entity_number === 1)).toEqual(before)
     })
 }
@@ -195,7 +195,7 @@ test('the row in an entity window changes its quality, and follows undo', async 
 
     await press(page, 'epic')
     expect((await exported(page))[0].quality).toBe('epic')
-    await page.keyboard.press('ControlOrMeta+KeyZ')
+    await page.keyboard.press('Control+KeyZ')
     expect(await selected(page)).toEqual(['rare'])
     expect((await exported(page))[0].quality).toBe('rare')
 
