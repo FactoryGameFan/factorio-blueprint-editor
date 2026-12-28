@@ -675,9 +675,10 @@ export class Editor {
         /*
             Here rather than in bpString's load warnings, because a book page is
             built when it is selected, long after decode has reported. Every page
-            shown passes through this, so each one says what it left out.
+            shown passes through this, so each one says what it left out. A turn
+            redraws the blueprint already on show, which has said it once.
         */
-        if (bp.skippedWires > 0) {
+        if (bp !== lastBp && bp.skippedWires > 0) {
             const n = bp.skippedWires
             G.logger({
                 text: `Skipped ${n} wire${n === 1 ? '' : 's'} to connection points that do not exist`,

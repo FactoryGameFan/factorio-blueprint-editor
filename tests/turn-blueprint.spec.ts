@@ -205,3 +205,22 @@ for (const [what, blueprint, button, reason] of [
         expect((await toastsSoFar(page)).join()).toContain(reason)
     })
 }
+
+test('a turn does not repeat the warning about a skipped wire', async ({ page }) => {
+    await recordToasts(page)
+    const skipped = async () =>
+        (await toastsSoFar(page)).filter(t => t.includes('Skipped 1 wire')).length
+    // A chest has no copper connection for the pole's wire to reach.
+    await load(page, {
+        entities: [
+            { entity_number: 1, name: 'wooden-chest', position: { x: 0.5, y: 0.5 } },
+            { entity_number: 2, name: 'small-electric-pole', position: { x: 2.5, y: 0.5 } },
+        ],
+        wires: [[1, 5, 2, 5]],
+    })
+    expect(await skipped()).toBe(1)
+    const before = await read(page)
+    expect(await press(page, 'cw')).not.toEqual(before)
+    expect(await press(page, 'undo')).toEqual(before)
+    expect(await skipped()).toBe(1)
+})

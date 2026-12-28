@@ -176,8 +176,8 @@ const WIRES = ['copper-wire', 'red-wire', 'green-wire']
 
     Each action pairs with the wire below it - Alt/copper-wire,
     open-Import/red-wire, open-Export/green-wire, Undo/Redo - then the two
-    flips and the two rotations of the whole blueprint. The last column,
-    export-image, has no wire to pair with and doesn't need one. The wire order itself is `WIRES`' own declared order
+    flips and the two rotations of the whole blueprint, and
+    export-image/bill-of-materials. The wire order itself is `WIRES`' own declared order
     (copper, red, green) - the same left-to-right order the pre-existing
     single-row `WiresPanel` this replaced drew them in - rather than a
     reordering invented for this grid.
@@ -401,7 +401,7 @@ export class ShortcutBar extends Panel {
      * the same trade-off a real user can still click through. Also clamped
      * at 0: `screen.width - this.width` goes negative once the screen is
      * narrower than the panel itself (below ~296px, `this.width` being
-     * `barLength(cols)` for `cols = ceil(13/2) = 7`), which without the
+     * `barLength(cols)` for `cols = 14 / 2 = 7`), which without the
      * lower bound pushed the panel off the *left* edge instead - worse than
      * the overlap this comment already accepts, since a clamp to 0 is still
      * fully on-screen and clickable where a negative one is not (#242
