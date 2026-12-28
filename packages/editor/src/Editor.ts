@@ -881,7 +881,6 @@ export class Editor {
                     },
                 },
             },
-            // No ShortcutBar slot yet; the keybind is the only way in (issue #342).
             billOfMaterials: {
                 trigger: {
                     code: 'KeyB',

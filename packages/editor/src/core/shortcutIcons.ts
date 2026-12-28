@@ -1,11 +1,11 @@
 /*
-    The shortcut bar's nine icons, as vectors (#505).
+    The shortcut bar's ten icons, as vectors (#505).
 
     Seven are traced from Factorio 2.0.77's own shortcut art,
     `__base__/graphics/icons/shortcut-toolbar/mip/*-x56.png`, which the data
-    export does not carry. Export and export image have no shortcut in the
-    game, so they are drawn in the same style: the import box mirrored with
-    an arrow leaving it, and a picture frame.
+    export does not carry. Export, export image and the bill of materials have
+    no shortcut in the game, so they are drawn in the same style: the import
+    box mirrored with an arrow leaving it, a picture frame, and a list.
 
     Rasterised at 56 px and scored against the game icon, both laid over the
     game's button grey, the mean channel difference over the pixels either
@@ -61,6 +61,7 @@ export type ShortcutIconName =
     | 'red-wire'
     | 'green-wire'
     | 'export-image'
+    | 'bill-of-materials'
 
 const move = (x: number, y: number): PathSegment => ({ op: 'move', x, y })
 const line = (x: number, y: number): PathSegment => ({ op: 'line', x, y })
@@ -234,6 +235,12 @@ const EXPORT_IMAGE: IconShape[] = [
     fill(circle(35, 22, 4)),
 ]
 
+/** Nor has the bill of materials. Three rows, each an item's slot and a line of text. */
+const BILL_OF_MATERIALS: IconShape[] = [10, 23, 36].flatMap(y => [
+    fill(rect(9, y, 10, 10)),
+    fill(rect(23, y + 3, 24, 4)),
+])
+
 const ICONS: Readonly<Record<ShortcutIconName, readonly IconShape[]>> = {
     'alt-mode': [
         /*
@@ -320,6 +327,7 @@ const ICONS: Readonly<Record<ShortcutIconName, readonly IconShape[]>> = {
         },
     ],
     'export-image': EXPORT_IMAGE,
+    'bill-of-materials': BILL_OF_MATERIALS,
 }
 
 export function shortcutIcon(name: ShortcutIconName): readonly IconShape[] {
