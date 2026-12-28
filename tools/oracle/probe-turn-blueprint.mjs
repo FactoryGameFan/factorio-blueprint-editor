@@ -5,17 +5,25 @@
     clockwise, and flipped on each axis. The offset from the reference shows
     how the position moves, whatever tile the game centres the build on.
 
+    The flips need 2.1, since 2.0 has no LuaEntity.flip.
+
     Usage: FACTORIO_BIN=... node tools/oracle/probe-turn-blueprint.mjs [--write-fixture]
 */
+import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { prepareProbe, runProbe } from './factorio-probe.mjs'
+import { factorioBin, prepareProbe, runProbe } from './factorio-probe.mjs'
 
 const DUMP = 'turn-dump.json'
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures/turn-blueprint.json')
-const VERSION = 2 * 2 ** 48 + 1 * 2 ** 32 + 28 * 2 ** 16
+// The game skips a mod made for another major.minor without saying so.
+const reported = spawnSync(factorioBin, ['--version'], { encoding: 'utf8' }).stdout ?? ''
+const found = /(\d+)\.(\d+)\.(\d+)/.exec(reported.split('\n')[0])
+if (!found) throw new Error(`Could not read a version out of ${factorioBin}`)
+const [major, minor, patch] = found.slice(1).map(Number)
+const VERSION = major * 2 ** 48 + minor * 2 ** 32 + patch * 2 ** 16
 const encode = extra =>
     `0${deflateSync(
         Buffer.from(
@@ -133,7 +141,7 @@ const lua = s => `[==[${s}]==]`
 const { work, writeData, modDir, modPath } = prepareProbe({
     name: 'bp_turn',
     title: 'Turn a blueprint',
-    factorio_version: '2.1',
+    factorio_version: `${major}.${minor}`,
     dependencies: ['base', 'elevated-rails', 'quality', 'space-age', '? recycler'],
 })
 writeFileSync(

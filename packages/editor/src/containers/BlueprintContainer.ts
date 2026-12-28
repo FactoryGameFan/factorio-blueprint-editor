@@ -1345,6 +1345,7 @@ export class BlueprintContainer extends Container {
     /** Shows what `other` showed, for a container that redraws its blueprint. */
     public takeViewFrom(other: BlueprintContainer): void {
         this.viewport = other.viewport
+        this.gridData.takePointerFrom(other.gridData)
         // Marks the view as changed, so this container takes its position and scale.
         this.viewport.translateBy(0, 0)
         if (this.overlayContainer.entityInfoVisible !== other.overlayContainer.entityInfoVisible) {

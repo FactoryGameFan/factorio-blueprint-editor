@@ -130,11 +130,15 @@ test('a platform turns about its hub, which stays at the origin', async ({ page 
         tiles: [{ name: 'space-platform-foundation', position: { x: 21, y: 0 } }],
         'snap-to-grid': undefined,
     })
+    // The live position, since an export is laid out from its own middle.
+    const hubAt = () => page.evaluate(() => window.__fbe_test.entityPosition(1))
+    const stays = await hubAt()
     const [hub, turret] = (await read(page)).entities
     const turned = (await press(page, 'cw')).entities
     const from = (a: any, b: any) => [a.position.x - b.position.x, a.position.y - b.position.y]
     expect(from(turret, hub)).toEqual([21, 0])
     expect(from(turned[1], turned[0])).toEqual([0, 21])
+    expect(await hubAt()).toEqual(stays)
 })
 
 const LAYOUT = {
@@ -205,6 +209,19 @@ for (const [what, blueprint, button, reason] of [
         expect((await toastsSoFar(page)).join()).toContain(reason)
     })
 }
+
+test('a still pointer hovers what a turn or an undo puts under it', async ({ page }) => {
+    await load(page, LAYOUT)
+    const at = await page.evaluate(() => window.__fbe_test.entityScreenPosition(1))
+    if (!at) throw new Error('the assembling machine is not on screen')
+    await press(page, 'cw')
+    await page.mouse.move(at.x, at.y)
+    await page.keyboard.press('ControlOrMeta+KeyZ')
+    await expect
+        .poll(() => page.evaluate(() => window.__fbe_test.entityScreenPosition(1)))
+        .toEqual(at)
+    await expect.poll(() => page.evaluate(() => window.__fbe_test.hoveredEntityNumber())).toBe(1)
+})
 
 test('a turn does not repeat the warning about a skipped wire', async ({ page }) => {
     await recordToasts(page)
