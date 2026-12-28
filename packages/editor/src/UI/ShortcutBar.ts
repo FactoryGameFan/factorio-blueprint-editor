@@ -188,8 +188,8 @@ const ROWS = 2
  * What a button's hover text says: its name, and the action whose keybind
  * follows it in brackets. The names are the game's English ones, from the
  * `[shortcut]` section of `base/locale/en/base.cfg`, where the game has a
- * shortcut. Export and export image have none, so their names are the
- * editor's own.
+ * shortcut. Export, export image and the bill of materials have none, so their
+ * names are the editor's own.
  *
  * The keybind is read when the hover starts rather than stored here, because
  * a user can rebind any action in settings.
@@ -248,8 +248,8 @@ export class ShortcutBar extends Panel {
     }
 
     /**
-     * The wire slots and the Alt/import/export/undo/redo/export-image quick
-     * actions in one interleaved grid - see the comment on `ROWS` for the
+     * The wire slots and the Alt/import/export/undo/redo/export-image/materials
+     * quick actions in one interleaved grid - see the comment on `ROWS` for the
      * layout and why it wraps instead of running in a single row. Alt does
      * exactly what `AltLeft` does in Editor.ts's keybinds -
      * `overlayContainer.toggleEntityInfoVisibility()` - so a touch/no-keyboard
@@ -328,6 +328,10 @@ export class ShortcutBar extends Panel {
             {
                 slot: new ActionSlot('export-image', () => G.quickActions.exportImage()),
                 hover: { name: 'Export image', actions: ['takePicture'] },
+            },
+            {
+                slot: new ActionSlot('bill-of-materials', () => G.UI.toggleBillOfMaterials(G.bp)),
+                hover: { name: 'Bill of materials', actions: ['billOfMaterials'] },
             },
         ]
 

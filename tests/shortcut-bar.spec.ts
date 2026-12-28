@@ -169,6 +169,7 @@ const HOVER_TEXTS: [col: number, row: number, text: string][] = [
     [5, 0, 'Rotate blueprint 90° counterclockwise'],
     [5, 1, 'Rotate blueprint 90° clockwise'],
     [6, 0, 'Export image (Control + S)'],
+    [6, 1, 'Bill of materials (B)'],
 ]
 
 test('each button names itself and its keybind on hover, and follows a rebind (#505)', async ({
@@ -207,6 +208,27 @@ test('each button names itself and its keybind on hover, and follows a rebind (#
     await expect.poll(hoverText).toBe('Undo (Control + Shift + U)')
     await hover(0, 0)
     await expect.poll(hoverText).toBe('Toggle "Alt-mode" (T or Right Alt)')
+})
+
+test('the bill of materials button opens the list, and closes it again (#342)', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await nextFrames(page)
+    const bounds = await page.evaluate(() => window.__fbe_test.shortcutBarBounds())
+    const at = slotCentre(6, 1)
+    const click = async () => {
+        await page.mouse.click(bounds.x + at.x, bounds.y + at.y)
+        await nextFrames(page)
+    }
+    const open = () => page.evaluate(() => window.__fbe_test.billOfMaterialsTally() !== undefined)
+
+    expect(await open()).toBe(false)
+    await click()
+    expect(await open()).toBe(true)
+    await click()
+    expect(await open()).toBe(false)
+    expect(await page.evaluate(() => window.__fbe_test.openDialogCount())).toBe(0)
 })
 
 /*

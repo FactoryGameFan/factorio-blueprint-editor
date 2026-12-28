@@ -37,6 +37,7 @@ const ALL: ShortcutIconName[] = [
     'red-wire',
     'green-wire',
     'export-image',
+    'bill-of-materials',
     'flip-horizontal',
     'flip-vertical',
     'rotate-clockwise',

@@ -117,7 +117,8 @@ export class Editor {
                 .then(modules => loadData(modules)),
             app.init({
                 canvas,
-                preference: 'webgpu',
+                // Pixi's WebGPU renderer throws once a frame draws about 2,000 quality badges.
+                preference: 'webgl',
                 resolution: window.devicePixelRatio,
                 autoDensity: true,
                 skipExtensionImports: true,
@@ -890,7 +891,6 @@ export class Editor {
                     },
                 },
             },
-            // No ShortcutBar slot yet; the keybind is the only way in (issue #342).
             billOfMaterials: {
                 trigger: {
                     code: 'KeyB',

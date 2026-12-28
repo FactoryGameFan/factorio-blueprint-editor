@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
+import { focusTextInput } from './helpers/focus-text-input'
 import { suppressOverlays } from './helpers/overlays'
 
 /*
@@ -346,3 +347,27 @@ test('a dialog opened on top hides the DOM fields of the one underneath', async 
         true,
     ])
 })
+
+for (const deviceScaleFactor of [1, 2]) {
+    test.describe(`at a device scale factor of ${deviceScaleFactor}`, () => {
+        test.use({ deviceScaleFactor })
+
+        test('the inputs sit inside the dialog that owns them', async ({ page }) => {
+            await openEntityEditor(page)
+            await focusTextInput(page, { value: STATION })
+
+            const dialog = await page.evaluate(() => (window as any).__fbe_test.topDialogBounds())
+            const input = await page.evaluate((value: string) => {
+                const el = [...document.querySelectorAll('input')].find(i => i.value === value)
+                if (!el) throw new Error('the station name box is not on the page')
+                const { left, top, right, bottom } = el.getBoundingClientRect()
+                return { left, top, right, bottom }
+            }, STATION)
+
+            expect(input.left).toBeGreaterThan(dialog.x)
+            expect(input.top).toBeGreaterThan(dialog.y)
+            expect(input.right).toBeLessThan(dialog.x + dialog.width)
+            expect(input.bottom).toBeLessThan(dialog.y + dialog.height)
+        })
+    })
+}
