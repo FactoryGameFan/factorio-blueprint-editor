@@ -525,7 +525,7 @@ class OriginalTextInput extends Container {
         const canvas_bounds = this._renderer.canvas.getBoundingClientRect()
         const matrix = this.worldTransform.clone()
 
-        matrix.scale(this._renderer.resolution, this._renderer.resolution)
+        // Pixi 8 reports this size in CSS pixels, so a Retina screen needs no extra factor.
         matrix.scale(
             canvas_bounds.width / this._renderer.width,
             canvas_bounds.height / this._renderer.height
