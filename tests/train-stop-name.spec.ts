@@ -57,7 +57,7 @@ const TRAIN_STOPS = encode({
             direction: 0,
             /*
                 Planet, space-location and quality tags (#652). The last one is
-                a planet no collection carries, so it stays as typed.
+                a planet no collection carries, so its name shows as words.
             */
             station:
                 '[planet=vulcanus] [quality=legendary] [space-location=shattered-planet] [planet=no-such-planet]',
@@ -87,10 +87,10 @@ test('a named train stop draws its name, with icon tags as icons', async ({ page
     expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([])
 })
 
-test('a tag with no icon to draw is printed as typed', async ({ page }) => {
+test('a tag with no icon to draw is written as words', async ({ page }) => {
     const errors = await load(page)
 
-    expect(await runs(page, 3)).toEqual(['[entity=character]', ' Station'])
+    expect(await runs(page, 3)).toEqual(['Character', ' Station'])
     expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([])
 })
 
@@ -124,7 +124,7 @@ test('planet, quality and space-location tags draw their icons (#652)', async ({
         ' ',
         'icon:shattered-planet',
         ' ',
-        '[planet=no-such-planet]',
+        'No such planet',
     ])
     expect(await page.evaluate(() => window.__fbe_test.stationNameIconFiles(5))).toEqual([
         '__space-age__/graphics/icons/vulcanus.png',

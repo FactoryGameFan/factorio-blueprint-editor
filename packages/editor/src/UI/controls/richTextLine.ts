@@ -1,18 +1,28 @@
-import { Container, Text, TextStyle } from 'pixi.js'
-import { IconTagType, iconTagSource, splitRichTextIcons } from '../../core/richTextIcons'
+import { CanvasTextMetrics, Container, Text, TextStyle } from 'pixi.js'
+import {
+    IconRun,
+    iconTagSource,
+    nameAsWords,
+    RichTextRun,
+    splitRichTextIcons,
+    TextRun,
+    wrapRichText,
+} from '../../core/richTextIcons'
+import FD from '../../core/factorioData'
 import F from './functions'
 
 /*
-    One line of text with its icon tags drawn as icons, in line with the words
-    around them (see core/richTextIcons.ts for which tags and why). Two things
-    draw one: a train stop's name in the info overlay, and a blueprint's label in
-    a row of the book dialog.
+    Draws rich text with icons in line with the words, in the colors and weights
+    that the tags name. The list of tags is in core/richTextIcons.ts. Station
+    names, display panel messages, book rows and train schedules all use this file.
 
-    A tag whose icon cannot be drawn - a colour, a name the
-    data does not have - is printed as typed rather than dropped, so the label
-    still says what its author wrote. It is never a warning: a label can hold
-    dozens of them, and the author's text is not an error in the editor.
+    A name that the data does not have is written as words, so the label still
+    says what its author meant. There is no warning, because a label can hold
+    dozens of such names.
 */
+
+/** The size of a quality mark, as a share of its icon. */
+const QUALITY_MARK_SCALE = 0.5
 
 /**
  * The icon an icon tag draws, from the collection its type names (see
@@ -25,57 +35,185 @@ import F from './functions'
  * from, and so whether `[recipe=pentapod-egg]` drew the recipe's icon or the
  * item's.
  */
-function createIconTagIcon(type: IconTagType, name: string, size: number): Container | undefined {
-    const source = iconTagSource(type, name)
+function createIconTagIcon(run: IconRun, size: number): Container | undefined {
+    const source = iconTagSource(run.type, run.name)
     if (source === undefined) return undefined
-    let drawn: Container
+    const icon = new Container()
     try {
-        drawn = F.CreateIconFrom(source, size)
+        const drawn = F.CreateIconFrom(source, size)
+        drawn.label = source.icons ? source.icons.map(i => i.icon).join(' + ') : (source.icon ?? '')
+        icon.addChild(drawn)
+        const quality = run.quality === undefined ? undefined : FD.qualities[run.quality]
+        if (quality !== undefined) {
+            const markSize = size * QUALITY_MARK_SCALE
+            const mark = F.CreateIconFrom(quality, markSize)
+            mark.label = `quality:${run.quality}`
+            mark.position.set((markSize - size) / 2, (size - markSize) / 2)
+            icon.addChild(mark)
+        }
     } catch {
         return undefined
     }
-    drawn.label = source.icons ? source.icons.map(i => i.icon).join(' + ') : (source.icon ?? '')
-    const icon = new Container()
-    icon.addChild(drawn)
+    icon.label = `icon:${run.name}`
     return icon
 }
 
+const iconWords = ({ name, color, bold }: IconRun): TextRun => ({
+    kind: 'text',
+    text: nameAsWords(name),
+    color,
+    bold,
+})
+
+/** The runs of `text`, with each icon that has no picture turned into words. */
+function drawableRuns(text: string): RichTextRun[] {
+    return splitRichTextIcons(text).map(run =>
+        run.kind === 'icon' && iconTagSource(run.type, run.name) === undefined
+            ? iconWords(run)
+            : run
+    )
+}
+
 /**
- * `text` laid out as one line. Its Texts take a copy of `style`, not `style`
- * itself: pixi's Text listens for changes on its style and never stops, so on
- * a shared style (the book dialog's) every row ever built would stay
- * subscribed for good. The copy's listeners go with the line.
- *
- * The container's origin is the line's left edge
- * at its bottom: text runs hang from `y = 0` upwards, and each icon is centred
- * half a line above it. Each icon is labelled `icon:<name>`, for the test
- * hooks. `width` and `lineHeight` are the line's measured size.
+ * Copies of `style` for the runs of one text. Pixi's Text never stops listening
+ * to its style, so a shared style would keep every text ever built.
+ */
+function runStyles(style: TextStyle): (run: TextRun) => TextStyle {
+    const made = new Map<string, TextStyle>()
+    return run => {
+        const key = `${run.color}/${run.bold}`
+        let own = made.get(key)
+        if (own === undefined) {
+            own = style.clone()
+            if (run.color !== undefined) own.fill = run.color
+            // 500 is the heaviest weight that `index.css` loads.
+            if (run.bold) own.fontWeight = '500'
+            made.set(key, own)
+        }
+        return own
+    }
+}
+
+const PLAIN: TextRun = { kind: 'text', text: '' }
+
+const descentOf = (style: TextStyle): number =>
+    CanvasTextMetrics.measureText(' ', style).fontProperties.descent
+
+/** One line, hanging upwards from `y = 0`, with icons centred half a line above it. */
+function layoutLine(
+    runs: readonly RichTextRun[],
+    styleOf: (run: TextRun) => TextStyle,
+    lineHeight: number,
+    iconSize: number
+): { row: Container; width: number } {
+    const row = new Container()
+    let x = 0
+    for (const run of runs) {
+        const icon = run.kind === 'icon' ? createIconTagIcon(run, iconSize) : undefined
+        if (icon !== undefined) {
+            icon.position.set(x + iconSize / 2, -lineHeight / 2)
+            row.addChild(icon)
+            x += iconSize
+            continue
+        }
+        const words: TextRun = run.kind === 'text' ? run : iconWords(run)
+        const part = new Text({ text: words.text, style: styleOf(words) })
+        part.anchor.set(0, 1)
+        // A heavier weight has other font measures, so line up the baselines.
+        part.position.set(x, descentOf(styleOf(words)) - descentOf(styleOf(PLAIN)))
+        row.addChild(part)
+        x += part.width
+    }
+    return { row, width: x }
+}
+
+const lineHeightOf = (style: TextStyle): number =>
+    CanvasTextMetrics.measureText(' ', style).lineHeight
+
+/**
+ * Draws `text` on one line, with a space for each line break. The container's
+ * origin is the bottom left corner. The test hooks read the `icon:<name>` labels.
  */
 export function layoutRichTextLine(
     text: string,
     style: TextStyle,
     iconSize: number
 ): { row: Container; width: number; lineHeight: number } {
-    const own = style.clone()
-    const lineHeight = new Text({ text: ' ', style: own }).height
-    const row = new Container()
-    let x = 0
-    for (const run of splitRichTextIcons(text)) {
-        if (run.kind === 'icon') {
-            const icon = createIconTagIcon(run.type, run.name, iconSize)
-            if (icon !== undefined) {
-                icon.label = `icon:${run.name}`
-                icon.position.set(x + iconSize / 2, -lineHeight / 2)
-                row.addChild(icon)
-                x += iconSize
-                continue
-            }
-        }
-        const part = new Text({ text: run.kind === 'text' ? run.text : run.source, style: own })
-        part.anchor.set(0, 1)
-        part.position.set(x, 0)
-        row.addChild(part)
-        x += part.width
+    const styleOf = runStyles(style)
+    const lineHeight = new Text({ text: ' ', style: styleOf(PLAIN) }).height
+    const runs = drawableRuns(text.replaceAll('\n', ' '))
+    return { ...layoutLine(runs, styleOf, lineHeight, iconSize), lineHeight }
+}
+
+export interface RichTextBlockOptions {
+    /** Lines wrap at this width. Without it, only the text's own line breaks count. */
+    maxWidth?: number
+    align?: 'left' | 'center'
+}
+
+interface WrappedLines {
+    lines: RichTextRun[][]
+    /** The height of each line. A line with an icon can be higher than its words. */
+    heights: number[]
+    height: number
+    lineHeight: number
+    styleOf: (run: TextRun) => TextStyle
+}
+
+function wrapLines(
+    text: string,
+    style: TextStyle,
+    iconSize: number,
+    maxWidth: number
+): WrappedLines {
+    const styleOf = runStyles(style)
+    const lineHeight = lineHeightOf(styleOf(PLAIN))
+    const lines = wrapRichText(
+        drawableRuns(text),
+        maxWidth,
+        iconSize,
+        (piece, run) => CanvasTextMetrics.measureText(piece, styleOf(run)).width
+    )
+    const heights = lines.map(line =>
+        line.some(run => run.kind === 'icon') ? Math.max(lineHeight, iconSize + 1) : lineHeight
+    )
+    return { lines, heights, height: heights.reduce((a, b) => a + b, 0), lineHeight, styleOf }
+}
+
+/** The height `layoutRichTextBlock` would take, without building anything. */
+export function richTextBlockHeight(
+    text: string,
+    style: TextStyle,
+    iconSize: number,
+    maxWidth: number
+): number {
+    return wrapLines(text, style, iconSize, maxWidth).height
+}
+
+/** Draws `text` on several lines. The container's origin is the top left corner. */
+export function layoutRichTextBlock(
+    text: string,
+    style: TextStyle,
+    iconSize: number,
+    { maxWidth = Infinity, align = 'left' }: RichTextBlockOptions = {}
+): { block: Container; width: number; height: number } {
+    const { lines, heights, height, lineHeight, styleOf } = wrapLines(
+        text,
+        style,
+        iconSize,
+        maxWidth
+    )
+    const block = new Container()
+    const rows = lines.map(line => layoutLine(line, styleOf, lineHeight, iconSize))
+    const width = Math.max(0, ...rows.map(r => r.width))
+    let y = 0
+    for (const [i, { row, width: rowWidth }] of rows.entries()) {
+        row.position.set(
+            align === 'center' ? (width - rowWidth) / 2 : 0,
+            y + (heights[i] + lineHeight) / 2
+        )
+        y += heights[i]
+        block.addChild(row)
     }
-    return { row, width: x, lineHeight }
+    return { block, width, height }
 }

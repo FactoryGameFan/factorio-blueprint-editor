@@ -453,6 +453,47 @@ test('a connected panel shows its conditions read-only, capped at 20 rows', asyn
     expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([])
 })
 
+/** The message that ran over its own signs and the next row, from an upcycler blueprint. */
+const RICH_MESSAGE =
+    'Limit on [quality=legendary] reached => [virtual-signal=signal-blue] upcycling paused\n(recycling and requesting disabled)'
+
+test('a condition message draws its rich text and makes its row higher', async ({ page }) => {
+    const errors = await load(
+        page,
+        encode({
+            item: 'blueprint',
+            version: version(2, 0, 55),
+            entities: [
+                {
+                    entity_number: 1,
+                    name: 'display-panel',
+                    position: { x: 0.5, y: 0.5 },
+                    control_behavior: {
+                        connect_to_logistic_network: true,
+                        parameters: [
+                            { text: RICH_MESSAGE },
+                            { text: '[quality=no-such-quality]' },
+                            ...Array.from({ length: 18 }, () => ({ text: RICH_MESSAGE })),
+                        ],
+                    },
+                },
+            ],
+        })
+    )
+    await openEditorOn(page, 1)
+    // The list stops at 21 plain rows and scrolls past that.
+    expect((await renderedDialogBounds(page)).height).toBe(222 + 21 * 26 + 36)
+    const scroll = await page.evaluate(() => window.__fbe_test.topDialogScroll())
+    expect(scroll?.maxScroll).toBeGreaterThan(0)
+
+    const texts = (await page.evaluate(() => window.__fbe_test.topDialogTexts())).join(' ')
+    expect(texts).toContain('"Limit on')
+    expect(texts).toContain('No such quality')
+    expect(texts).not.toContain('[quality')
+    expect(texts).not.toContain('[virtual-signal')
+    expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([])
+})
+
 /*
     The dialog's own preview (#550). It draws the panel with the same
     `EntitySprite.getParts` and `createEntityInfo` the map does, so it shows the

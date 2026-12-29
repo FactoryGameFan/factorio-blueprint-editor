@@ -84,9 +84,7 @@ function failedIconsWarning(names: ReadonlySet<string>): string | undefined {
  *
  * Nothing shortens a long label. The viewport's mask clips it at the row's
  * right edge, as it did when the label was one plain Text. Each icon is
- * `ICON_SIZE` wide, whatever its tag said. The label hangs up from its
- * baseline, so a label with a line break would grow upward out of its row;
- * real labels are one line.
+ * `ICON_SIZE` wide, whatever its tag said. A line break is drawn as a space.
  */
 function createRowLabel(text: string, x: number): Container {
     const { row, lineHeight } = layoutRichTextLine(text, ROW_LABEL_STYLE, ICON_SIZE)
