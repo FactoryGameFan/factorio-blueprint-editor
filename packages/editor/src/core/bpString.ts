@@ -6,6 +6,7 @@ import blueprintSchema from './blueprintSchema.json'
 import { Blueprint } from './Blueprint'
 import { Book } from './Book'
 import { migrateNames } from './nameMigrations'
+import { likelyMods } from './modNames'
 
 /*
     Base64 without the `buffer` polyfill, which was pulled into the bundle for
@@ -390,40 +391,48 @@ function decode(str: string): Promise<Blueprint | Book> {
         } catch (e) {
             throw new CorruptedBlueprintStringError(e)
         }
-    })().then(data => {
+    })().then(async data => {
         if (G.debug) console.log(data)
-        loadWarnings = []
+        const warnings: string[] = []
         if (!validate(data)) {
             const errors = validate.errors
             // Log validation warnings but try to load the blueprint anyway
             console.warn('Blueprint validation warnings (loading anyway):', JSON.stringify(errors))
-            loadWarnings.push('Blueprint had validation warnings (loaded anyway)')
+            warnings.push('Blueprint had validation warnings (loaded anyway)')
         }
         // Always strip unknown names - they crash during rendering if they reach
         // Blueprint.ts (e.g., mod entities like ee-infinity-loader, or a tile from
         // a Factorio version newer than the exporter ran against)
         const stripped = stripUnknownPrototypes(data as StringData)
         if (stripped.entities.length > 0) {
-            loadWarnings.push(
+            warnings.push(
                 `Skipped ${stripped.entities.length} unknown entit${stripped.entities.length === 1 ? 'y' : 'ies'}: ${stripped.entities.join(', ')}`
             )
         }
         if (stripped.tiles.length > 0) {
-            loadWarnings.push(
+            warnings.push(
                 `Skipped ${stripped.tiles.length} unknown tile${stripped.tiles.length === 1 ? '' : 's'}: ${stripped.tiles.join(', ')}`
+            )
+        }
+        const mods = await likelyMods([...stripped.entities, ...stripped.tiles])
+        if (mods.length > 0) {
+            warnings.push(
+                `This blueprint likely needs ${mods.length === 1 ? 'a mod' : 'mods'}: ${mods.join(', ')}`
             )
         }
         if (stripped.badEntityNumbers > 0) {
             const n = stripped.badEntityNumbers
-            loadWarnings.push(
+            warnings.push(
                 `Skipped ${n} entit${n === 1 ? 'y' : 'ies'} with an unusable or repeated entity number`
             )
         }
         if (stripped.danglingWires > 0) {
-            loadWarnings.push(
+            warnings.push(
                 `Skipped ${stripped.danglingWires} wire${stripped.danglingWires === 1 ? '' : 's'} to ${stripped.danglingWires === 1 ? 'a missing entity' : 'missing entities'}`
             )
         }
+        // Set in one step, since another load can start while the mod names are fetched.
+        loadWarnings = warnings
 
         const bpData = data as StringData
         if (bpData.blueprint_book === undefined) {

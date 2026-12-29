@@ -2,7 +2,11 @@
     "extends": "../../tsconfig.json",
     "compilerOptions": {
         "lib": ["ESNext", "DOM", "DOM.Iterable"],
-        "types": ["typed-factorio/prototype"]
+        "types": ["typed-factorio/prototype"],
+        // For the dynamic `import()` in modNames.ts, which `ES6` rejects
+        // (TS1323). packages/website/tsconfig.json has why raising `module`
+        // alone is safe here.
+        "module": "ESNext"
     },
     "include": ["src/**/*.ts", "src/**/*.json"]
 }
