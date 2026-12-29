@@ -138,6 +138,8 @@ const validate = new Ajv({
 }).compile<StringData>(blueprintSchema)
 
 let loadWarnings: string[] = []
+/** Counts loads, so that one overtaken by a newer one keeps its warnings to itself. */
+let loadCount = 0
 
 function getAndClearLoadWarnings(): string[] {
     const warnings = loadWarnings
@@ -375,7 +377,7 @@ function stripUnknownPrototypes(data: StringData): StrippedNames {
     }
 }
 
-function decode(str: string): Promise<Blueprint | Book> {
+function decode(str: string, loadId: number): Promise<Blueprint | Book> {
     return (async () => {
         try {
             const decodedStr = base64ToBytes(str.slice(1))
@@ -431,8 +433,10 @@ function decode(str: string): Promise<Blueprint | Book> {
                 `Skipped ${stripped.danglingWires} wire${stripped.danglingWires === 1 ? '' : 's'} to ${stripped.danglingWires === 1 ? 'a missing entity' : 'missing entities'}`
             )
         }
-        // Set in one step, since another load can start while the mod names are fetched.
-        loadWarnings = warnings
+        // A newer load can finish while this one waits for its URL or the mod
+        // names. The website then drops this one unread, so publishing its
+        // warnings would leave them to show up on whatever is loaded next.
+        if (loadId === loadCount) loadWarnings = warnings
 
         const bpData = data as StringData
         if (bpData.blueprint_book === undefined) {
@@ -465,6 +469,8 @@ async function encode(bpOrBook: Blueprint | Book): Promise<string> {
 }
 
 function getBlueprintOrBookFromSource(source: string | undefined): Promise<Blueprint | Book> {
+    // Here and not in decode(), which a slow URL reaches long after it was asked for.
+    const loadId = ++loadCount
     if (source === undefined) return Promise.resolve(new Blueprint())
 
     // trim whitespace
@@ -642,7 +648,7 @@ function getBlueprintOrBookFromSource(source: string | undefined): Promise<Bluep
         })
     }
 
-    return bpString.then(decode)
+    return bpString.then(str => decode(str, loadId))
 }
 
 export {

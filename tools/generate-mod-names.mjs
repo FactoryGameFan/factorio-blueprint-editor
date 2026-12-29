@@ -55,6 +55,25 @@ const couldBePlaced = item =>
 */
 const isBaseColouredTile = name => name.endsWith('-refined-concrete')
 
+/*
+    The crash site's wrecks and machines. Factorio had a repaired assembling
+    machine from 0.17 to 1.0, which no dataset lists as vanilla and Pyanodons
+    does. It was the only entity in the table that the 0.16.51, 0.17.79, 0.18.47
+    or 1.0.0 release names.
+*/
+const isCrashSite = name => name.startsWith('crash-site-')
+
+/*
+    The other mods Sea Block bundles: Science Cost Tweaker, CircuitProcessing,
+    LandfillPainting, SpaceMod, KS_Power, Explosive Excavation and its own.
+    With these gone, every name left appears in the source of bobsmods 1.2.1 or
+    Angel's v1.1.3b. Repeat that check when moving COMMIT.
+*/
+const isBundledWithSeaBlock = name =>
+    /^(sct|cp|sb|spacex|landfill|wind-turbine)-|^(assembly-robot|blasting-charge|(filter|pellet)-charcoal)$/.test(
+        name
+    )
+
 const datasets = [...VANILLA, ...Object.values(MODS).flat()]
 const loaded = Object.fromEntries(
     await Promise.all(datasets.map(async id => [id, await items(id)]))
@@ -79,6 +98,8 @@ const names = Object.entries(MODS).map(([mod, ids]) => [
                 name =>
                     !vanilla.has(name) &&
                     !isBaseColouredTile(name) &&
+                    !isCrashSite(name) &&
+                    !(ids.includes('sea') && isBundledWithSeaBlock(name)) &&
                     modFromPrefix(name) === undefined
             )
     ),

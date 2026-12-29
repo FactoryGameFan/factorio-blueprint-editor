@@ -38,6 +38,17 @@ type ModTable = Readonly<Record<string, readonly string[]>>
 
 const loadTable = async (): Promise<ModTable> => (await import('./modNames.json')).default.mods
 
+/** How long a load may wait for the table before going ahead without it. */
+const TABLE_TIMEOUT = 3000
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`timed out after ${ms} ms`)), ms)
+    })
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
 /** The mods `names` look like they came from, sorted, each once. Never rejects. */
 export async function likelyMods(
     names: readonly unknown[],
@@ -54,12 +65,12 @@ export async function likelyMods(
     }
     if (unresolved.length > 0) {
         try {
-            for (const [mod, known] of Object.entries(await load())) {
+            for (const [mod, known] of Object.entries(await withTimeout(load(), TABLE_TIMEOUT))) {
                 const set = new Set(known)
                 if (unresolved.some(name => set.has(name))) mods.add(mod)
             }
         } catch (error) {
-            // A chunk that will not load costs the hint, not the blueprint.
+            // A chunk that will not load, or not soon, costs the hint, not the blueprint.
             console.warn('Could not load the mod name table:', error)
         }
     }
