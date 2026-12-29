@@ -218,7 +218,7 @@ const EXPECTED = {
     wires: 49257,
     icons: 970,
     threw: 0,
-    positionChecksum: 118820577,
+    positionChecksum: 117412277,
     modelPositionChecksum: -63924553,
     // #336 preserves previously discarded metadata. Removing only those two
     // fields reproduces the prior hash; all geometry and counts above hold.
@@ -252,8 +252,12 @@ const EXPECTED = {
     // Of the blueprints still centred, one had them on the wrong half: mining-
     // outpost-2-0-73 moves by 1 in y, and its 1368 entities at -28 each are all
     // of the -38304 in positionChecksum.
-    serializedHash: -1651847433,
-    withoutMetadataHash: 336316728,
+    //
+    // The export now puts cargo landing pads and bays on even coordinates, where
+    // the source string of every blueprint here has them. Seven of these
+    // blueprints move by 1 in x, in y or in both.
+    serializedHash: -1086873645,
+    withoutMetadataHash: -1359324780,
     parameterBlueprints: 97,
     stockConnectionBlueprints: 28,
 }

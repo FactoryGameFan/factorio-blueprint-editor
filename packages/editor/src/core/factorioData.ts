@@ -985,6 +985,9 @@ export function getPossibleRotations(
                 return [0, 4, 8, 12]
             }
         }
+        case 'cargo-bay':
+            // Only the unloading bay. typed-factorio describes 2.0, which had no such field.
+            return (e as { has_direction?: boolean }).has_direction ? [0, 4, 8, 12] : []
         case 'assembling-machine':
         case 'furnace':
         case 'rocket-silo': {

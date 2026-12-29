@@ -235,10 +235,31 @@ const PLACEMENT_KEYS = [
 
 export type Placement = Pick<IEntity, 'position' | (typeof PLACEMENT_KEYS)[number]>
 
+/** The game turns these with a blueprint even with no fluid to connect. */
 const TURNS_WITHOUT_FLUID: ReadonlySet<string> = new Set([
     'assembling-machine',
     'electric-energy-interface',
     'furnace',
+])
+
+/** Without `supports` in tools/oracle/fixtures/turn-blueprint.json. An 8-way railgun turret has it. */
+const LOSES_DIRECTION: ReadonlySet<string> = new Set([
+    'agricultural-tower',
+    'ammo-turret',
+    'electric-turret',
+    'lightning-attractor',
+    'turret',
+])
+
+/** The game writes north for south and east for west where both ends are alike. */
+const SAME_BOTH_ENDS: ReadonlySet<string> = new Set([
+    'elevated-half-diagonal-rail',
+    'elevated-straight-rail',
+    'gate',
+    'generator',
+    'half-diagonal-rail',
+    'rail-support',
+    'straight-rail',
 ])
 
 /** Rails whose mirror image is two directions on (tools/oracle/fixtures/turn-blueprint.json). */
@@ -1676,9 +1697,15 @@ export class Entity extends EventEmitter<EntityEvents> {
         return new Entity(updatedRawEntity, this.m_BP)
     }
 
-    /** The game turns these with a blueprint even with no fluid to connect. */
+    /** The direction that the game's own blueprint would hold after a turn. */
     private turnedDirection(direction: number): number {
         if (TURNS_WITHOUT_FLUID.has(this.type)) return direction
+        // A train from the game has only an `orientation`.
+        if (this.orientation !== undefined) return 0
+        const eightWays = this.entityData.flags?.includes('building-direction-8-way')
+        if (LOSES_DIRECTION.has(this.type) && !eightWays) return 0
+        const straight = this.type === 'legacy-straight-rail' && direction % 4 === 0
+        if (straight || SAME_BOTH_ENDS.has(this.type)) return direction % 8
         return this.constrainDirection(direction)
     }
 
