@@ -241,3 +241,53 @@ test('pasted poles do not auto-wire to each other', async ({ page }) => {
     expect(await entityCount(page)).toBe(4)
     expect(await wireCount(page)).toBe(0)
 })
+
+// A paste onto an identical entity builds nothing there, and the game still wires
+// that entity to the rest of the paste (tools/oracle/probe-paste-onto-existing.mjs).
+
+/** Two wired lamps 2 tiles apart, the second of the given quality. */
+const lampPair = (quality?: string): string =>
+    encode({
+        item: 'blueprint',
+        version: version(2, 0, 55),
+        entities: [
+            { entity_number: 1, name: 'small-lamp', position: { x: 0.5, y: 0.5 } },
+            { entity_number: 2, name: 'small-lamp', position: { x: 2.5, y: 0.5 }, quality },
+        ],
+        wires: [[1, 1, 2, 1]],
+    })
+
+/** Copies both lamps and pastes them 2 tiles east, the first onto the second. */
+async function pasteOntoSecond(page: Page): Promise<void> {
+    const first = await screenOf(page, 1)
+    const second = await screenOf(page, 2)
+    await copySelection(page, first, second)
+    await clickAt(page, { x: second.x + (second.x - first.x) / 2, y: second.y })
+}
+
+test('a paste wires to the identical entity it lands on, in one undo step', async ({ page }) => {
+    await load(page, lampPair())
+    await pasteOntoSecond(page)
+    expect(await entityCount(page)).toBe(3)
+    expect(await wireCount(page)).toBe(2)
+
+    await page.keyboard.press('Control+KeyZ')
+    expect(await entityCount(page)).toBe(2)
+    expect(await wireCount(page)).toBe(1)
+})
+
+test('a paste does not wire to an entity of another quality', async ({ page }) => {
+    await load(page, lampPair('rare'))
+    await pasteOntoSecond(page)
+    expect(await entityCount(page)).toBe(3)
+    expect(await wireCount(page)).toBe(1)
+})
+
+test('a pole pasted onto itself does not wire to its neighbour', async ({ page }) => {
+    await load(page, TWO_POLES_4_APART)
+    const first = await screenOf(page, 1)
+    await copySelection(page, first, { x: first.x + 4, y: first.y + 4 })
+    await clickAt(page, first)
+    expect(await entityCount(page)).toBe(2)
+    expect(await wireCount(page)).toBe(0)
+})

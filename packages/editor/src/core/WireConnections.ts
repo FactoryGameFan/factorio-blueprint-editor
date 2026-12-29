@@ -472,20 +472,24 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
      * `oldEntIDToNewEntID` maps each pasted entity's number in `source` to the
      * number it got here; an entity the paste did not create (a fast replace, a
      * rotate in place) is absent from it, so its wires are not copied and it is
-     * not auto-wired. Its order is the order the paste created them in, which
+     * not auto-wired. `existing` holds the ones that landed on an identical
+     * entity, which the game wires but does not auto-wire.
+     * `oldEntIDToNewEntID` runs in the order the paste created them in, which
      * breaks distance ties the way the game's blueprint list order does. The
      * caller holds the paste's transaction, so the entities,
      * their wires and the auto-wires are one undo step.
      */
     public wirePastedEntities(
         source: WireConnections,
-        oldEntIDToNewEntID: ReadonlyMap<number, number>
+        oldEntIDToNewEntID: ReadonlyMap<number, number>,
+        existing: ReadonlyMap<number, number> = new Map()
     ): void {
-        for (const [oldID] of oldEntIDToNewEntID) {
+        const pasted = new Map([...oldEntIDToNewEntID, ...existing])
+        for (const [oldID] of pasted) {
             for (const connection of source.getEntityConnections(oldID)) {
-                const en0 = oldEntIDToNewEntID.get(connection.cps[0].entityNumber)
-                const en1 = oldEntIDToNewEntID.get(connection.cps[1].entityNumber)
-                // only copy a wire when both of its ends were pasted
+                const en0 = pasted.get(connection.cps[0].entityNumber)
+                const en1 = pasted.get(connection.cps[1].entityNumber)
+                // only copy a wire when both of its ends are on the map
                 if (en0 === undefined || en1 === undefined) continue
                 this.create({
                     ...connection,

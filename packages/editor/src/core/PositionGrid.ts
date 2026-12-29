@@ -835,6 +835,25 @@ export class PositionGrid {
         return entity
     }
 
+    /** The same thing already here, facing the same way and of the same quality. */
+    public getIdenticalEntity(
+        name: string,
+        direction: number,
+        pos: IPoint,
+        quality: string | undefined,
+        orientation?: number
+    ): Entity | undefined {
+        const size = getEntitySize(FD.entities[name], direction, orientation)
+        return this.getEntitiesInArea({ x: pos.x, y: pos.y, w: size.x, h: size.y }).find(
+            entity =>
+                entity.name === name &&
+                entity.position.x === pos.x &&
+                entity.position.y === pos.y &&
+                facesTheSameWay(entity, direction, orientation) &&
+                (entity.quality ?? 'normal') === (quality ?? 'normal')
+        )
+    }
+
     /**
      * The entity that putting this one here would change to another quality: the
      * same thing in the same place, facing the same way. Unlike the two checks

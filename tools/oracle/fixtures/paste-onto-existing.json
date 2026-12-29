@@ -1,0 +1,75 @@
+{
+ "version": "2.1.28",
+ "cases": [
+  {
+   "label": "nothing there",
+   "built": 2,
+   "wires": [
+    {
+     "from": 1,
+     "to": 1,
+     "dx": 4
+    }
+   ]
+  },
+  {
+   "label": "identical lamp",
+   "built": 1,
+   "wires": [
+    {
+     "from": 1,
+     "to": 1,
+     "dx": 4
+    }
+   ]
+  },
+  {
+   "label": "lamp of another quality",
+   "built": 0,
+   "wires": {}
+  },
+  {
+   "label": "identical inserter",
+   "built": 1,
+   "wires": [
+    {
+     "from": 1,
+     "to": 1,
+     "dx": 4
+    }
+   ]
+  },
+  {
+   "label": "inserter facing another way",
+   "built": 0,
+   "wires": {}
+  },
+  {
+   "label": "another inserter",
+   "built": 0,
+   "wires": {}
+  },
+  {
+   "label": "identical pole, red",
+   "built": 1,
+   "wires": [
+    {
+     "from": 1,
+     "to": 1,
+     "dx": 4
+    }
+   ]
+  },
+  {
+   "label": "identical pole, copper",
+   "built": 1,
+   "wires": [
+    {
+     "from": 5,
+     "to": 5,
+     "dx": 4
+    }
+   ]
+  }
+ ]
+}
