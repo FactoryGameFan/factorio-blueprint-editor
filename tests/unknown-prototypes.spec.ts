@@ -106,3 +106,35 @@ test('a blueprint of nothing but unknown names still loads', async ({ page }) =>
     expect(loaded.tiles).toEqual([])
     expect(loaded.errors, `page errors: ${loaded.errors.join(' | ')}`).toEqual([])
 })
+
+test('skipped names say which mods the blueprint needs', async ({ page }) => {
+    // One by prefix and one from the name table, which the browser fetches as
+    // its own chunk. The tile shares the entity's mod, so it adds no third name.
+    const loaded = await load(page, {
+        item: 'blueprint',
+        version: VERSION,
+        entities: [
+            { entity_number: 1, name: 'inserter', position: { x: 0.5, y: 0.5 } },
+            { entity_number: 2, name: 'kr-fluid-burner', position: { x: 20.5, y: 0.5 } },
+            { entity_number: 3, name: 'mukmoux-pasture', position: { x: 40.5, y: 0.5 } },
+        ],
+        tiles: [{ name: 'kr-black-reinforced-plate', position: { x: 0, y: 0 } }],
+    })
+
+    const text = 'This blueprint likely needs mods: Krastorio 2, Pyanodons'
+    expect(loaded.entities).toEqual(['inserter'])
+    expect(loaded.warnings).toContain(text)
+    await expect(page.locator('.toasts-warning', { hasText: text })).toBeVisible()
+    expect(loaded.errors, `page errors: ${loaded.errors.join(' | ')}`).toEqual([])
+})
+
+test('a skipped name no mod is known for names no mod', async ({ page }) => {
+    const loaded = await load(page, {
+        item: 'blueprint',
+        version: VERSION,
+        tiles: [{ name: 'grass-1', position: { x: 1, y: 0 } }],
+    })
+
+    expect(loaded.warnings.join(' | ')).toContain('Skipped 1 unknown tile: grass-1')
+    expect(loaded.warnings.join(' | ')).not.toContain('likely needs')
+})
