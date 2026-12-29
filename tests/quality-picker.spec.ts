@@ -249,7 +249,7 @@ for (const { what, open, icon } of ICONS) {
         await pickFirstItem(page)
         expect(await icon(page)).toEqual({ ...rare, quality: 'legendary' })
 
-        await page.keyboard.press('ControlOrMeta+KeyZ')
+        await page.keyboard.press('Control+KeyZ')
         expect(await icon(page), 'one undo step').toEqual(rare)
 
         await open(page)
@@ -289,7 +289,7 @@ for (const { what, open, icon } of ICONS) {
         await pickFirstItem(page)
         expect(await icon(page)).toEqual({ ...signal, quality: 'rare' })
 
-        await page.keyboard.press('ControlOrMeta+KeyZ')
+        await page.keyboard.press('Control+KeyZ')
         expect(await icon(page)).toEqual(signal)
     })
 }
