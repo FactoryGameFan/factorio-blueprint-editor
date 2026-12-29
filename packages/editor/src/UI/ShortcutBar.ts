@@ -14,6 +14,7 @@ import {
     QUICKBAR_WIDTH,
     barLength,
     bottomBarTop,
+    quickbarLeft,
 } from './barLayout'
 import { drawBarFrame, drawRaisedFace } from './barFaces'
 
@@ -174,8 +175,9 @@ const WIRES = ['copper-wire', 'red-wire', 'green-wire']
     does not fix on its own.
 
     Each action pairs with the wire below it - Alt/copper-wire,
-    open-Import/red-wire, open-Export/green-wire - and then come Undo/Redo
-    and export-image/bill-of-materials. The wire order itself is `WIRES`' own declared order
+    open-Import/red-wire, open-Export/green-wire, Undo/Redo - then the two
+    flips and the two rotations of the whole blueprint, and
+    export-image/bill-of-materials. The wire order itself is `WIRES`' own declared order
     (copper, red, green) - the same left-to-right order the pre-existing
     single-row `WiresPanel` this replaced drew them in - rather than a
     reordering invented for this grid.
@@ -302,6 +304,28 @@ export class ShortcutBar extends Panel {
                 hover: { name: 'Redo', actions: ['redo'] },
             },
             {
+                slot: new ActionSlot('flip-horizontal', () =>
+                    G.BPC.turnBlueprint('flip-horizontal')
+                ),
+                hover: { name: 'Flip blueprint horizontally' },
+            },
+            {
+                slot: new ActionSlot('flip-vertical', () => G.BPC.turnBlueprint('flip-vertical')),
+                hover: { name: 'Flip blueprint vertically' },
+            },
+            {
+                slot: new ActionSlot('rotate-counterclockwise', () =>
+                    G.BPC.turnBlueprint('rotate-counterclockwise')
+                ),
+                hover: { name: 'Rotate blueprint 90° counterclockwise' },
+            },
+            {
+                slot: new ActionSlot('rotate-clockwise', () =>
+                    G.BPC.turnBlueprint('rotate-clockwise')
+                ),
+                hover: { name: 'Rotate blueprint 90° clockwise' },
+            },
+            {
                 slot: new ActionSlot('export-image', () => G.quickActions.exportImage()),
                 hover: { name: 'Export image', actions: ['takePicture'] },
             },
@@ -376,8 +400,8 @@ export class ShortcutBar extends Panel {
      * width the panel overlaps the quickbar instead of vanishing, which is
      * the same trade-off a real user can still click through. Also clamped
      * at 0: `screen.width - this.width` goes negative once the screen is
-     * narrower than the panel itself (below ~216px, `this.width` being
-     * `barLength(cols)` for `cols = 10 / 2 = 5`), which without the
+     * narrower than the panel itself (below ~296px, `this.width` being
+     * `barLength(cols)` for `cols = 14 / 2 = 7`), which without the
      * lower bound pushed the panel off the *left* edge instead - worse than
      * the overlap this comment already accepts, since a clamp to 0 is still
      * fully on-screen and clickable where a negative one is not (#242
@@ -386,7 +410,10 @@ export class ShortcutBar extends Panel {
     protected override setPosition(): void {
         const x = Math.max(
             0,
-            Math.min(G.app.screen.width / 2 + QUICKBAR_WIDTH / 2, G.app.screen.width - this.width)
+            Math.min(
+                quickbarLeft(G.app.screen.width) + QUICKBAR_WIDTH,
+                G.app.screen.width - this.width
+            )
         )
         this.position.set(x, bottomBarTop(G.app.screen.height, this.height))
     }

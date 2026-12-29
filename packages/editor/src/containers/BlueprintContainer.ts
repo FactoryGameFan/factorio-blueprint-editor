@@ -17,6 +17,7 @@ import { Entity } from '../core/Entity'
 import { Blueprint } from '../core/Blueprint'
 import { IConnection, WireConnections } from '../core/WireConnections'
 import { GroupRelocation } from '../core/PositionGrid'
+import { Turn } from '../core/turn'
 import { stepZoom, WheelZoom } from '../core/zoomLevels'
 import { clampPictureResolution, pictureScaleNotice } from '../core/pictureResolution'
 import { IPoint } from '../types'
@@ -114,7 +115,7 @@ export class BlueprintContainer extends Container {
         x: 0.5,
         y: 0.5,
     }
-    private readonly viewport: Viewport = new Viewport(
+    private viewport: Viewport = new Viewport(
         this.size,
         {
             x: G.app.screen.width,
@@ -1330,6 +1331,37 @@ export class BlueprintContainer extends Container {
         )
     }
 
+    /** Turns the whole blueprint, or says why the game would not. */
+    public turnBlueprint(turn: Turn): void {
+        if (this.mode === EditorMode.MOVE || this.mode === EditorMode.SELECT) return
+        try {
+            this.bp.turn(turn)
+        } catch (e) {
+            if (!(e instanceof IllegalFlipError)) throw e
+            G.logger({ text: `Not turned, as in the game: ${e.message}.`, type: 'warning' })
+        }
+    }
+
+    /** Shows what `other` showed, for a container that redraws its blueprint. */
+    public takeViewFrom(other: BlueprintContainer): void {
+        this.viewport = other.viewport
+        this.gridData.takePointerFrom(other.gridData)
+        // Marks the view as changed, so this container takes its position and scale.
+        this.viewport.translateBy(0, 0)
+        if (this.overlayContainer.entityInfoVisible !== other.overlayContainer.entityInfoVisible) {
+            this.overlayContainer.toggleEntityInfoVisibility()
+        }
+    }
+
+    /** Moves the view by a distance in tiles, so that what moved stays in place on the screen. */
+    public follow(moved: IPoint): void {
+        const scale = this.viewport.getCurrentScale() * 32
+        this.viewport.translateBy(-moved.x * scale, -moved.y * scale)
+        // Asked for here, since a pointer on tile (0, 0) has not left the tile this started on.
+        this.gridData.recalculate()
+        this.updateHoverContainer()
+    }
+
     /**
      * One discrete step of the measured zoom ladder (#206), landing on a rung.
      *
@@ -1568,6 +1600,8 @@ export class BlueprintContainer extends Container {
     }
 
     public destroy(): void {
+        // Taken off together, since one at a time searches the whole list for each.
+        for (const sprite of this.entitySprites.removeChildren()) sprite.destroy()
         super.destroy({ children: true })
     }
 

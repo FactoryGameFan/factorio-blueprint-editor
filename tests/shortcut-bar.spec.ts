@@ -164,8 +164,12 @@ const HOVER_TEXTS: [col: number, row: number, text: string][] = [
     [2, 1, 'Make green wire'],
     [3, 0, 'Undo (Control + Z)'],
     [3, 1, 'Redo (Control + Y)'],
-    [4, 0, 'Export image (Control + S)'],
-    [4, 1, 'Bill of materials (B)'],
+    [4, 0, 'Flip blueprint horizontally'],
+    [4, 1, 'Flip blueprint vertically'],
+    [5, 0, 'Rotate blueprint 90° counterclockwise'],
+    [5, 1, 'Rotate blueprint 90° clockwise'],
+    [6, 0, 'Export image (Control + S)'],
+    [6, 1, 'Bill of materials (B)'],
 ]
 
 test('each button names itself and its keybind on hover, and follows a rebind (#505)', async ({
@@ -212,7 +216,7 @@ test('the bill of materials button opens the list, and closes it again (#342)', 
     await page.setViewportSize({ width: 1280, height: 720 })
     await nextFrames(page)
     const bounds = await page.evaluate(() => window.__fbe_test.shortcutBarBounds())
-    const at = slotCentre(4, 1)
+    const at = slotCentre(6, 1)
     const click = async () => {
         await page.mouse.click(bounds.x + at.x, bounds.y + at.y)
         await nextFrames(page)
@@ -250,8 +254,8 @@ test('the inventory bar and the shortcut bar are one height and meet edge to edg
     // of 5 touching slots with 4 px between them (#512). 468 is the game's
     // `minimal_width` for the frame.
     expect(quickbar.width).toBe(8 + 40 + 8 + 5 * 40 + 4 + 5 * 40 + 8)
-    // 8 px each side and 5 columns of touching slots
-    expect(shortcutBar.width).toBe(8 + 5 * 40 + 8)
+    // 8 px each side and 7 columns of touching slots
+    expect(shortcutBar.width).toBe(8 + 7 * 40 + 8)
     expect(quickbar.x + quickbar.width).toBe(shortcutBar.x)
 })
 
@@ -442,7 +446,7 @@ test('ShortcutBar does not run off the left edge below its own width (#242 revie
 }) => {
     /*
         `setPosition`'s `Math.min` alone only ever clamps the *right* edge -
-        below ~216px (the panel's own width, `16 + 40*5` for its 5
+        below ~296px (the panel's own width, `16 + 40*7` for its 7
         columns) `screen.width - this.width` goes negative, and nothing
         stopped that from reaching `position.set`, pushing the panel off the
         *left* edge instead of merely overlapping the quickbar the way the

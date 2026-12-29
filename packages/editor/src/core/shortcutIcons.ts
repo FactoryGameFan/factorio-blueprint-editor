@@ -1,5 +1,5 @@
 /*
-    The shortcut bar's ten icons, as vectors (#505).
+    The shortcut bar's icons, as vectors (#505).
 
     Seven are traced from Factorio 2.0.77's own shortcut art,
     `__base__/graphics/icons/shortcut-toolbar/mip/*-x56.png`, which the data
@@ -62,6 +62,10 @@ export type ShortcutIconName =
     | 'green-wire'
     | 'export-image'
     | 'bill-of-materials'
+    | 'flip-horizontal'
+    | 'flip-vertical'
+    | 'rotate-clockwise'
+    | 'rotate-counterclockwise'
 
 const move = (x: number, y: number): PathSegment => ({ op: 'move', x, y })
 const line = (x: number, y: number): PathSegment => ({ op: 'line', x, y })
@@ -241,6 +245,36 @@ const BILL_OF_MATERIALS: IconShape[] = [10, 23, 36].flatMap(y => [
     fill(rect(23, y + 3, 24, 4)),
 ])
 
+/** A solid shape and its outlined mirror image on the two sides of a dashed line. */
+function flipIcon(vertical: boolean): IconShape[] {
+    const shape = (...points: [number, number][]): PathSegment[] =>
+        poly(...points.map(([x, y]): [number, number] => (vertical ? [y, x] : [x, y])))
+    const dash = (y: number): IconShape => fill(shape([26, y], [30, y], [30, y + 8], [26, y + 8]))
+    return [
+        fill(shape([21, 12], [21, 44], [5, 44])),
+        {
+            kind: 'stroke',
+            color: SHORTCUT_COLORS.dark,
+            width: 3,
+            path: shape([36, 18], [36, 42], [48, 42]),
+        },
+        dash(8),
+        dash(24),
+        dash(40),
+    ]
+}
+
+/** Three quarters of a turn, with the arrow head pointing clockwise. */
+const ROTATE: readonly IconShape[] = [
+    {
+        kind: 'stroke',
+        color: SHORTCUT_COLORS.dark,
+        width: 6,
+        path: [arcStart(28, 30, 14, 0), arc(28, 30, 14, 0, 270)],
+    },
+    fill(poly([28, 6], [42, 16], [28, 26])),
+]
+
 const ICONS: Readonly<Record<ShortcutIconName, readonly IconShape[]>> = {
     'alt-mode': [
         /*
@@ -328,6 +362,10 @@ const ICONS: Readonly<Record<ShortcutIconName, readonly IconShape[]>> = {
     ],
     'export-image': EXPORT_IMAGE,
     'bill-of-materials': BILL_OF_MATERIALS,
+    'flip-horizontal': flipIcon(false),
+    'flip-vertical': flipIcon(true),
+    'rotate-clockwise': ROTATE,
+    'rotate-counterclockwise': mirrorIcon(ROTATE),
 }
 
 export function shortcutIcon(name: ShortcutIconName): readonly IconShape[] {

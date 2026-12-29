@@ -59,3 +59,13 @@ export const QUICKBAR_MIDDLE_GAP = QUICKBAR_HALVES_GAP - (BAR_SLOT_PITCH - BAR_S
 
 /** The inventory bar's width: the page buttons, ten slots and the gaps between them. */
 export const QUICKBAR_WIDTH = QUICKBAR_PAGE_COLUMN + barLength(10) + QUICKBAR_MIDDLE_GAP
+
+/** The shortcut bar's columns, two buttons each. */
+export const SHORTCUT_BAR_COLUMNS = 7
+
+/** Centred, or further left where a narrow screen would cut off the shortcut bar. */
+export function quickbarLeft(screenWidth: number): number {
+    const centred = screenWidth / 2 - QUICKBAR_WIDTH / 2
+    const both = screenWidth - QUICKBAR_WIDTH - barLength(SHORTCUT_BAR_COLUMNS)
+    return Math.max(0, Math.min(centred, both))
+}

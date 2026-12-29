@@ -600,6 +600,12 @@ export class Editor {
         G.BPC.spawnPaintContainer(entities, 0)
     }
 
+    /** Building the canvas once is far faster than moving every sprite on it. */
+    private readonly redrawBlueprint = (moved: IPoint): void => {
+        void this.loadBlueprint(G.bp)
+        G.BPC.follow(moved)
+    }
+
     public async loadBlueprint(bp: Blueprint): Promise<void> {
         const last = G.BPC
         const lastBp = G.bp
@@ -659,16 +665,20 @@ export class Editor {
         Dialog.closeAll()
         G.UI.updateBookButton()
         G.app.stage.addChildAt(G.BPC, i)
+        if (bp === lastBp) next.takeViewFrom(last)
         if (last.parent) {
             last.destroy()
         }
+        lastBp?.off('turn', this.redrawBlueprint)
+        bp.on('turn', this.redrawBlueprint)
 
         /*
             Here rather than in bpString's load warnings, because a book page is
             built when it is selected, long after decode has reported. Every page
-            shown passes through this, so each one says what it left out.
+            shown passes through this, so each one says what it left out. A turn
+            redraws the blueprint already on show, which has said it once.
         */
-        if (bp.skippedWires > 0) {
+        if (bp !== lastBp && bp.skippedWires > 0) {
             const n = bp.skippedWires
             G.logger({
                 text: `Skipped ${n} wire${n === 1 ? '' : 's'} to connection points that do not exist`,

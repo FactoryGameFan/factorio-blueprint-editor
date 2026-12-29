@@ -1,4 +1,6 @@
+import { IllegalFlipError } from '../containers/PaintContainer'
 import EventEmitter from 'eventemitter3'
+import { Turn, isRotation, turnPivotNear, turnPoint, turnedTile } from './turn'
 import {
     BlueprintInsertPlan,
     IBlueprint,
@@ -22,7 +24,7 @@ import FD, {
     hasModuleFunctionality,
     isRollingStock,
 } from './factorioData'
-import { Entity } from './Entity'
+import { Entity, Placement } from './Entity'
 import { IConnection, WireConnections } from './WireConnections'
 import { PositionGrid } from './PositionGrid'
 import { History } from './History'
@@ -116,6 +118,13 @@ export interface BlueprintEvents {
     absoluteSnapping: []
     positionRelativeToGrid: []
     gridPositionOffset: []
+    /** The canvas has to be drawn again. `moved` is how far the middle of the blueprint went. */
+    turn: [moved: IPoint]
+}
+
+interface Layout {
+    placements: ReadonlyMap<number, Placement>
+    tiles: readonly Tile[]
 }
 
 /** `IPoint`s compare by value everywhere they're read; this is the one place
@@ -219,6 +228,9 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
      * switching the mode never moves what "Grid position" shows.
      */
     private readonly sourceOrigin: IPoint | undefined
+
+    private readonly layoutStore: { layout?: Layout } = {}
+    private turnPivot: IPoint | undefined
 
     private m_nextEntityNumber = 1
 
@@ -884,6 +896,94 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
         })
     }
 
+    /** An absolute grid turns inside its own cell, as in the game, so the result still tiles. */
+    public turn(turn: Turn): void {
+        if (this.isEmpty()) return
+
+        // A thruster needs open space to its south. Where the platform's own
+        // tiles block it, the game builds none of the blueprint.
+        const thruster = this.entities.find(e => e.type === 'thruster')
+        if (thruster && !this.tiles.isEmpty() && turn !== 'flip-horizontal') {
+            throw new IllegalFlipError('a thruster only works facing south')
+        }
+
+        const rotates = isRotation(turn)
+        const origin = this.exportOrigin
+        const tileOrigin = { x: Math.floor(origin.x), y: Math.floor(origin.y) }
+        const grid = this.snapToGrid
+        const absolute = grid !== undefined && this.absoluteSnapping
+        const pivot = this.pivotFor()
+        const land = (p: IPoint, corner: IPoint): IPoint => {
+            const from = absolute ? corner : pivot
+            const to = turnPoint(
+                { x: p.x - from.x, y: p.y - from.y },
+                turn,
+                absolute ? grid : undefined
+            )
+            return { x: to.x + from.x, y: to.y + from.y }
+        }
+
+        const placements = new Map<number, Placement>()
+        for (const [number, entity] of this.entities) {
+            const copy = rotates
+                ? entity.getRotatedCopy(turn === 'rotate-counterclockwise')
+                : entity.getFlippedCopy(turn === 'flip-vertical')
+            placements.set(number, { ...copy.placement, position: land(entity.position, origin) })
+        }
+        const tiles = this.tiles.valuesArray().map(tile => {
+            const to = land({ x: tile.x, y: tile.y }, tileOrigin)
+            return new Tile(turnedTile(tile.name), to.x, to.y)
+        })
+
+        this.history.transaction('Turn blueprint', () => {
+            this.layoutStore.layout = {
+                placements: new Map([...this.entities].map(([n, e]) => [n, e.placement])),
+                tiles: this.tiles.valuesArray(),
+            }
+            this.history
+                .updateValue(this.layoutStore, 'layout', { placements, tiles }, 'Turn blueprint')
+                .onDone(layout => this.applyLayout(layout))
+                .commit()
+            if (grid && rotates) this.snapToGrid = { x: grid.y, y: grid.x }
+            if (absolute) {
+                const now = this.exportOrigin
+                const offset = this.gridPositionOffset
+                this.gridPositionOffset = {
+                    x: offset.x + now.x - origin.x,
+                    y: offset.y + now.y - origin.y,
+                }
+            }
+        })
+    }
+
+    private applyLayout(layout: Layout | undefined): void {
+        if (layout === undefined) throw new Error('turned to or from no layout')
+        const before = this.getMiddle()
+        for (const [number, placement] of layout.placements) {
+            this.entities.get(number)?.place(placement)
+        }
+        this.entityPositionGrid.rebuild()
+        // Their listeners belong to the canvas that the turn replaces.
+        for (const tile of this.tiles.values()) tile.removeAllListeners()
+        this.tiles.clear()
+        for (const tile of layout.tiles) this.tiles.set(tile.hash, tile)
+        const after = this.getMiddle()
+        this.emit('turn', { x: after.x - before.x, y: after.y - before.y })
+    }
+
+    /** Reused while the blueprint stays near it, so that turning back restores every position. */
+    private pivotFor(): IPoint {
+        // The game lays a platform out from its hub, so the hub stays put.
+        const hub = this.entities.find(e => e.type === 'space-platform-hub')
+        if (hub) return { ...hub.position }
+
+        const { x, y } = this.getMiddle()
+        const last = this.turnPivot
+        if (last && Math.abs(last.x - x) <= 2 && Math.abs(last.y - y) <= 2) return last
+        this.turnPivot = turnPivotNear({ x, y }, this.getFirstRailRelatedEntityPos())
+        return this.turnPivot
+    }
+
     private onCreateOrRemoveTile(newValue: Tile | undefined, oldValue: Tile | undefined): void {
         if (oldValue) {
             oldValue.destroy()
@@ -954,6 +1054,11 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
     }
 
     private getCenter(): IPoint {
+        const { x, y } = this.getMiddle()
+        return { x: Math.round(x), y: Math.round(y) }
+    }
+
+    private getMiddle(): IPoint {
         if (this.isEmpty()) return { x: 0, y: 0 }
 
         const data = this.footprintData()
@@ -961,10 +1066,7 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
         const maxX = data.reduce((max, d) => Math.max(max, d.x + d.w / 2), -Infinity)
         const maxY = data.reduce((max, d) => Math.max(max, d.y + d.h / 2), -Infinity)
 
-        return {
-            x: Math.round((min.x + maxX) / 2),
-            y: Math.round((min.y + maxY) / 2),
-        }
+        return { x: (min.x + maxX) / 2, y: (min.y + maxY) / 2 }
     }
 
     /** behaves like in Factorio 0.17.14 */
@@ -1139,6 +1241,13 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
             */
             .onDone(() => this.entities.get(entityNumber)?.emit('schedule'))
             .commit()
+    }
+
+    /** The canvas point that an export writes as (0, 0). */
+    public get exportOrigin(): IPoint {
+        const centre = this.computeExportCenter()
+        const offset = this.gridPositionOffset
+        return { x: centre.x - offset.x, y: centre.y - offset.y }
     }
 
     /** Whether an export keeps the coordinates the blueprint was loaded with. */

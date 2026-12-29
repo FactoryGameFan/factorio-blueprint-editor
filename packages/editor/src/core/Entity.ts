@@ -224,6 +224,34 @@ export interface EntityEvents {
     displayPanelAlwaysShow: [alwaysShow: boolean]
 }
 
+/** What a turned blueprint changes on an entity, beside its position. */
+const PLACEMENT_KEYS = [
+    'direction',
+    'orientation',
+    'mirror',
+    'input_priority',
+    'output_priority',
+] as const
+
+export type Placement = Pick<IEntity, 'position' | (typeof PLACEMENT_KEYS)[number]>
+
+const TURNS_WITHOUT_FLUID: ReadonlySet<string> = new Set([
+    'assembling-machine',
+    'electric-energy-interface',
+    'furnace',
+])
+
+/** Rails whose mirror image is two directions on (tools/oracle/fixtures/turn-blueprint.json). */
+const HANDED_RAILS: ReadonlySet<string> = new Set([
+    'curved-rail-a',
+    'curved-rail-b',
+    'half-diagonal-rail',
+    'elevated-curved-rail-a',
+    'elevated-curved-rail-b',
+    'elevated-half-diagonal-rail',
+    'legacy-curved-rail',
+])
+
 /** Entity Base Class */
 export class Entity extends EventEmitter<EntityEvents> {
     /** Field to hold raw entity */
@@ -1615,11 +1643,30 @@ export class Entity extends EventEmitter<EntityEvents> {
         )
     }
 
+    /** Puts the entity where `placement` says, with no history or redraw of its own. */
+    public place(placement: Placement): void {
+        const raw = this.m_rawEntity
+        raw.position = { ...placement.position }
+        // Fields keep their order, so that undo gives back the same export string.
+        for (const key of PLACEMENT_KEYS) {
+            if (key in raw || key in placement) Object.assign(raw, { [key]: placement[key] })
+        }
+    }
+
+    public get placement(): Placement {
+        const raw = this.m_rawEntity
+        const placement: Placement = { position: { ...raw.position } }
+        for (const key of PLACEMENT_KEYS) {
+            if (raw[key] !== undefined) Object.assign(placement, { [key]: raw[key] })
+        }
+        return placement
+    }
+
     public getRotatedCopy(ccw = false): Entity {
         const position = ccw
             ? { x: this.m_rawEntity.position.y, y: -this.m_rawEntity.position.x }
             : { x: -this.m_rawEntity.position.y, y: this.m_rawEntity.position.x }
-        const direction = this.constrainDirection((this.direction + (ccw ? 12 : 4)) % 16)
+        const direction = this.turnedDirection((this.direction + (ccw ? 12 : 4)) % 16)
         const updatedRawEntity: IEntity = { ...this.m_rawEntity, position, direction }
         if (direction === 0) delete updatedRawEntity.direction
         if (this.orientation !== undefined) {
@@ -1627,6 +1674,12 @@ export class Entity extends EventEmitter<EntityEvents> {
         }
 
         return new Entity(updatedRawEntity, this.m_BP)
+    }
+
+    /** The game turns these with a blueprint even with no fluid to connect. */
+    private turnedDirection(direction: number): number {
+        if (TURNS_WITHOUT_FLUID.has(this.type)) return direction
+        return this.constrainDirection(direction)
     }
 
     private constrainDirection(direction: number): number {
@@ -1667,11 +1720,11 @@ export class Entity extends EventEmitter<EntityEvents> {
 
         const axisDir = vertical ? 12 : 8
         // A two-direction tank's diagonal pipe connections swap on either flip.
-        const direction = this.constrainDirection(
+        const direction = this.turnedDirection(
             this.type === 'storage-tank' &&
                 (this.entityData as StorageTankPrototype).two_direction_only
                 ? (this.direction + 4) % 8
-                : (axisDir * 2 - this.direction) % 16
+                : (axisDir * 2 - this.direction + (HANDED_RAILS.has(this.type) ? 2 : 0)) % 16
         )
 
         const position = vertical

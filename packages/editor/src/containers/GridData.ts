@@ -59,6 +59,12 @@ export class GridData extends EventEmitter<GridDataEvents> {
         this.emit('destroy')
     }
 
+    /** Starts from where `other` last saw the pointer, which may not move again. */
+    public takePointerFrom(other: GridData): void {
+        this.lastMousePosX = other.lastMousePosX
+        this.lastMousePosY = other.lastMousePosY
+    }
+
     public recalculate(): void {
         this.update(this.lastMousePosX, this.lastMousePosY)
     }

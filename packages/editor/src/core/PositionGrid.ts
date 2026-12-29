@@ -433,6 +433,12 @@ export class PositionGrid {
         )
     }
 
+    /** Lays every entity again, after a whole blueprint has moved. */
+    public rebuild(): void {
+        this.grid.clear()
+        for (const entity of this.bp.entities.values()) this.setTileData(entity)
+    }
+
     /**
      * `size` is for the one caller whose entity has already turned: cells were
      * laid with the footprint the entity had at the time, and `entity.size`
