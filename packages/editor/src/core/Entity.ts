@@ -37,7 +37,7 @@ import FD, {
     isModule,
     isRoboport,
     mapBoundingBox,
-    getMaxWireDistance,
+    getWireReach,
     getAutoConnectWireCount,
     hasModuleFunctionality,
     recipeSupportsModule,
@@ -477,7 +477,20 @@ export class Entity extends EventEmitter<EntityEvents> {
     }
 
     public get maxWireDistance(): number {
-        return getMaxWireDistance(this.entityData)
+        return getWireReach(this.entityData, this.quality)
+    }
+
+    /** The selection box turned with the entity, in tiles from its position. */
+    public get selectionBox(): { min: IPoint; max: IPoint } {
+        const box = this.entityData.selection_box
+        if (box === undefined) return { min: { x: 0, y: 0 }, max: { x: 0, y: 0 } }
+        // A signal can face a diagonal, which keeps the box unturned.
+        const direction = this.direction % 4 === 0 ? this.direction : 0
+        const [a, b] = mapBoundingBox(box).map(p => util.rotatePointBasedOnDir(p, direction))
+        return {
+            min: { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) },
+            max: { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y) },
+        }
     }
 
     public get autoConnectWireCount(): number {

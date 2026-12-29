@@ -683,6 +683,20 @@ export function getAutoConnectWireCount(e: EntityWithOwnerPrototype): number {
     return e.auto_connect_up_to_n_wires ?? 5
 }
 
+/** The quality levels. The data export leaves `level` out, and legendary skips 4. */
+const QUALITY_LEVEL: Readonly<Record<string, number>> = {
+    uncommon: 1,
+    rare: 2,
+    epic: 3,
+    legendary: 5,
+}
+
+/** Only a pole reaches further with quality (tools/oracle/fixtures/wire-reach.json). */
+export function getWireReach(e: EntityWithOwnerPrototype, quality = 'normal'): number {
+    const bonus = isElectricPole(e) ? 2 * (QUALITY_LEVEL[quality] ?? 0) : 0
+    return getMaxWireDistance(e) + bonus
+}
+
 /*
     `splitter` is listed here for the same reason it is listed in
     getCircuitConnector, but the cost of the omission was smaller: a missing

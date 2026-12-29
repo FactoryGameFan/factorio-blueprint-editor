@@ -333,13 +333,15 @@ const EXPECTED: {
         mayCraftWithFluid: { false: 345310, true: 5552 },
         // 2.1 gave 36,571 corpus entities a reach of 9: every boiler, heat
         // exchanger, heat pipe, lab, biolab, land mine, pipe, infinity pipe and
-        // pipe-to-ground (#601).
+        // pipe-to-ground (#601). The corpus holds 7 legendary medium poles, which
+        // reach 19.
         maxWireDistance: {
             '0': 82309,
             '7.5': 1202,
-            '9': 264322,
+            '9': 264315,
             '10': 8,
             '18': 1537,
+            '19': 7,
             '32': 1484,
         },
         moduleSlots: { '0': 332982, '2': 10489, '3': 1893, '4': 5244, '5': 221, '8': 33 },
