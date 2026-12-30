@@ -5,6 +5,7 @@ import {
     packVersion as version,
 } from './helpers/encode-blueprint'
 import { suppressOverlays } from './helpers/overlays'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     The persistent selection: Alt+Left-drag sweeps a rectangle whose entities
@@ -100,8 +101,7 @@ const ONE_CURVED_RAIL = encode({
 
 async function openEditorWith(page: Page, source: string): Promise<void> {
     await suppressOverlays(page)
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await expect(page.locator(CANVAS)).toBeVisible()
     await page.evaluate(async (src: string) => {
         const t = (window as any).__fbe_test

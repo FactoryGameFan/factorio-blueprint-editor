@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     The legacy prototype renames in nameMigrations.ts apply per blueprint, by the
@@ -61,8 +62,7 @@ test.beforeEach(async ({ page }) => {
     page.on('console', m => {
         if (m.type() === 'error') errors.push(m.text())
     })
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 })
 
 test('a pre-2.0 straight rail becomes a legacy one, and a 2.0 one does not (#47)', async ({

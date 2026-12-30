@@ -44,7 +44,6 @@ const wideBlueprint = encode({
 })
 
 const open = async (page: Page): Promise<number> => {
-    await page.goto('/')
     await waitForEditor(page)
     await loadBlueprint(page, wideBlueprint)
     await page.mouse.move(400, 300)

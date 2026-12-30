@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint, packVersion } from './helpers/encode-blueprint'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     A blueprint's own strings reach the toast column. The "Skipped N unknown
@@ -52,8 +53,7 @@ test('a toast still breaks lines where a caller asks for one', async ({ page }) 
         measured as two lines is the check that the CSS made it to the page:
         without it the newline collapses to a space and the span is one line.
     */
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     const lines = await page.evaluate(() => {
         const text = document.createElement('span')

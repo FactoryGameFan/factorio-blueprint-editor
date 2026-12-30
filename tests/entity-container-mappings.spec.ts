@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { discoverBlueprintFiles, readBlueprintString } from './helpers/blueprint-files'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     EntityContainer.mappings is a static Map<entityNumber, EntityContainer>.
@@ -52,8 +53,7 @@ test('the container index holds only the loaded blueprint after a swap', async (
         if (m.type() === 'error') errors.push(m.text())
     })
 
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     const [big, small]: Loaded[] = await page.evaluate(
         async (sources: string[]) => {

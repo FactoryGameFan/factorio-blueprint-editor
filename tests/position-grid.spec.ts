@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { discoverBlueprintFiles, readBlueprintString } from './helpers/blueprint-files'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     PositionGrid is the spatial index behind entity placement, overlap rules and
@@ -28,8 +29,7 @@ test('PositionGrid answers queries and stays consistent through a mutation', asy
         if (m.type() === 'error') errors.push(m.text())
     })
 
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     const bpString = readBlueprintString(blueprint.filePath)
 
