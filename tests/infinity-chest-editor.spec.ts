@@ -140,7 +140,7 @@ test('one undo takes back a mode change, requests and all', async ({ page }) => 
 
     await clickInDialog(page, MODE.none)
     expect((await chests(page))[0]).not.toEqual(requester)
-    await page.keyboard.press('Control+KeyZ')
+    await page.keyboard.press('ControlOrMeta+KeyZ')
     expect((await chests(page))[0]).toEqual(requester)
 
     // The dialog followed: its slots answer again.

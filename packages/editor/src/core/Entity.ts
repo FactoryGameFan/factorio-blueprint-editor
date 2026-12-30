@@ -916,12 +916,20 @@ export class Entity extends EventEmitter<EntityEvents> {
      * question of whether the chest takes any now. An infinity chest's dialog
      * draws its grid once and shows it when the mode does, so the requests it
      * has saved count too (#611).
+     *
+     * Capped at the game's own 1000 slots. The index comes straight out of the
+     * blueprint, and the dialog builds a slot for every number up to it, so an
+     * absurd one would hang the page.
      */
     public get requestSlots(): number {
-        const saved = this.m_rawEntity.saved_request_filters?.sections?.[0]?.filters ?? []
-        return [...this.logisticChestFilters, ...saved].reduce(
-            (max, filter) => Math.max(max, filter.index),
-            Entity.LOGISTIC_FILTER_ROWS * FD.utilityConstants.logistic_slots_per_row
+        const { max_logistic_filter_count, logistic_slots_per_row } = FD.utilityConstants
+        const saved = this.m_rawEntity.saved_request_filters?.sections?.[0]?.filters
+        return [...this.logisticChestFilters, ...(Array.isArray(saved) ? saved : [])].reduce(
+            (max, { index }) =>
+                Number.isInteger(index)
+                    ? Math.max(max, Math.min(index, max_logistic_filter_count))
+                    : max,
+            Entity.LOGISTIC_FILTER_ROWS * logistic_slots_per_row
         )
     }
 

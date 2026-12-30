@@ -197,7 +197,11 @@ export class Filters extends Container<Slot<number>> {
         this.m_Filters = Array.from<IFilterSlot>({ length: slots })
         const filters = this.m_Entity.dialogFilters
         if (filters !== undefined) {
+            // No slot can hold these, and one far past the end would make the
+            // array as long as the number the blueprint names.
+            const last = Math.max(slots, FD.utilityConstants.max_logistic_filter_count)
             for (const item of filters) {
+                if (!Number.isInteger(item.index) || item.index < 1 || item.index > last) continue
                 /*
                     A quality-only filter keeps its quality and comparator here,
                     because this list is sent back whole when any slot changes
