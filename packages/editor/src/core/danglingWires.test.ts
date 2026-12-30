@@ -66,7 +66,7 @@ beforeAll(() => {
                         [-0.35, -0.35],
                         [0.35, 0.35],
                     ],
-                    circuit_connector: { points: { wire: point, shadow: point } },
+                    circuit_connector: [{ points: { wire: point, shadow: point } }],
                 },
                 'decider-combinator': {
                     type: 'decider-combinator',

@@ -46,6 +46,7 @@ import {
     InserterPrototype,
     LabPrototype,
     LampPrototype,
+    LandMinePrototype,
     LightningAttractorPrototype,
     LinkedContainerPrototype,
     LoaderPrototype,
@@ -141,13 +142,10 @@ export function recipeResults(recipe: RecipePrototype): readonly ProductPrototyp
  * Factorio 2.1 removed `category` and `additional_categories` for a
  * `categories` list (changelog 2.1.0), which the docs give a default of
  * `{"crafting"}` and forbid from being empty. 147 recipes in the 2.1.23 data
- * leave it out. typed-factorio still describes 2.0, so the 2.0 field is read
- * as the fallback, as test fixtures write it (#599).
+ * leave it out (#599).
  */
 export function recipeCategories(recipe: RecipePrototype): readonly string[] {
-    const categories = (recipe as RecipePrototype & { categories?: unknown }).categories
-    if (Array.isArray(categories)) return categories as readonly string[]
-    return [recipe.category ?? 'crafting']
+    return Array.isArray(recipe.categories) ? recipe.categories : ['crafting']
 }
 
 /** What an icon is drawn from: a prototype's `icons` layers, or its single `icon`. */
@@ -373,20 +371,15 @@ export function getCircuitConnector(
 
             Every chest in data.json has the default count of one, so the array
             has one entry; a rotatable one would have four, indexed like the arm
-            below. typed-factorio still declares the 2.0 single definition, which
-            is why both shapes are read.
+            below.
         */
         case 'container':
         case 'infinity-container':
         case 'logistic-container':
         case 'temporary-container':
         case 'proxy-container': {
-            const cc = (e as ContainerPrototype | ProxyContainerPrototype).circuit_connector as
-                | CircuitConnectorDefinition
-                | readonly CircuitConnectorDefinition[]
-                | undefined
-            if (!Array.isArray(cc)) return cc as CircuitConnectorDefinition | undefined
-            return cc.length === 1 ? cc[0] : cc[dir / 4]
+            const cc = (e as ContainerPrototype | ProxyContainerPrototype).circuit_connector
+            return cc?.length === 1 ? cc[0] : cc?.[dir / 4]
         }
         /*
             `splitter` is in this arm because a splitter takes circuit wires in
@@ -466,35 +459,26 @@ export function getCircuitConnector(
         /*
             The seven types below took circuit wires in Factorio 2.1 (changelog
             2.1.0: "Added BoilerPrototype::circuit_connector ..." and the same
-            for heat pipes, labs, land mines, pipes and pipes-to-ground).
-            typed-factorio still describes 2.0, so the field is read through
-            CircuitWired21 until it catches up (#601).
+            for heat pipes, labs, land mines, pipes and pipes-to-ground,
+            #601).
         */
         case 'lab':
         case 'land-mine':
-            return (e as CircuitWired21<CircuitConnectorDefinition>).circuit_connector
+            return (e as LabPrototype | LandMinePrototype).circuit_connector
         case 'boiler':
         case 'pipe-to-ground':
             // North, east, south, west - one per direction, like the arm above.
-            return (e as CircuitWired21<readonly CircuitConnectorDefinition[]>).circuit_connector?.[
-                dir / 4
-            ]
+            return (e as BoilerPrototype | PipeToGroundPrototype).circuit_connector?.[dir / 4]
         case 'pipe':
         case 'infinity-pipe':
         case 'heat-pipe':
             // Sixteen, one per combination of connected neighbours: see pipeConnectionIndex.
-            return (e as CircuitWired21<readonly CircuitConnectorDefinition[]>).circuit_connector?.[
+            return (e as PipePrototype | HeatPipePrototype).circuit_connector?.[
                 getPipeConnectionIndex()
             ]
         default:
             return undefined
     }
-}
-
-/** A prototype carrying the circuit fields Factorio 2.1 added to it. */
-type CircuitWired21<T> = EntityWithOwnerPrototype & {
-    circuit_connector?: T
-    circuit_wire_max_distance?: number
 }
 
 /*
@@ -783,7 +767,17 @@ export function getMaxWireDistance(e: EntityWithOwnerPrototype): number {
         case 'land-mine':
         case 'pipe':
         case 'pipe-to-ground':
-            return (e as CircuitWired21<unknown>).circuit_wire_max_distance || 0
+            return (
+                (
+                    e as
+                        | BoilerPrototype
+                        | HeatPipePrototype
+                        | LabPrototype
+                        | LandMinePrototype
+                        | PipePrototype
+                        | PipeToGroundPrototype
+                ).circuit_wire_max_distance || 0
+            )
         default:
             return 0
     }
