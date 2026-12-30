@@ -216,6 +216,12 @@ test('the entities an elevated rail does collide with are still refused', async 
         ),
         'an assembling machine under an elevated rail'
     ).toBe(true)
+
+    // Refused on 2.0, accepted since 2.1 (#187).
+    expect(
+        await isAreaAvailable(page, [elevated('elevated-straight-rail')], underEven('cargo-bay')),
+        'a cargo bay under an elevated rail'
+    ).toBe(true)
 })
 
 test('an elevated rail may be laid over the ground, and refused where it collides', async ({

@@ -432,14 +432,10 @@ the sibling repo, and the reasons are theirs:
 - **Version-stamp every capture.** Steam updates the binary without asking.
 
 The version stamp stopped being theoretical with `elevated-rail-collision.json`.
-Cross-checking the 2.1.12 dump against the Lua at the **2.0.73 tag** - the
-version this editor targets - turned up one real difference in twenty-one
-entries: `core/lualib/collision-mask-defaults.lua` has `["cargo-bay"] =
-building_tall()` at 2.0.73, which carries the elevated rail layer, and
-`building()` at 2.1.12, which does not. A fixture that only said "2.1.12" would
-have been correct and still have produced the wrong rule for the targeted
-version, so record the cross-check itself in a `versionDifferences` field rather
-than only the binary it came from.
+`core/lualib/collision-mask-defaults.lua` gives the cargo bay the elevated rail
+layer in 2.0 and not in 2.1, the one difference in its list. A fixture has to
+say which side of a change like that it is on, so record the cross-check in a
+`versionDifferences` field rather than only the binary it came from.
 
 `fixtures/section-index.json` records what was asked, what came back, the exact
 binary it came from, and - importantly - that the only Factorio on this machine
@@ -448,8 +444,8 @@ assumed stable across that range and was not measured on a 2.0.x binary.
 `factorio.com/download/archive/` has every release if that ever needs settling.
 
 The corpus has since grown past that range - see the note under "Order of
-attack" above, `test-blueprints/` now spans 2.0.32 to 2.1.12. Six committed
-fixtures (`elevated-rail-collision.json`, `copy-settings-schedule.json`,
+attack" above, `test-blueprints/` now spans 2.0.32 to 2.1.12. Five committed
+fixtures (`copy-settings-schedule.json`,
 `rail-signal-spots.json`, `rail-occupancy.json`, `rail-on-rail.json`,
 `rail-placement.json`) still carry a `versionCaveat` saying the corpus
 "declares nothing outside" 2.0.45 to 2.0.73. That was true when each was

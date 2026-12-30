@@ -180,17 +180,12 @@ const ELEVATED_RAIL_TYPES = new Set([
  * it holds an elevated rail up and therefore has to overlap one, which is a
  * control the probe asserts rather than an omission.
  *
- * `cargo-bay` is the one entry that is **not** in the 2.1.12 capture. It was
- * `building_tall()` at the 2.0.73 tag, which this editor targets, and is plain
- * `building()` at 2.1.12 - so it collides on the targeted version and not on
- * the measured one. Listed, because the cost of the two mistakes is not
- * symmetric: refusing a cargo bay under an elevated rail is an annoyance on
- * 2.1, where accepting one loses the entity at build time on 2.0.
+ * `cargo-bay` is absent because it stopped carrying the layer in 2.1. On 2.0 the
+ * game still refuses one under an elevated rail (#187).
  */
-const COLLIDES_WITH_ELEVATED_RAILS = new Set([
+export const COLLIDES_WITH_ELEVATED_RAILS: ReadonlySet<string> = new Set([
     'agricultural-tower',
     'big-electric-pole',
-    'cargo-bay',
     'cargo-landing-pad',
     'cargo-pod-container',
     'fulgoran-ruin-attractor',

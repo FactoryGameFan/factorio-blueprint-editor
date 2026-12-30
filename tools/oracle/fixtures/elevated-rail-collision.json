@@ -2,10 +2,10 @@
     "question": "What does an elevated rail collide with, and does the game let ground entities sit under one?",
     "issue": 133,
     "probe": "tools/oracle/probe-elevated-rail-collision.mjs",
-    "binary": "Version: 2.1.12 (build 87038, mac-arm64, steam)",
-    "versionCaveat": "Captured on 2.1.12. This editor targets 2.0.45 to 2.0.73 and the corpus declares nothing outside that range. Cross-checked against the Lua at the 2.0.73 tag of github.com/wube/factorio-data - core/lualib/collision-mask-defaults.lua gives the elevated rail types collision_mask = {layers={elevated_rail=true}} there too, so the masks below are not a 2.1-only shape.",
+    "binary": "Version: 2.1.28 (build 88205, linux64, headless)",
+    "versionCaveat": "The binary field names the version. The editor follows stable Factorio, so rerun this when that moves on.",
     "versionDifferences": [
-        "cargo-bay changed between the two. core/lualib/collision-mask-defaults.lua has [\"cargo-bay\"] = building_tall() at the 2.0.73 tag, which carries elevated_rail, and [\"cargo-bay\"] = building() at 2.1.12, which does not - so a cargo bay collides with an elevated rail on the version this editor targets and not on the version measured here. It is therefore absent from the colliders list below while being a collider at 2.0.73. Every other entry agrees across both. Checked by reading the definition site in each, not inferred from the dump."
+        "cargo-bay stopped colliding with elevated rails in 2.1. core/lualib/collision-mask-defaults.lua has [\"cargo-bay\"] = building_tall() in 2.0.77, which carries elevated_rail, and [\"cargo-bay\"] = building() in 2.1.28, which does not. So a blueprint with one under an elevated rail builds on 2.1 and not on 2.0. The colliders list is the same in the 2.1.12 and 2.1.28 captures."
     ],
     "measurementCaveats": [
         "A collision mask is a claim about collision, not about placement. The behaviour section builds an elevated rail and asks can_place_entity, and each answer is paired with the same question on empty ground - an elevated rail with no support under it is unplaceable everywhere, which would otherwise read as \"the game refuses it over a chest\".",
@@ -92,14 +92,7 @@
         },
         "rail-ramp": {
             "type": "rail-ramp",
-            "layers": [
-                "elevated_rail",
-                "is_lower_object",
-                "is_object",
-                "object",
-                "rail",
-                "rail_support"
-            ],
+            "layers": ["elevated_rail", "is_lower_object", "is_object", "object", "rail", "rail_support"],
             "not_colliding_with_itself": false
         },
         "rail-signal": {
@@ -114,16 +107,7 @@
         },
         "gate": {
             "type": "gate",
-            "layers": [
-                "is_lower_object",
-                "is_object",
-                "item",
-                "meltable",
-                "object",
-                "player",
-                "train",
-                "water_tile"
-            ],
+            "layers": ["is_lower_object", "is_object", "item", "meltable", "object", "player", "train", "water_tile"],
             "not_colliding_with_itself": false
         },
         "wooden-chest": {
@@ -138,70 +122,27 @@
         },
         "roboport": {
             "type": "roboport",
-            "layers": [
-                "elevated_rail",
-                "is_lower_object",
-                "is_object",
-                "item",
-                "meltable",
-                "object",
-                "player",
-                "water_tile"
-            ],
+            "layers": ["elevated_rail", "is_lower_object", "is_object", "item", "meltable", "object", "player", "water_tile"],
             "not_colliding_with_itself": false
         },
         "rocket-silo": {
             "type": "rocket-silo",
-            "layers": [
-                "elevated_rail",
-                "is_lower_object",
-                "is_object",
-                "item",
-                "meltable",
-                "object",
-                "player",
-                "water_tile"
-            ],
+            "layers": ["elevated_rail", "is_lower_object", "is_object", "item", "meltable", "object", "player", "water_tile"],
             "not_colliding_with_itself": false
         },
         "cargo-bay": {
             "type": "cargo-bay",
-            "layers": [
-                "is_lower_object",
-                "is_object",
-                "item",
-                "meltable",
-                "object",
-                "player",
-                "water_tile"
-            ],
+            "layers": ["is_lower_object", "is_object", "item", "meltable", "object", "player", "water_tile"],
             "not_colliding_with_itself": false
         },
         "big-electric-pole": {
             "type": "electric-pole",
-            "layers": [
-                "elevated_rail",
-                "is_lower_object",
-                "is_object",
-                "item",
-                "object",
-                "player",
-                "water_tile"
-            ],
+            "layers": ["elevated_rail", "is_lower_object", "is_object", "item", "object", "player", "water_tile"],
             "not_colliding_with_itself": false
         },
         "oil-refinery": {
             "type": "assembling-machine",
-            "layers": [
-                "elevated_rail",
-                "is_lower_object",
-                "is_object",
-                "item",
-                "meltable",
-                "object",
-                "player",
-                "water_tile"
-            ],
+            "layers": ["elevated_rail", "is_lower_object", "is_object", "item", "meltable", "object", "player", "water_tile"],
             "not_colliding_with_itself": false
         }
     },
