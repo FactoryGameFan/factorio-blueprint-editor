@@ -882,6 +882,11 @@ export function getEntitySize(
     }
 }
 
+// The game centers a 3x3 rail support on a whole number, where only an even size belongs.
+export function getEntityAlignSize(e: EntityWithOwnerPrototype, dir: number = 0): IPoint {
+    return e.type === 'rail-support' ? { x: 4, y: 4 } : getEntitySize(e, dir)
+}
+
 /** Runtime tile sizes measured in tools/oracle/fixtures/entity-tile-size.json.
  * These describe blueprint grid alignment, not placement/selection occupancy. */
 export function getEntityGridSize(e: EntityWithOwnerPrototype, dir: number = 0): IPoint {

@@ -312,7 +312,9 @@ const EXPECTED: {
         // Moved by 33 when an east-west train got its east-west footprint (#554):
         // 117 entities the old tiles overlapped can turn now, and 84, all but
         // one of them rails, share a tile with the train and cannot.
-        canBeRotated: { false: 103875, true: 246987 },
+        // 31 blueprints with rail supports used to load half a tile off the grid, so
+        // their rails and signals were on the wrong cells. That changed 268 answers.
+        canBeRotated: { false: 103891, true: 246971 },
         directionType: { input: 14389, output: 14406, undefined: 322067 },
         filterMode: { blacklist: 139, whitelist: 350723 },
         // The same 151 infinity chests as acceptedFilters.

@@ -18,6 +18,7 @@ import {
 import G from '../common/globals'
 import util from '../common/util'
 import FD, {
+    getEntityAlignSize,
     getEntityGridSize,
     getEntitySize,
     getModuleInventoryIndex,
@@ -1452,7 +1453,10 @@ function getOffset(data: Partial<IBlueprint>): IPoint {
 
             const dirMult =
                 data.version !== undefined && data.version < getFactorioVersion(2, 0, 0) ? 2 : 1
-            const size = getEntitySize(FD.entities[entity.name], (entity.direction || 0) * dirMult)
+            const size = getEntityAlignSize(
+                FD.entities[entity.name],
+                (entity.direction || 0) * dirMult
+            )
             comp(entity.position.x, entity.position.y, size.x, size.y)
         }
     } else if (data.tiles) {

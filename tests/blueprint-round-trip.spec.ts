@@ -219,7 +219,9 @@ const EXPECTED = {
     icons: 970,
     threw: 0,
     positionChecksum: 118820577,
-    modelPositionChecksum: -63924553,
+    // Moved by 91454 when a rail support on the left or top edge stopped adding half
+    // a tile. Those are 31 of these blueprints, and every export holds.
+    modelPositionChecksum: -63833099,
     // #336 preserves previously discarded metadata. Removing only those two
     // fields reproduces the prior hash; all geometry and counts above hold.
     //
