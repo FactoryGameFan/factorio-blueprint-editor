@@ -509,16 +509,74 @@ declare global {
 }
 
 type Page = import('@playwright/test').Page
+type Request = import('@playwright/test').Request
+type Response = import('@playwright/test').Response
 
 /**
- * Load the editor and wait for the test hooks to be attached. A full 60s wait
- * here almost always means the target has no hook to attach - a production
- * bundle rather than the `npm run localpreview` dev server (see the file header
- * and #321) - not a slow machine.
+ * Load the editor and wait for the test hooks to be attached. If they never come,
+ * the error lists the requests that were still open or had failed, because the
+ * wait itself cannot say what it was waiting for (#514). With nothing on that
+ * list, the target most likely has no hook to attach - a production bundle rather
+ * than the `npm run localpreview` dev server (see the file header and #321).
  */
-export async function waitForEditor(page: Page): Promise<void> {
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+export async function waitForEditor(page: Page, path = '/', timeout = 60_000): Promise<void> {
+    const start = Date.now()
+    const open = new Set<Request>()
+    const problems: string[] = []
+    const describe = (request: Request) => `${request.method()} ${request.url().slice(0, 200)}`
+
+    const onRequest = (request: Request) => void open.add(request)
+    const onFinished = (request: Request) => void open.delete(request)
+    const onFailed = (request: Request) => {
+        open.delete(request)
+        problems.push(`${describe(request)} failed: ${request.failure()?.errorText}`)
+    }
+    const onResponse = (response: Response) => {
+        if (response.status() >= 400) {
+            problems.push(`${describe(response.request())} answered ${response.status()}`)
+        }
+    }
+    const onPageError = (error: Error) => void problems.push(`page error: ${error.message}`)
+
+    page.on('request', onRequest)
+    page.on('requestfinished', onFinished)
+    page.on('requestfailed', onFailed)
+    page.on('response', onResponse)
+    page.on('pageerror', onPageError)
+    try {
+        await page.goto(path, { timeout })
+        const outcome = await page.waitForFunction(
+            () => {
+                if (window.__fbe_test !== undefined) return 'ready'
+                // Startup failed for good, so the hook is never coming.
+                return document.querySelector('#loadingScreen.error') ? 'failed' : false
+            },
+            undefined,
+            { timeout: Math.max(1, timeout - (Date.now() - start)) }
+        )
+        if ((await outcome.jsonValue()) === 'failed') {
+            throw new Error('the editor reported that it could not start')
+        }
+    } catch (error) {
+        const seconds = Math.round((Date.now() - start) / 1000)
+        const details = [
+            ...[...open].map(request => `${describe(request)} still open after ${seconds}s`),
+            ...problems,
+        ]
+        throw new Error(
+            `The editor did not start: ${error instanceof Error ? error.message : String(error)}\n` +
+                (details.length > 0
+                    ? details.map(line => `  - ${line}`).join('\n')
+                    : '  No request was open or had failed. Is this the dev server (npm run localpreview)?'),
+            { cause: error }
+        )
+    } finally {
+        page.off('request', onRequest)
+        page.off('requestfinished', onFinished)
+        page.off('requestfailed', onFailed)
+        page.off('response', onResponse)
+        page.off('pageerror', onPageError)
+    }
 }
 
 /** Load a blueprint string into the running editor. */

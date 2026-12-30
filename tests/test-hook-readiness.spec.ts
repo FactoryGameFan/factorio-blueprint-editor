@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     That `window.__fbe_test` means what every other spec assumes it means
@@ -56,8 +57,7 @@ test('the test hook does not appear until the data behind it has loaded', async 
         await route.continue()
     })
 
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     /*
         No retry, no polling, no waiting for anything else - the point is that
@@ -90,8 +90,7 @@ test('the editor is fully started by the time the hook exists', async ({ page })
         await route.continue()
     })
 
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     expect(await page.evaluate(() => window.__fbe_test.editorMode())).toBe('NONE')
 })
