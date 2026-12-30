@@ -123,8 +123,7 @@ test('a ?source= blueprint that fails in initBP still brings the editor up', asy
     await page.addInitScript(() => {
         window.__fbe_arm_undrawable_wire = true
     })
-    await page.goto(`/?source=${encodeURIComponent(FAILS_IN_INIT_BP)}`)
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page, `/?source=${encodeURIComponent(FAILS_IN_INIT_BP)}`)
 
     // The failure is reported, through the catch-all rather than the corrupt-string arm.
     await expect(

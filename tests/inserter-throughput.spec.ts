@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     What the info panel says about an inserter (issue #96).
@@ -72,8 +73,7 @@ const BLUEPRINT = encode({
 })
 
 async function loadInserters(page: Page): Promise<void> {
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.evaluate(async (src: string) => {
         const t = window.__fbe_test
         await t.loadBp(await t.getBlueprintOrBookFromSource(src))

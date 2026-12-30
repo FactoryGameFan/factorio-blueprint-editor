@@ -61,8 +61,7 @@ const BOOK = encodeBook({
 
 /** Opens `path` as a fresh page load and waits for the startup load to finish. */
 async function openFresh(page: Page, path: string): Promise<void> {
-    await page.goto(path)
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page, path)
 }
 
 /**

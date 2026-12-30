@@ -1,5 +1,6 @@
 import { defineConfig, lazyPlugins } from 'vite-plus'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
+import { dataProxy } from './dataProxy.ts'
 
 const fullReloadAlways = {
     name: 'full-reload',
@@ -80,10 +81,7 @@ export default defineConfig(async ({ command, mode }) => {
         },
     }
     if (mode !== 'production') {
-        proxy['/data'] = {
-            target: 'http://127.0.0.1:8081',
-            rewrite: path => path.replace(/^\/data/, ''),
-        }
+        proxy['/data'] = dataProxy
     }
     return {
         // Public source maps are intentional debugging support for this open-source

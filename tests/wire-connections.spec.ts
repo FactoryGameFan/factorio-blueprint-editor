@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { discoverBlueprintFiles, readBlueprintString } from './helpers/blueprint-files'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     WireConnections stores wires twice: as a hash -> connection map, and as an
@@ -36,8 +37,7 @@ test('wire connections stay consistent with their index and survive a round trip
         if (m.type() === 'error') errors.push(m.text())
     })
 
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     const bpString = readBlueprintString(blueprint.filePath)
 

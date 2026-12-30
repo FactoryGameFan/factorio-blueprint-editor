@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     Which tiles the position grid hands to each rail, and therefore which tiles
@@ -109,8 +110,7 @@ const buildBlueprint = (): { source: string; placed: Placed[] } => {
 test('the cells each rail claims, and so the cells that select it', async ({ page }) => {
     const { source, placed } = buildBlueprint()
 
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     const tally = await page.evaluate(
         async (args: { src: string; placed: Placed[]; reach: number }) => {

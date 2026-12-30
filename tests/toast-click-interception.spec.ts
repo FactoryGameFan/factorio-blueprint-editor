@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
 import { suppressOverlays } from './helpers/overlays'
 import { PERSISTENT_TOAST_CLASS } from '../packages/website/src/toasts'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     Toasts and clicks meant for the canvas - issues #119 and #228.
@@ -59,8 +60,7 @@ const BP = encode({
 })
 
 async function load(page: Page): Promise<void> {
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.evaluate(async (src: string) => {
         const t = window.__fbe_test
         await t.loadBp(await t.getBlueprintOrBookFromSource(src))

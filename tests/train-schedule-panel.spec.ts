@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
 import { suppressOverlays } from './helpers/overlays'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     What the info panel says about a locomotive (issue #346): its schedule, read
@@ -50,8 +51,7 @@ const locomotive = (n: number) => ({
 async function load(page: Page, src: string): Promise<void> {
     const errors: string[] = []
     page.on('pageerror', e => errors.push(String(e)))
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.evaluate(async (s: string) => {
         const t = window.__fbe_test
         await t.loadBp(await t.getBlueprintOrBookFromSource(s))

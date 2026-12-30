@@ -384,7 +384,6 @@ test.describe('recipe and filter icons', () => {
 
 test("the badge follows a change to the entity's own quality", async ({ page }) => {
     await suppressOverlays(page)
-    await page.goto('/')
     await waitForEditor(page)
     await loadBlueprint(
         page,

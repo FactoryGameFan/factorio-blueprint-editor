@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
 import { suppressOverlays } from './helpers/overlays'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     The first spec that dispatches real pointer and keyboard input (issue #44).
@@ -53,8 +54,7 @@ const hoveredEntityNumber = (page: Page): Promise<number | undefined> =>
 
 async function openEditor(page: Page): Promise<{ x: number; y: number }> {
     await suppressOverlays(page)
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     const box = await page.locator(CANVAS).boundingBox()
     if (!box) throw new Error('the editor canvas has no bounding box')

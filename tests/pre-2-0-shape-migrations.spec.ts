@@ -4,6 +4,7 @@ import {
     decodeBlueprintString as decode,
     packVersion as version,
 } from './helpers/encode-blueprint'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     The two places in Blueprint.ts that rewrite a pre-2.0 shape into a 2.0
@@ -87,8 +88,7 @@ async function load(page: Page, source: string): Promise<string[]> {
     const errors: string[] = []
     page.on('pageerror', e => errors.push(String(e)))
 
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.evaluate(async (src: string) => {
         const t = window.__fbe_test
         await t.loadBp(await t.getBlueprintOrBookFromSource(src))

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { discoverBlueprintFiles, readBlueprintString } from './helpers/blueprint-files'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     Characterization test for Entity's accessor surface.
@@ -107,8 +108,7 @@ test('Entity accessors report the same shape across every test blueprint', async
         if (m.type() === 'error') errors.push(m.text())
     })
 
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     const sources = files.map(f => readBlueprintString(f.filePath))
 
