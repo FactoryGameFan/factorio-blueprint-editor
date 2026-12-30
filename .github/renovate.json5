@@ -209,29 +209,21 @@
 
     packageRules: [
         {
-            // THE ONE THAT MATTERS MOST, and the reason a bare `npm outdated` here is
-            // misleading. typed-factorio versions track FACTORIO game versions, and
-            // upstream publishes a dedicated `factorio-2.0` dist-tag pointing at
-            // exactly the line this project needs:
+            // THE ONE THAT MATTERS MOST. typed-factorio versions track FACTORIO game
+            // versions, and a major follows a new line of the game: 3.x describes 2.0
+            // and 4.x describes 2.1. To see which game a version describes:
             //
-            //     npm view typed-factorio dist-tags
-            //       -> { latest: 4.2.0, factorio-2.0: 3.36.0 }
-            //     npm view typed-factorio@3.36.0 factorioVersion  -> 2.0.75
-            //     npm view typed-factorio@4.2.0  factorioVersion  -> 2.1.9
+            //     npm view typed-factorio@<version> factorioVersion
             //
-            // packages/exporter extracted data.json from 2.0.x, so 4.x describes a game
-            // this repo does not run. The 3.x line is also the more recently PUBLISHED
-            // of the two, so "3.36.0 is old" is wrong twice over.
-            //
-            // Issue #155 targets 2.0.77, which keeps this on the 3.x side: if it lands,
-            // look for a 3.37.x tracking 2.0.77, NOT v4. Only take the major once the
-            // exporter has actually been re-run against 2.1.
+            // data.json was extracted from 2.1, so this project is on 4.x (#187). Only
+            // take the next major once the exporter has been re-run against the game it
+            // describes.
             //
             // Narrowed by update type on purpose, and this is a safe narrowing rather
             // than the guessy kind: `matchUpdateTypes` is a fixed enum, unlike a
             // `matchDepTypes` string that could silently match nothing. Minor and patch
-            // inside 3.x are wanted - in-range drift is exactly what let this sit at
-            // 3.35.0 under `^3.35.0`.
+            // inside 4.x are wanted - in-range drift is exactly what once let this sit
+            // at 3.35.0 under `^3.35.0`.
             matchPackageNames: ['typed-factorio'],
             matchUpdateTypes: ['major'],
             enabled: false,

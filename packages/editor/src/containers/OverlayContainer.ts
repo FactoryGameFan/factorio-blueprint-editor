@@ -230,14 +230,12 @@ export class OverlayContainer extends Container {
             const fbs = getFluidBoxes(
                 entity.entityData,
                 entity.assemblerHasFluidInputs || entity.assemblerHasFluidOutputs
+            ).filter(
+                conn =>
+                    !isCraftingMachine(entity.entityData) ||
+                    (entity.assemblerHasFluidInputs && conn.production_type === 'input') ||
+                    (entity.assemblerHasFluidOutputs && conn.production_type === 'output')
             )
-                .filter(
-                    conn =>
-                        !isCraftingMachine(entity.entityData) ||
-                        (entity.assemblerHasFluidInputs && conn.production_type === 'input') ||
-                        (entity.assemblerHasFluidOutputs && conn.production_type === 'output')
-                )
-                .filter(fb => !fb.hide_connection_info)
 
             for (const [i, fb] of fbs.entries()) {
                 let filter = fb.filter
@@ -263,16 +261,14 @@ export class OverlayContainer extends Container {
                     ))
                         continue
                     /*
-                        Factorio 2.1 moved hide_connection_info from the fluid box,
-                        filtered above, onto each connection (changelog 2.1.0:
+                        Factorio 2.1 moved hide_connection_info from the fluid box
+                        onto each connection (changelog 2.1.0:
                         "Added PipeConnectionDefinition::hide_connection_info.
                         Removed FluidBox::hide_connection_info."). Read only at
                         the box, every pipe, pipe-to-ground and storage tank
-                        drew arrows the game hides. typed-factorio still
-                        describes 2.0, hence the cast.
+                        drew arrows the game hides.
                     */
-                    if ((connection as { hide_connection_info?: boolean }).hide_connection_info)
-                        continue
+                    if (connection.hide_connection_info) continue
 
                     /*
                         `position` and `positions` are a discriminated union in the

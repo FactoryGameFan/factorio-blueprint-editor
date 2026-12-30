@@ -63,17 +63,13 @@ describe('recipeIngredients / recipeResults', () => {
 describe('recipeCategories', () => {
     it("passes a 2.1 recipe's categories through", () => {
         const categories = ['organic', 'crafting']
-        const r = recipe({ categories } as unknown as Partial<RecipePrototype>)
+        const r = recipe({ categories })
 
         expect(recipeCategories(r)).toBe(categories)
     })
 
     it('answers crafting for an omitted list, the documented default', () => {
         expect(recipeCategories(recipe({}))).toEqual(['crafting'])
-    })
-
-    it("reads a 2.0 recipe's single category", () => {
-        expect(recipeCategories(recipe({ category: 'metallurgy' }))).toEqual(['metallurgy'])
     })
 })
 
