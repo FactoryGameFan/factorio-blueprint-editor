@@ -1,12 +1,11 @@
-import Ajv, { KeywordDefinition } from 'ajv'
 import { IBlueprint, IBlueprintBook, IBlueprintBookEntry, IWireColor } from '../types'
 import G from '../common/globals'
 import FD from './factorioData'
-import blueprintSchema from './blueprintSchema.json'
 import { Blueprint } from './Blueprint'
 import { Book } from './Book'
 import { migrateNames } from './nameMigrations'
 import { likelyMods } from './modNames'
+import { schemaErrors } from './schemaErrors'
 
 /*
     Base64 without the `buffer` polyfill, which was pulled into the bundle for
@@ -89,53 +88,7 @@ export class GitHubRateLimitError extends Error {
     }
 }
 
-const keywords: KeywordDefinition[] = [
-    {
-        keyword: 'entityName',
-        validate: (data: string) => !!FD.entities[data],
-        errors: false,
-        schema: false,
-    },
-    {
-        keyword: 'itemName',
-        validate: (data: string) => !!FD.items[data],
-        errors: false,
-        schema: false,
-    },
-    {
-        keyword: 'fluidName',
-        validate: (data: string) => !!FD.fluids[data],
-        errors: false,
-        schema: false,
-    },
-    {
-        keyword: 'recipeName',
-        validate: (data: string) => !!FD.recipes[data],
-        errors: false,
-        schema: false,
-    },
-    {
-        keyword: 'tileName',
-        validate: (data: string) => !!FD.tiles[data],
-        errors: false,
-        schema: false,
-    },
-    {
-        keyword: 'itemFluidSignalRecipeEntityName',
-        validate: () => true,
-        errors: false,
-        schema: false,
-    },
-]
-
 type StringData = { blueprint?: IBlueprint; blueprint_book?: IBlueprintBook }
-
-const validate = new Ajv({
-    keywords,
-    verbose: true,
-    strict: true,
-    allowUnionTypes: true,
-}).compile<StringData>(blueprintSchema)
 
 let loadWarnings: string[] = []
 /** Counts loads, so that one overtaken by a newer one keeps its warnings to itself. */
@@ -396,8 +349,8 @@ function decode(str: string, loadId: number): Promise<Blueprint | Book> {
     })().then(async data => {
         if (G.debug) console.log(data)
         const warnings: string[] = []
-        if (!validate(data)) {
-            const errors = validate.errors
+        const errors = await schemaErrors(data)
+        if (errors.length > 0) {
             // Log validation warnings but try to load the blueprint anyway
             console.warn('Blueprint validation warnings (loading anyway):', JSON.stringify(errors))
             warnings.push('Blueprint had validation warnings (loaded anyway)')
