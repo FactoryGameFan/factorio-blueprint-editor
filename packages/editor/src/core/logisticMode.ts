@@ -6,7 +6,8 @@ import util from '../common/util'
 
     Requests only exist in requester and buffer mode. Leaving those modes moves
     them to `saved_request_filters` rather than dropping them, and coming back
-    restores them. "Request from buffer chests" only exists in requester mode,
+    restores them. A storage filter is kept the same way, in
+    `saved_storage_filters`. "Request from buffer chests" only exists in requester mode,
     and is saved on its own beside them.
 
     All of it is measured: every switch between two modes, and every copy from
@@ -22,6 +23,7 @@ export type LogisticFields = Pick<
     | 'request_filters'
     | 'saved_request_filters'
     | 'saved_request_from_buffers'
+    | 'saved_storage_filters'
 >
 
 export const takesRequests = (mode: LogisticMode | undefined): boolean =>
@@ -34,13 +36,7 @@ const noRequests = (): LogisticSections => ({ sections: [{ index: 1 }] })
 const requestsOf = (filters: LogisticFields['request_filters']): LogisticSections =>
     filters === undefined || Array.isArray(filters) ? noRequests() : util.duplicate(filters)
 
-/**
- * The fields of a chest switched to `mode`; undefined for no mode.
- *
- * The one thing it cannot do as the game does is bring back a storage filter
- * after a visit to another mode. The game remembers it on the placed chest, but
- * a blueprint has no key for it.
- */
+/** The fields of a chest switched to `mode`; undefined for no mode. */
 export function switchLogisticMode(
     chest: LogisticFields,
     mode: LogisticMode | undefined
@@ -50,10 +46,13 @@ export function switchLogisticMode(
 
     let saved = chest.saved_request_filters
     let savedFromBuffers = chest.saved_request_from_buffers
+    let savedStorage = chest.saved_storage_filters
     if (takesRequests(from)) {
         const { request_from_buffers, ...requests } = requestsOf(chest.request_filters)
         saved = requests
         if (from === 'requester') savedFromBuffers = request_from_buffers ?? false
+    } else if (from === 'storage') {
+        savedStorage = requestsOf(chest.request_filters)
     }
 
     let live: LogisticSections | undefined
@@ -65,7 +64,8 @@ export function switchLogisticMode(
             savedFromBuffers = undefined
         }
     } else if (mode === 'storage') {
-        live = noRequests()
+        live = savedStorage ?? noRequests()
+        savedStorage = undefined
     }
 
     return {
@@ -73,6 +73,7 @@ export function switchLogisticMode(
         request_filters: live,
         saved_request_filters: saved,
         saved_request_from_buffers: savedFromBuffers,
+        saved_storage_filters: savedStorage,
     }
 }
 

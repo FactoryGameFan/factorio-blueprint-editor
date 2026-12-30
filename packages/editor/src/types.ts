@@ -407,6 +407,8 @@ export interface IEntity {
     saved_request_filters?: LogisticSections
     /** post 2.1 - only present if entity is infinity-container that was a requester */
     saved_request_from_buffers?: boolean
+    /** post 2.1 - an infinity-container's storage filter, kept while it is in another mode */
+    saved_storage_filters?: LogisticSections
 
     /** only present if entity is rail-signal or rail-chain-signal on elevated rails */
     rail_layer?: string

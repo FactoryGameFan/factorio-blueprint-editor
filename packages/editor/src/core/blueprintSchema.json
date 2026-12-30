@@ -763,6 +763,9 @@
                                 "$ref": "blueprintSchema.json#/definitions/LogisticSections"
                             },
                             "saved_request_from_buffers": { "type": "boolean" },
+                            "saved_storage_filters": {
+                                "$ref": "blueprintSchema.json#/definitions/LogisticSections"
+                            },
 
                             "neighbours": {
                                 "type": "array",

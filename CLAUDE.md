@@ -869,11 +869,10 @@ against the CSP in `packages/website/public/_headers` that permits them.
   (`tools/oracle/fixtures/infinity-chest-switch.json`). Write the mode through
   `Entity.logisticMode`, never the key alone: the game refuses the whole string
   if the mode is written as `none` (no mode means no key), and it silently drops
-  requests left on a chest whose mode takes none. Three gaps remain. Copying
+  requests left on a chest whose mode takes none. Two gaps remain. Copying
   between an infinity chest and a logistic chest or a machine does nothing here,
-  though the game carries requests across. The items the chest makes have no
-  editor. And a storage filter does not survive a visit to another mode, because
-  a blueprint has no key for it.
+  though the game carries requests across. And the items the chest makes have no
+  editor.
 - Keybind labels in the shortcut bar's hover text name each key by its place on
   a US QWERTY keyboard, because actions match `KeyboardEvent.code`. On other
   layouts the printed letter differs: German Undo shows Z but works on the key

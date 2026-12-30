@@ -1212,6 +1212,7 @@ export class Entity extends EventEmitter<EntityEvents> {
             write('request_filters')
             write('saved_request_filters')
             write('saved_request_from_buffers')
+            write('saved_storage_filters')
         })
     }
 

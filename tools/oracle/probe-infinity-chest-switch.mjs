@@ -152,6 +152,7 @@ const brief = e =>
         `inf:${e.infinity_settings?.filters?.[0]?.name}`,
         e.request_filters && `req[${requests(e.request_filters)}]`,
         e.saved_request_filters && `saved[${requests(e.saved_request_filters)}]`,
+        e.saved_storage_filters && `savedStorage[${requests(e.saved_storage_filters)}]`,
         e.saved_request_from_buffers !== undefined && `savedRfb:${e.saved_request_from_buffers}`,
     ]
         .filter(Boolean)

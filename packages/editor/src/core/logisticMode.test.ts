@@ -8,15 +8,9 @@ const inBlueprint = (mode: string) =>
         ? undefined
         : mode.replace('_', '-')) as LogisticFields['override_logistic_mode']
 
-const fields = (entity: object): LogisticFields => {
-    const e = entity as LogisticFields
-    return {
-        override_logistic_mode: e.override_logistic_mode,
-        request_filters: e.request_filters,
-        saved_request_filters: e.saved_request_filters,
-        saved_request_from_buffers: e.saved_request_from_buffers,
-    }
-}
+/** Everything the game wrote but the items the chest makes, so no key goes unchecked. */
+const fields = ({ infinity_settings: _items, ...rest }: { infinity_settings?: unknown }) =>
+    rest as LogisticFields
 
 describe('switchLogisticMode, against the game', () => {
     it.each(measured.switches)('$from to $to and back', ({ from, to, before, after, back }) => {
@@ -27,9 +21,7 @@ describe('switchLogisticMode, against the game', () => {
     it.each(measured.chains.map(c => ({ ...c, path: c.modes.join(' to ') })))(
         '$path',
         ({ modes, steps }) => {
-            // The game remembers a storage filter that no blueprint holds.
-            const last = modes[0] === 'storage' ? 2 : modes.length
-            for (let i = 1; i < last; i++) {
+            for (let i = 1; i < modes.length; i++) {
                 expect(
                     switchLogisticMode(fields(steps[i - 1]), inBlueprint(modes[i])),
                     `step ${i}`
