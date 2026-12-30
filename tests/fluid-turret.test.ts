@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import * as fs from 'fs'
 import * as path from 'path'
 import FD from '../packages/editor/src/core/factorioData'
+import util from '../packages/editor/src/common/util'
 import measured from '../tools/oracle/fixtures/turret-pipes.json'
 import {
     getSpriteData,
@@ -306,11 +307,9 @@ describe('fluid turret at the eight 2.1 facings', () => {
     it("puts the committed turret's pipe covers where the game connects its pipes", () => {
         const byPlace = (a: number[], b: number[]) => a[0] - b[0] || a[1] - b[1]
         for (const { asked, connections } of measured.facings.filter(f => f.asked % 2 === 0)) {
-            const covers = (
-                draw(original.name, asked) as readonly { filename: string; shift: number[] }[]
-            )
-                .filter(s => /pipe-cover-\w+\.png$/.test(s.filename) && !/shadow/.test(s.filename))
-                .map(s => s.shift)
+            const covers = draw(original.name, asked)
+                .filter(s => /pipe-cover-\w+\.png$/.test(s.filename ?? '') && !s.draw_as_shadow)
+                .map(s => [...util.vectorToTuple(s.shift ?? [NaN, NaN])])
             expect(covers.sort(byPlace), `direction ${asked}`).toEqual(
                 connections.map(c => c.target).sort(byPlace)
             )
