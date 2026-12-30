@@ -501,7 +501,7 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
             }
         }
 
-        this.autoConnectPoles(oldEntIDToNewEntID.values())
+        this.autoConnectPoles(oldEntIDToNewEntID.values(), existing.values())
     }
 
     /**
@@ -512,7 +512,8 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
      *
      * - A new pole wires only to a pole that is not new. Two poles built by one
      *   paste never auto-wire to each other; only the blueprint's own wires join
-     *   them.
+     *   them. The same holds for an `existing` pole that a pasted one landed on
+     *   (tools/oracle/fixtures/paste-onto-existing.json).
      * - Every (new, old) pair within reach is a candidate - the reach being the
      *   shorter of the two poles' own, edge included - and all of them are
      *   tried in one walk, closest first by straight-line distance. Not
@@ -535,8 +536,9 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
      * - A pair is skipped when the two poles already share a copper neighbour,
      *   so no triangle is made. Direct neighbours only, not the whole network.
      */
-    public autoConnectPoles(newPoles: Iterable<number>): void {
+    public autoConnectPoles(newPoles: Iterable<number>, existing: Iterable<number> = []): void {
         const isNew = new Set(newPoles)
+        const inPaste = new Set([...isNew, ...existing])
 
         const pairs: {
             newPole: Entity
@@ -558,7 +560,7 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
                 h: areaSize,
             })
             for (const oldPole of nearby) {
-                if (oldPole.type !== 'electric-pole' || isNew.has(oldPole.entityNumber)) continue
+                if (oldPole.type !== 'electric-pole' || inPaste.has(oldPole.entityNumber)) continue
                 if (!WireConnections.reaches(newPole, oldPole)) continue
                 const dx = newPole.position.x - oldPole.position.x
                 const dy = newPole.position.y - oldPole.position.y

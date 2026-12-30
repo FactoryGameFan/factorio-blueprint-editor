@@ -291,3 +291,56 @@ test('a pole pasted onto itself does not wire to its neighbour', async ({ page }
     expect(await entityCount(page)).toBe(2)
     expect(await wireCount(page)).toBe(0)
 })
+
+// A pole turns with its wires, so a wired pole and a lone one face different ways.
+for (const [label, second, lone, wires] of [
+    ['east', [4.5, 0.5], [0.5, 10.5], [[1, 1, 2, 1]]],
+    ['south', [0.5, 4.5], [12.5, 0.5], [[1, 1, 2, 1]]],
+    ['east with no wire', [4.5, 0.5], [0.5, 10.5], []],
+] as const) {
+    test(`a pole pair running ${label} brings only its own wire to a lone pole`, async ({
+        page,
+    }) => {
+        const at = (entity_number: number, [x, y]: readonly [number, number]) => ({
+            entity_number,
+            name: 'medium-electric-pole',
+            position: { x, y },
+        })
+        await suppressOverlays(page)
+        await waitForEditor(page)
+        await page.evaluate(
+            async src => {
+                const t = (window as any).__fbe_test
+                const bp = await t.getBlueprintOrBookFromSource(src)
+                ;(window as any).__pasteTest = bp
+                await t.loadBp(bp)
+            },
+            encode({
+                item: 'blueprint',
+                version: version(2, 0, 55),
+                entities: [at(1, [0.5, 0.5]), at(2, second), at(3, lone)],
+                wires: wires.map(w => [...w]),
+            })
+        )
+        const start = await screenOf(page, 1)
+        await page.mouse.move(start.x + 60, start.y + 60)
+        const before = await screenOf(page, 2)
+        for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 100)
+        await expect.poll(() => screenOf(page, 2)).not.toEqual(before)
+
+        const [a, b, c] = [
+            await screenOf(page, 1),
+            await screenOf(page, 2),
+            await screenOf(page, 3),
+        ]
+        await copySelection(page, a, b)
+        await clickAt(page, { x: c.x + (b.x - a.x) / 2, y: c.y + (b.y - a.y) / 2 })
+
+        expect(await entityCount(page)).toBe(4)
+        expect(
+            await page.evaluate(() =>
+                (window as any).__pasteTest.wireConnections.serializeBpWires()
+            )
+        ).toEqual(wires.length ? [...wires, [3, 1, 4, 1]] : [])
+    })
+}

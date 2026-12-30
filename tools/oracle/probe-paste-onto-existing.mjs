@@ -30,19 +30,21 @@ const CASES = [
     { label: 'another inserter', name: 'inserter', there: { name: 'fast-inserter' } },
     { label: 'identical pole, red', name: 'medium-electric-pole', there: {} },
     { label: 'identical pole, copper', name: 'medium-electric-pole', there: {}, wire: COPPER },
-].map(({ wire = RED, ...c }) => ({
+    { label: 'identical pole, red, to the south', name: 'medium-electric-pole', there: {}, dy: 4 },
+    { label: 'identical pole, no wire', name: 'medium-electric-pole', there: {}, wire: null },
+].map(({ wire = RED, dy = 0, ...c }) => ({
     ...c,
     bp: `0${deflateSync(
         JSON.stringify({
             blueprint: {
                 item: 'blueprint',
                 version: major * 2 ** 48 + minor * 2 ** 32 + patch * 2 ** 16,
-                entities: [0.5, 4.5].map((x, i) => ({
+                entities: [0, 1].map(i => ({
                     entity_number: i + 1,
                     name: c.name,
-                    position: { x, y: 0.5 },
+                    position: { x: 0.5 + (dy ? 0 : 4 * i), y: 0.5 + dy * i },
                 })),
-                wires: [[1, wire, 2, wire]],
+                wires: wire ? [[1, wire, 2, wire]] : [],
             },
         })
     ).toString('base64')}`,
@@ -83,7 +85,7 @@ script.on_init(function()
     clear()
     local at
     for _,g in pairs(build(c.bp)) do
-      if not at or g.position.x < at.x then at = g.position end
+      if not at or g.position.x + g.position.y < at.x + at.y then at = g.position end
     end
     clear()
     if c.there then
@@ -92,10 +94,10 @@ script.on_init(function()
     end
     local built, wires = #build(c.bp), {}
     for _,e in pairs(s.find_entities_filtered{area=AREA, force='player'}) do
-      if e.position.x == at.x then
+      if e.position.x == at.x and e.position.y == at.y then
         for id,k in pairs(e.get_wire_connectors(false)) do
           for _,w in pairs(k.connections) do
-            wires[#wires+1] = {from=id, to=w.target.wire_connector_id, dx=w.target.owner.position.x - at.x}
+            wires[#wires+1] = {from=id, to=w.target.wire_connector_id, dx=w.target.owner.position.x - at.x, dy=w.target.owner.position.y - at.y}
           end
         end
       end

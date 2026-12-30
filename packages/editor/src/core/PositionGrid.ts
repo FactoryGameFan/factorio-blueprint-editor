@@ -48,12 +48,12 @@ const stackingSize = (entity: Entity): number => {
     return x * y
 }
 
-/** `direction` says nothing about a loaded train, which reads 0 whichever way it faces. */
+/** A loaded train reads 0 whichever way it faces, and a pole turns with its wires. */
 const facesTheSameWay = (entity: Entity, direction: number, orientation?: number): boolean =>
     isRollingStock(entity.entityData)
         ? rollingStockHeading(entity.orientation, entity.direction) ===
           rollingStockHeading(orientation, direction)
-        : entity.direction === direction
+        : entity.type === 'electric-pole' || entity.direction === direction
 
 /** Moves X and Y to top left corner from middle (anchor 0.5 0.5 => 0 0) */
 const processArea = (area: IArea): IArea => ({

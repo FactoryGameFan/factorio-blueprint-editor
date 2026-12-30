@@ -8,7 +8,8 @@
     {
      "from": 1,
      "to": 1,
-     "dx": 4
+     "dx": 4,
+     "dy": 0
     }
    ]
   },
@@ -19,7 +20,8 @@
     {
      "from": 1,
      "to": 1,
-     "dx": 4
+     "dx": 4,
+     "dy": 0
     }
    ]
   },
@@ -35,7 +37,8 @@
     {
      "from": 1,
      "to": 1,
-     "dx": 4
+     "dx": 4,
+     "dy": 0
     }
    ]
   },
@@ -56,7 +59,8 @@
     {
      "from": 1,
      "to": 1,
-     "dx": 4
+     "dx": 4,
+     "dy": 0
     }
    ]
   },
@@ -67,9 +71,27 @@
     {
      "from": 5,
      "to": 5,
-     "dx": 4
+     "dx": 4,
+     "dy": 0
     }
    ]
+  },
+  {
+   "label": "identical pole, red, to the south",
+   "built": 1,
+   "wires": [
+    {
+     "from": 1,
+     "to": 1,
+     "dx": 0,
+     "dy": 4
+    }
+   ]
+  },
+  {
+   "label": "identical pole, no wire",
+   "built": 1,
+   "wires": {}
   }
  ]
 }
