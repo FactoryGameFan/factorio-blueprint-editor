@@ -149,9 +149,17 @@ test.describe('in a visible tab', () => {
     }) => {
         const link = page.getByRole('link', { name: 'Give us a star on GitHub' })
         await expect(link).toHaveCount(0)
-        await page.clock.fastForward(59000)
-        await expect(link).toHaveCount(0)
-        await page.clock.fastForward(1000)
+        /*
+        The installed clock also ticks in real time, so whatever the steps
+        since startup took is added to each jump. Stopping 1s short left only
+        1s for that, and a busy machine used it up: the prompt was already
+        there, the check for no prompt retried for 30s until it expired, and
+        the wait for it to appear then never ended. So: 10s to spare, and a
+        check that does not retry.
+    */
+        await page.clock.fastForward(50000)
+        expect(await link.count()).toBe(0)
+        await page.clock.fastForward(10000)
         await expect(link).toBeVisible()
         await expect(link).toHaveAttribute(
             'href',
@@ -184,13 +192,14 @@ test.describe('in a visible tab', () => {
         const link = page.getByRole('link', { name: 'Give us a star on GitHub' })
         await expect(link).toBeVisible()
         /*
-        29s and then 1s more, so this can tell the prompt's own 30s from a
+        20s and then 10s more, so this can tell the prompt's own 30s from a
         toast's 5s default - with a single 30s jump, deleting the timeout
-        from the source kept the test green.
+        from the source kept the test green. 10s to spare for the same reason
+        as above.
     */
-        await page.clock.fastForward(29000)
+        await page.clock.fastForward(20000)
         await expect(link).toBeVisible()
-        await page.clock.fastForward(1000)
+        await page.clock.fastForward(10000)
         await expect(link).toHaveCount(0)
     })
 
