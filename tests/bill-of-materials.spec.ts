@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
 import { suppressOverlays } from './helpers/overlays'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     Issue #342, both halves: the entity count drawn beside a sweeping marquee,
@@ -73,8 +74,7 @@ const LARGE_SOURCE = encode({
 
 async function openEditor(page: Page, source = SOURCE): Promise<void> {
     await suppressOverlays(page)
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await expect(page.locator(CANVAS)).toBeVisible()
     await page.evaluate(async (src: string) => {
         const t = (window as any).__fbe_test

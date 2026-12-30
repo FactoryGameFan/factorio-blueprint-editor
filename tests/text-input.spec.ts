@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
 import { focusTextInput } from './helpers/focus-text-input'
 import { suppressOverlays } from './helpers/overlays'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     The first coverage `UI/controls/TextInput.ts` has had.
@@ -43,8 +44,7 @@ const TRAIN_STOP = encode({
 /** Loads the train stop and answers where it is on screen. */
 async function loadTrainStop(page: Page): Promise<{ x: number; y: number }> {
     await suppressOverlays(page)
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.evaluate(async (src: string) => {
         const t = (window as any).__fbe_test
         await t.loadBp(await t.getBlueprintOrBookFromSource(src))
@@ -299,8 +299,7 @@ test('a dialog opened on top hides the DOM fields of the one underneath', async 
         dialog that both owns TextInputs and opens a second dialog over itself.
     */
     await suppressOverlays(page)
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     // Through the test hook rather than clicking the corner button's own
     // hardcoded (152, 6) - a second hand-copy of BlueprintInfoButton's

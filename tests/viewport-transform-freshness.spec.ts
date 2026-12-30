@@ -43,7 +43,6 @@ const BP = encode({
 test('a screen position read before the next frame is already the centred one', async ({
     page,
 }) => {
-    await page.goto('/')
     await waitForEditor(page)
 
     const r = await page.evaluate(async (src: string) => {
@@ -70,7 +69,6 @@ test('the position it reports is actually on the canvas', async ({ page }) => {
         centred puts its entities inside the viewport. The measured failure was
         (-80, -16), which this catches and the equality check alone would not.
     */
-    await page.goto('/')
     await waitForEditor(page)
 
     const r = await page.evaluate(async (src: string) => {
@@ -105,7 +103,6 @@ test('reading the transform early does not stop the blueprint being drawn', asyn
         asks whether the frame still happened. Mutation-checked: clearing the
         flag in `getTransform` fails this and nothing else.
     */
-    await page.goto('/')
     await waitForEditor(page)
 
     const inSync = await page.evaluate(async (src: string) => {

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { suppressOverlays } from './helpers/overlays'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     The settings pane swallowing clicks meant for the canvas - issue #130, and
@@ -39,8 +40,7 @@ type Page = import('@playwright/test').Page
 const modeOf = (page: Page): Promise<string> => page.evaluate(() => window.__fbe_test.editorMode())
 
 async function open(page: Page): Promise<void> {
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.locator('.dg.main').waitFor({ state: 'visible', timeout: 15_000 })
 }
 

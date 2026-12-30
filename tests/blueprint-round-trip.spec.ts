@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { discoverBlueprintFiles, readBlueprintString } from './helpers/blueprint-files'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     Characterization test for Blueprint's decode -> model -> serialize path,
@@ -55,8 +56,7 @@ test('every test blueprint survives the decode/serialize round trip unchanged', 
     const errors: string[] = []
     page.on('pageerror', e => errors.push(String(e)))
 
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     const sources = files.map(f => readBlueprintString(f.filePath))
 

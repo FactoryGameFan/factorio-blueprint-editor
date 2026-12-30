@@ -4,6 +4,7 @@ import {
     decodeBlueprintString,
     packVersion as version,
 } from './helpers/encode-blueprint'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     What `decode` accepts around the edges of a blueprint string's base64.
@@ -71,8 +72,7 @@ async function load(page: import('@playwright/test').Page, source: string): Prom
 const EXPECTED = ['steel-chest', 'transport-belt']
 
 test.beforeEach(async ({ page }) => {
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 })
 
 test('the control: a clean string decodes', async ({ page }) => {

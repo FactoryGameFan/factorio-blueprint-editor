@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     That tiles actually render, which nothing asserted.
@@ -35,8 +36,7 @@ async function load(page: Page, source: string): Promise<string[]> {
     page.on('console', m => {
         if (m.type() === 'warning' || m.type() === 'error') warnings.push(m.text())
     })
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.evaluate(async (src: string) => {
         const t = (window as any).__fbe_test
         await t.loadBp(await t.getBlueprintOrBookFromSource(src))

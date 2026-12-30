@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     What the editor says when a combinator carries an operator it does not know
@@ -55,8 +56,7 @@ async function loadAndCollectWarnings(page: Page): Promise<string[]> {
         if (m.type() === 'warning' || m.type() === 'error') messages.push(m.text())
     })
 
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.evaluate(async (src: string) => {
         const t = window.__fbe_test
         await t.loadBp(await t.getBlueprintOrBookFromSource(src))

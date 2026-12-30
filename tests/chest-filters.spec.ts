@@ -6,6 +6,7 @@ import {
 } from './helpers/encode-blueprint'
 import type { TestFilterSlot } from './helpers/fbe-test-api'
 import { suppressOverlays } from './helpers/overlays'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     Writing a logistic chest's filters (issue #64).
@@ -161,8 +162,7 @@ interface Filter {
 
 async function openEditorWithChests(page: Page): Promise<void> {
     await suppressOverlays(page)
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.locator(CANVAS).waitFor()
     await page.evaluate(async (src: string) => {
         const t = window.__fbe_test

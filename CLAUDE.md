@@ -211,12 +211,15 @@ The sprite server must stay on 8081 because Vite's development proxy targets
 that port. Run `npx playwright install` after changing `@playwright/test`.
 
 When 8081 is VS Code forwarding from the devcontainer, a full local run loses
-random specs to a timeout in `waitForEditor`, with the page on its loading
-screen. That is not the code under test: through Vite's `/data` proxy, about 1
-request in 7 gets its `200` and then no body, while requests straight to 8081
-all complete (#514). Check with `curl` through the proxy before blaming a
-change, and take the full-suite result from inside the devcontainer or from
-CI.
+random specs in `waitForEditor`, with the page on its loading screen. That is
+not the code under test: through Vite's `/data` proxy, about 1 request in 7
+loses the rest of its reply, while requests straight to 8081 all complete
+(#514). `packages/website/dataProxy.ts` ends such a request instead of leaving
+it open, and `waitForEditor` names every request that failed or never finished,
+so read its error before blaming a change. Take the full-suite result from
+inside the devcontainer or from CI. Open the editor in a spec through
+`waitForEditor(page, path)`, never a `goto` and a wait of its own, or a failed
+start names nothing.
 
 ### Devcontainer
 

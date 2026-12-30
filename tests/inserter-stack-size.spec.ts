@@ -6,6 +6,7 @@ import {
 } from './helpers/encode-blueprint'
 import { suppressOverlays } from './helpers/overlays'
 import { focusTextInput } from './helpers/focus-text-input'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     The inserter's stack size override (issue #339).
@@ -83,8 +84,7 @@ async function load(page: Page, source: string): Promise<string[]> {
     page.on('pageerror', e => errors.push(String(e)))
 
     await suppressOverlays(page)
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.evaluate(async (src: string) => {
         const t = window.__fbe_test
         await t.loadBp(await t.getBlueprintOrBookFromSource(src))

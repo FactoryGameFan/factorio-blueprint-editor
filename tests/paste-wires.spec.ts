@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
 import { suppressOverlays } from './helpers/overlays'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     Pasting a wired selection, which is the only consumer of
@@ -55,8 +56,7 @@ async function screenOf(page: Page, entityNumber: number): Promise<{ x: number; 
 
 async function load(page: Page, source = TWO_WIRED): Promise<void> {
     await suppressOverlays(page)
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.evaluate(async (src: string) => {
         const t = (window as any).__fbe_test
         await t.loadBp(await t.getBlueprintOrBookFromSource(src))

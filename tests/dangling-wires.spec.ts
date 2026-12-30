@@ -140,8 +140,7 @@ test('a ?source= link with a dangling wire opens the blueprint and warns', async
     const errors: string[] = []
     page.on('pageerror', e => errors.push(String(e)))
 
-    await page.goto(`/?source=${encodeURIComponent(STRIPPED_MOD)}`)
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page, `/?source=${encodeURIComponent(STRIPPED_MOD)}`)
 
     await expect(page.locator('#loadingScreen')).not.toHaveClass(/\bactive\b/)
     await expect(

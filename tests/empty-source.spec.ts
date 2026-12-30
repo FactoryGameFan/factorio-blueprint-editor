@@ -136,8 +136,7 @@ test('an empty ?source= says what happened instead of asking for a bug report', 
     page,
 }) => {
     await suppressOverlays(page)
-    await page.goto('/?source=')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page, '/?source=')
 
     const shown = await toasts(page)
     expect(shown.join('\n')).toContain(NOTHING_TO_IMPORT)
@@ -153,8 +152,7 @@ test('an empty ?source= says what happened instead of asking for a bug report', 
 */
 test('an empty ?source= still opens a usable empty editor', async ({ page }) => {
     await suppressOverlays(page)
-    await page.goto('/?source=')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page, '/?source=')
 
     expect(await page.evaluate(() => window.__fbe_test.encodeCurrentResult())).toBeUndefined()
     expect(

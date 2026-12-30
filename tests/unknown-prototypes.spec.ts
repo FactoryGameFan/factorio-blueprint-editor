@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { encodeBlueprint, packVersion } from './helpers/encode-blueprint'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     A blueprint can name a prototype this build of the editor does not have - a
@@ -40,8 +41,7 @@ async function load(
         if (m.type() === 'error') errors.push(m.text())
     })
 
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     const loaded = await page.evaluate(async (str: string) => {
         const api = (window as any).__fbe_test

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     Keybind import, which runs at startup against whatever is in localStorage.
@@ -30,8 +31,7 @@ async function withStoredKeybinds(page: Page, keybinds: Record<string, string>):
     await page.addInitScript((kb: Record<string, string>) => {
         localStorage.setItem('keybinds2', JSON.stringify(kb))
     }, keybinds)
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     return errors
 }
 
@@ -79,8 +79,7 @@ test('the stale entry is named in a warning rather than dropped silently', async
     await page.addInitScript(() => {
         localStorage.setItem('keybinds2', JSON.stringify({ 'no-such-action-anymore': 'KeyZ' }))
     })
-    await page.goto('/')
-    await page.waitForFunction(() => (window as any).__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
 
     expect(warnings.join(' | ')).toContain('no-such-action-anymore')
 })

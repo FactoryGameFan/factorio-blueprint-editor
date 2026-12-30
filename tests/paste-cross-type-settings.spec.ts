@@ -5,6 +5,7 @@ import {
     packVersion as version,
 } from './helpers/encode-blueprint'
 import { suppressOverlays } from './helpers/overlays'
+import { waitForEditor } from './helpers/fbe-test-api'
 
 /*
     The cross-type half of #94: pasting settings between entities of different
@@ -113,8 +114,7 @@ const LOCOMOTIVE_TO_STOP = pairOf(
 
 async function openEditor(page: Page, source: string): Promise<void> {
     await suppressOverlays(page)
-    await page.goto('/')
-    await page.waitForFunction(() => window.__fbe_test !== undefined, { timeout: 60_000 })
+    await waitForEditor(page)
     await page.locator(CANVAS).waitFor()
     await page.evaluate(async (src: string) => {
         const t = window.__fbe_test
