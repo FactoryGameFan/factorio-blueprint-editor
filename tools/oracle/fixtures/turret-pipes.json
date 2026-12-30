@@ -1,0 +1,425 @@
+{
+    "question": "Where do a flamethrower turret's pipes connect at each direction?",
+    "issue": 187,
+    "probe": "tools/oracle/probe-turret-pipes.mjs",
+    "binary": "Factorio 2.1.28 (build 88205, linux64, headless, space-age)",
+    "notes": "Tiles from the turret's own position. target is the tile the pipe on the other side has to be on.",
+    "facings": [
+        {
+            "asked": 0,
+            "direction": 0,
+            "connections": [
+                {
+                    "position": [
+                        -0.5,
+                        1
+                    ],
+                    "target": [
+                        -1.5,
+                        1
+                    ]
+                },
+                {
+                    "position": [
+                        0.5,
+                        1
+                    ],
+                    "target": [
+                        1.5,
+                        1
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 1,
+            "direction": 0,
+            "connections": [
+                {
+                    "position": [
+                        -0.5,
+                        1
+                    ],
+                    "target": [
+                        -1.5,
+                        1
+                    ]
+                },
+                {
+                    "position": [
+                        0.5,
+                        1
+                    ],
+                    "target": [
+                        1.5,
+                        1
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 2,
+            "direction": 2,
+            "connections": [
+                {
+                    "position": [
+                        -1,
+                        0
+                    ],
+                    "target": [
+                        -2,
+                        0
+                    ]
+                },
+                {
+                    "position": [
+                        0,
+                        1
+                    ],
+                    "target": [
+                        0,
+                        2
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 3,
+            "direction": 2,
+            "connections": [
+                {
+                    "position": [
+                        -1,
+                        0
+                    ],
+                    "target": [
+                        -2,
+                        0
+                    ]
+                },
+                {
+                    "position": [
+                        0,
+                        1
+                    ],
+                    "target": [
+                        0,
+                        2
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 4,
+            "direction": 4,
+            "connections": [
+                {
+                    "position": [
+                        -1,
+                        -0.5
+                    ],
+                    "target": [
+                        -1,
+                        -1.5
+                    ]
+                },
+                {
+                    "position": [
+                        -1,
+                        0.5
+                    ],
+                    "target": [
+                        -1,
+                        1.5
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 5,
+            "direction": 4,
+            "connections": [
+                {
+                    "position": [
+                        -1,
+                        -0.5
+                    ],
+                    "target": [
+                        -1,
+                        -1.5
+                    ]
+                },
+                {
+                    "position": [
+                        -1,
+                        0.5
+                    ],
+                    "target": [
+                        -1,
+                        1.5
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 6,
+            "direction": 6,
+            "connections": [
+                {
+                    "position": [
+                        0,
+                        -1
+                    ],
+                    "target": [
+                        0,
+                        -2
+                    ]
+                },
+                {
+                    "position": [
+                        -1,
+                        0
+                    ],
+                    "target": [
+                        -2,
+                        0
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 7,
+            "direction": 6,
+            "connections": [
+                {
+                    "position": [
+                        0,
+                        -1
+                    ],
+                    "target": [
+                        0,
+                        -2
+                    ]
+                },
+                {
+                    "position": [
+                        -1,
+                        0
+                    ],
+                    "target": [
+                        -2,
+                        0
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 8,
+            "direction": 8,
+            "connections": [
+                {
+                    "position": [
+                        0.5,
+                        -1
+                    ],
+                    "target": [
+                        1.5,
+                        -1
+                    ]
+                },
+                {
+                    "position": [
+                        -0.5,
+                        -1
+                    ],
+                    "target": [
+                        -1.5,
+                        -1
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 9,
+            "direction": 8,
+            "connections": [
+                {
+                    "position": [
+                        0.5,
+                        -1
+                    ],
+                    "target": [
+                        1.5,
+                        -1
+                    ]
+                },
+                {
+                    "position": [
+                        -0.5,
+                        -1
+                    ],
+                    "target": [
+                        -1.5,
+                        -1
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 10,
+            "direction": 10,
+            "connections": [
+                {
+                    "position": [
+                        1,
+                        0
+                    ],
+                    "target": [
+                        2,
+                        0
+                    ]
+                },
+                {
+                    "position": [
+                        0,
+                        -1
+                    ],
+                    "target": [
+                        0,
+                        -2
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 11,
+            "direction": 10,
+            "connections": [
+                {
+                    "position": [
+                        1,
+                        0
+                    ],
+                    "target": [
+                        2,
+                        0
+                    ]
+                },
+                {
+                    "position": [
+                        0,
+                        -1
+                    ],
+                    "target": [
+                        0,
+                        -2
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 12,
+            "direction": 12,
+            "connections": [
+                {
+                    "position": [
+                        1,
+                        0.5
+                    ],
+                    "target": [
+                        1,
+                        1.5
+                    ]
+                },
+                {
+                    "position": [
+                        1,
+                        -0.5
+                    ],
+                    "target": [
+                        1,
+                        -1.5
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 13,
+            "direction": 12,
+            "connections": [
+                {
+                    "position": [
+                        1,
+                        0.5
+                    ],
+                    "target": [
+                        1,
+                        1.5
+                    ]
+                },
+                {
+                    "position": [
+                        1,
+                        -0.5
+                    ],
+                    "target": [
+                        1,
+                        -1.5
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 14,
+            "direction": 14,
+            "connections": [
+                {
+                    "position": [
+                        0,
+                        1
+                    ],
+                    "target": [
+                        0,
+                        2
+                    ]
+                },
+                {
+                    "position": [
+                        1,
+                        0
+                    ],
+                    "target": [
+                        2,
+                        0
+                    ]
+                }
+            ]
+        },
+        {
+            "asked": 15,
+            "direction": 14,
+            "connections": [
+                {
+                    "position": [
+                        0,
+                        1
+                    ],
+                    "target": [
+                        0,
+                        2
+                    ]
+                },
+                {
+                    "position": [
+                        1,
+                        0
+                    ],
+                    "target": [
+                        2,
+                        0
+                    ]
+                }
+            ]
+        }
+    ]
+}
