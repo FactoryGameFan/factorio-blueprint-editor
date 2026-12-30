@@ -4,9 +4,22 @@ import { styles } from '../style'
 import { Slider } from '../controls/Slider'
 import { TextInput } from '../controls/TextInput'
 import { Checkbox } from '../controls/Checkbox'
+import { RadioButton } from '../controls/RadioButton'
 import { Editor } from './Editor'
 import G from '../../common/globals'
+import { takesRequests } from '../../core/logisticMode'
 import FD from '../../core/factorioData'
+import { LogisticMode } from '../../types'
+
+/** An infinity chest's modes, in the order they are drawn: three to a row. */
+const LOGISTIC_MODES: readonly [LogisticMode | undefined, string][] = [
+    [undefined, 'None'],
+    ['passive-provider', 'Passive provider'],
+    ['active-provider', 'Active provider'],
+    ['storage', 'Storage'],
+    ['buffer', 'Buffer'],
+    ['requester', 'Requester'],
+]
 
 /** Logistic Chest Editor */
 export class ChestEditor extends Editor {
@@ -19,6 +32,9 @@ export class ChestEditor extends Editor {
     // storage_chest
     // >> 1 Slot / No Count
 
+    // infinity_chest
+    // >> Mode, and in requester and buffer mode the same as those chests
+
     /*
         Slot counts are no longer written here. Pre-2.0 the two requesting chests
         had a fixed twelve request slots; 2.0 keeps requests in sections with no
@@ -29,6 +45,9 @@ export class ChestEditor extends Editor {
     /** Where `Editor.addFilters` puts the grid, and the pitch `Filters` lays it out on. */
     private static readonly FILTERS_X = 208
     private static readonly SLOT_PITCH = 38
+
+    /** Height of an infinity chest's mode buttons, with their label. */
+    private static readonly MODES_H = 74
 
     /** Field to determine whether amount shall be shown or not */
     private readonly m_Amount: boolean
@@ -43,50 +62,70 @@ export class ChestEditor extends Editor {
             storage chest, with its single slot, at the same 446 as every other
             editor rather than opening a near-empty 600px dialog.
         */
-        const columns = Math.min(
-            FD.utilityConstants.logistic_slots_per_row,
-            Math.max(1, entity.filterSlots)
-        )
-        const rows = Math.ceil(entity.filterSlots / columns)
+        /*
+            An infinity chest is always given room for its request slots, so the
+            dialog does not resize under the pointer as the mode changes (#611).
+        */
+        const hasModes = entity.name === 'infinity-chest'
+        const slotCount = hasModes ? entity.requestSlots : entity.filterSlots
+        const modesHeight = hasModes ? ChestEditor.MODES_H : 0
+        const hasBufferCheckbox = hasModes || entity.name === 'requester-chest'
+        const columns = Math.min(FD.utilityConstants.logistic_slots_per_row, Math.max(1, slotCount))
+        const rows = Math.ceil(slotCount / columns)
         const filterAreaHeight = rows * 38 + Math.min(0, rows - 1) * 2
-        const requesterCheckboxHeight = entity.name === 'requester-chest' ? 23 + 6 : 0
+        const requesterCheckboxHeight = hasBufferCheckbox ? 23 + 6 : 0
         const countAreaHeight = entity.name === 'storage-chest' ? 0 : 23 + 6
 
         super(
             Math.max(446, ChestEditor.FILTERS_X + columns * ChestEditor.SLOT_PITCH + 12),
-            Math.max(171, 45 + filterAreaHeight + requesterCheckboxHeight + countAreaHeight + 12),
+            Math.max(
+                171,
+                45 + modesHeight + filterAreaHeight + requesterCheckboxHeight + countAreaHeight + 12
+            ),
             entity
         )
 
         this.m_Amount = entity.name !== 'storage-chest'
         this.m_Filter = -1
 
-        let yOffset = 45
+        let yOffset = 45 + modesHeight
 
         // Add Filters
-        this.addLabel(140, 56, `Filter${this.m_Entity.filterSlots === 1 ? '' : 's'}:`)
-        const filters = this.addFilters(ChestEditor.FILTERS_X, yOffset, this.m_Amount, columns)
+        const filtersLabel = this.addLabel(
+            140,
+            yOffset + 11,
+            hasModes ? 'Requests:' : `Filter${slotCount === 1 ? '' : 's'}:`
+        )
+        const filters = this.addFilters(
+            ChestEditor.FILTERS_X,
+            yOffset,
+            this.m_Amount,
+            columns,
+            slotCount
+        )
         yOffset += filterAreaHeight
 
         /** Remaining controls are not needed if amount shall not be shown */
         if (!this.m_Amount) return
 
         // For Requester Chest: Add Request from Buffer Chest for
-        if (entity.name === 'requester-chest') {
-            const checkbox = new Checkbox(
+        let checkbox: Checkbox | undefined
+        if (hasBufferCheckbox) {
+            const fromBuffers = new Checkbox(
                 this.m_Entity.requestFromBufferChest,
                 'Request from buffer chests'
             )
             yOffset += 6
-            checkbox.position.set(208, yOffset)
+            fromBuffers.position.set(208, yOffset)
             yOffset += 22
-            checkbox.on('changed', () => {
-                this.m_Entity.requestFromBufferChest = checkbox.checked
+            fromBuffers.on('changed', () => {
+                this.m_Entity.requestFromBufferChest = fromBuffers.checked
             })
             this.onEntityChange('requestFromBufferChest', () => {
-                checkbox.checked = this.m_Entity.requestFromBufferChest
+                fromBuffers.checked = this.m_Entity.requestFromBufferChest
             })
-            this.addChild(checkbox)
+            this.addChild(fromBuffers)
+            checkbox = fromBuffers
         }
 
         // Add Label
@@ -168,5 +207,40 @@ export class ChestEditor extends Editor {
                 slider.value = count
             }
         })
+
+        if (!hasModes) return
+
+        const buttons = this.addModes()
+        const showMode = (): void => {
+            const mode = this.m_Entity.logisticMode
+            for (const [value, button] of buttons) button.checked = value === mode
+            const requests = takesRequests(mode)
+            filtersLabel.visible = requests
+            filters.visible = requests
+            if (checkbox) checkbox.visible = mode === 'requester'
+            // The slot being counted may hold something else now, or nothing.
+            this.m_Filter = -1
+            label.visible = false
+            slider.visible = false
+            textbox.visible = false
+        }
+        showMode()
+        this.onEntityChange('logisticMode', showMode)
+    }
+
+    /** The infinity chest's mode buttons, by the mode each one sets. */
+    private addModes(): Map<LogisticMode | undefined, RadioButton> {
+        this.addLabel(140, 45, 'Logistic mode:')
+        const buttons = new Map<LogisticMode | undefined, RadioButton>()
+        for (const [i, [mode, text]] of LOGISTIC_MODES.entries()) {
+            const button = new RadioButton(false, text)
+            button.position.set(140 + (i % 3) * 150, 68 + Math.floor(i / 3) * 24)
+            button.on('changed', () => {
+                this.m_Entity.logisticMode = mode
+            })
+            this.addChild(button)
+            buttons.set(mode, button)
+        }
+        return buttons
     }
 }

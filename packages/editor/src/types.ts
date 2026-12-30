@@ -137,6 +137,14 @@ export interface LogisticSection {
     active?: number
 }
 
+/** An infinity chest's mode. The game refuses the whole string over any other value. */
+export type LogisticMode =
+    | 'active-provider'
+    | 'passive-provider'
+    | 'storage'
+    | 'requester'
+    | 'buffer'
+
 export interface LogisticSections {
     sections?: LogisticSection[]
     trash_not_requested?: boolean
@@ -392,6 +400,13 @@ export interface IEntity {
         /** only present if entity is infinity_chest */
         remove_unfiltered_items?: boolean
     }
+
+    /** post 2.1 - only present if entity is infinity-container with a logistic mode */
+    override_logistic_mode?: LogisticMode
+    /** post 2.1 - an infinity-container's requests, kept while its mode takes none */
+    saved_request_filters?: LogisticSections
+    /** post 2.1 - only present if entity is infinity-container that was a requester */
+    saved_request_from_buffers?: boolean
 
     /** only present if entity is rail-signal or rail-chain-signal on elevated rails */
     rail_layer?: string

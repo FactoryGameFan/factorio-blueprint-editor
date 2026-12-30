@@ -748,6 +748,21 @@
                                     "remove_unfiltered_items": { "type": "boolean" }
                                 }
                             },
+                            "override_logistic_mode": {
+                                "type": "string",
+                                "enum": [
+                                    "active-provider",
+                                    "passive-provider",
+                                    "storage",
+                                    "requester",
+                                    "buffer"
+                                ],
+                                "$comment": "only present if entity is infinity-container"
+                            },
+                            "saved_request_filters": {
+                                "$ref": "blueprintSchema.json#/definitions/LogisticSections"
+                            },
+                            "saved_request_from_buffers": { "type": "boolean" },
 
                             "neighbours": {
                                 "type": "array",

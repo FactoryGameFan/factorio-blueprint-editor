@@ -24,6 +24,7 @@ export function createEditor(entity: Entity): Editor | undefined {
         case 'buffer-chest':
         case 'requester-chest':
         case 'storage-chest':
+        case 'infinity-chest':
             return new ChestEditor(entity)
         /*
             The Space Age machines after rocket-silo came in with issue #345.
