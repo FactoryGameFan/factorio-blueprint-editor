@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import * as fs from 'fs'
 import * as path from 'path'
 import FD from '../packages/editor/src/core/factorioData'
+import measured from '../tools/oracle/fixtures/turret-pipes.json'
 import {
     getSpriteData,
     SPRITE_GENERATION_FAILED,
@@ -21,11 +22,10 @@ import {
     base/prototypes/entity/fire.lua: fireutil.flamethrower_turret_extension
     returns the eight underscored keys, and lines 528-529 give
     alt_direction = west with alt_position = {-1, 0} and alt_direction = south
-    with alt_position = {0, 1}. That the alternates are defined at north-east and
-    rotate in quarter turns for the other three diagonals is an inference fire.lua
-    does not state, so this test asserts the model it assumes and cannot catch
-    that convention being wrong; confirming it against regenerated 2.1 data is on
-    the #187 checklist.
+    with alt_position = {0, 1}. That those are for north-east and rotate in
+    quarter turns for the other diagonals is measured in
+    tools/oracle/fixtures/turret-pipes.json, and the last test holds the committed
+    turret to it.
 
     It lives under tests/ rather than beside spriteDataBuilder.ts because the
     editor tsconfig includes every JSON file under its src, so importing the
@@ -300,6 +300,20 @@ describe('fluid turret at the eight 2.1 facings', () => {
         */
         for (const dir of DIAGONALS) {
             expect(Array.isArray(draw(original.name, dir)), `${original.name} at ${dir}`).toBe(true)
+        }
+    })
+
+    it("puts the committed turret's pipe covers where the game connects its pipes", () => {
+        const byPlace = (a: number[], b: number[]) => a[0] - b[0] || a[1] - b[1]
+        for (const { asked, connections } of measured.facings.filter(f => f.asked % 2 === 0)) {
+            const covers = (
+                draw(original.name, asked) as readonly { filename: string; shift: number[] }[]
+            )
+                .filter(s => /pipe-cover-\w+\.png$/.test(s.filename) && !/shadow/.test(s.filename))
+                .map(s => s.shift)
+            expect(covers.sort(byPlace), `direction ${asked}`).toEqual(
+                connections.map(c => c.target).sort(byPlace)
+            )
         }
     })
 })

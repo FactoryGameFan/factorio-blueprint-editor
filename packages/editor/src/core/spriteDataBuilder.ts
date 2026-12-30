@@ -393,7 +393,7 @@ function fluidConnection(
     mirrored: boolean
 ): { offset: IPoint; dir: number } {
     // 2.1 alternate connections are defined at north-east, then rotate in quarter
-    // turns. Gate on the prototype declaring them, not on the direction alone. A
+    // turns (measured: tools/oracle/fixtures/turret-pipes.json). Gate on the prototype declaring them, not on the direction alone. A
     // blueprint string can carry a diagonal direction on an entity that has no
     // alternate connection, and that has to keep reaching the getDirName throw
     // in generateCovers so getSpriteData logs it. Measured on the committed 2.0

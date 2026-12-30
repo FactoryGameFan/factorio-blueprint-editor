@@ -72,6 +72,7 @@ This is the part that saves time, and it is not "open a disassembler":
 | `probe-signal-quality.mjs`           | Which icons can carry a quality, and how it is written (#713)                 |
 | `probe-rolling-stock-position.mjs`   | Whether a train half a tile off its place on the rail still builds (#573)     |
 | `probe-rolling-stock-direction.mjs`  | Which way a train faces when its string gives a `direction` (#551)            |
+| `probe-turret-pipes.mjs`             | Where a flamethrower turret's pipes connect at each direction (#187)          |
 
 | `probe-cargo-bay-render.mjs` | What cargo bay arrangements actually look like in the game (#378) |
 
