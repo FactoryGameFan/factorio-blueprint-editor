@@ -2798,7 +2798,7 @@ function draw_proxy_container(
     return () => (e as any).picture.layers
 }
 function draw_pump(e: PumpPrototype): (data: IDrawData) => readonly SpriteData[] {
-    return (data: IDrawData) => [dirEntry(need(e, 'animations'), util.getDirName(data.dir))]
+    return (data: IDrawData) => dirLayers(need(e, 'animations'), util.getDirName(data.dir))
 }
 function draw_radar(e: RadarPrototype): (data: IDrawData) => readonly SpriteData[] {
     return () => need(e, 'pictures', 'layers')
