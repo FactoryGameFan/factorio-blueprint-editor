@@ -65,6 +65,7 @@ This is the part that saves time, and it is not "open a disassembler":
 | `probe-pole-autoconnect-edges.mjs`   | Auto-wiring's tie order, power-switch copper, and mixed pole types (#343)     |
 | `probe-mirroring.mjs`                | What `mirror` moves on an entity, what a flip does to it, and import (#612)   |
 | `probe-infinity-chest-modes.mjs`     | How 2.1 stores an infinity chest's logistic mode and requests (#611)          |
+| `probe-infinity-chest-switch.mjs`    | What switching that mode, or copying settings, does to its requests (#611)    |
 | `probe-copy-recipe-quality.mjs`      | Whether a settings paste carries a recipe's quality (#503)                    |
 | `probe-filter-quality.mjs`           | Quality on pasted requests and filters, and without a comparator (#503)       |
 | `probe-request-quality.mjs`          | Which qualities a chest can request, and what robots bring (#503)             |

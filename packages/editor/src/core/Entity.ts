@@ -11,6 +11,7 @@ import {
     ICondition,
     SelectorCombinatorOperation,
     LogisticSection,
+    LogisticMode,
     LogisticSections,
     ScheduleData,
     SplitterFilter,
@@ -49,6 +50,7 @@ import FD, {
     usesMirroring,
 } from './factorioData'
 import { Blueprint } from './Blueprint'
+import { copyLogisticMode, LogisticFields, switchLogisticMode, takesRequests } from './logisticMode'
 import { WireConnections } from './WireConnections'
 import { getBeltWireConnectionIndex, getPipeWireConnectionIndex } from './spriteDataBuilder'
 import {
@@ -209,6 +211,7 @@ export interface EntityEvents {
     filterMode: [mode: FilterMode]
     logisticChestFilters: []
     requestFromBufferChest: []
+    logisticMode: [mode: LogisticMode | undefined]
     station: []
     manualTrainsLimit: []
     color: []
@@ -870,6 +873,7 @@ export class Entity extends EventEmitter<EntityEvents> {
         ) {
             return FD.utilityConstants.max_logistic_filter_count
         }
+        if (takesRequests(this.logisticMode)) return FD.utilityConstants.max_logistic_filter_count
         return 0
     }
 
@@ -897,13 +901,36 @@ export class Entity extends EventEmitter<EntityEvents> {
      * `maxFilters` instead.
      */
     public get filterSlots(): number {
-        if (this.name === 'buffer-chest' || this.name === 'requester-chest') {
-            return this.logisticChestFilters.reduce(
-                (max, filter) => Math.max(max, filter.index),
-                Entity.LOGISTIC_FILTER_ROWS * FD.utilityConstants.logistic_slots_per_row
-            )
+        if (
+            this.name === 'buffer-chest' ||
+            this.name === 'requester-chest' ||
+            takesRequests(this.logisticMode)
+        ) {
+            return this.requestSlots
         }
         return this.maxFilters
+    }
+
+    /**
+     * Slots to draw for a chest's requests, `filterSlots` above without the
+     * question of whether the chest takes any now. An infinity chest's dialog
+     * draws its grid once and shows it when the mode does, so the requests it
+     * has saved count too (#611).
+     *
+     * Capped at the game's own 1000 slots. The index comes straight out of the
+     * blueprint, and the dialog builds a slot for every number up to it, so an
+     * absurd one would hang the page.
+     */
+    public get requestSlots(): number {
+        const { max_logistic_filter_count, logistic_slots_per_row } = FD.utilityConstants
+        const saved = this.m_rawEntity.saved_request_filters?.sections?.[0]?.filters
+        return [...this.logisticChestFilters, ...(Array.isArray(saved) ? saved : [])].reduce(
+            (max, { index }) =>
+                Number.isInteger(index)
+                    ? Math.max(max, Math.min(index, max_logistic_filter_count))
+                    : max,
+            Entity.LOGISTIC_FILTER_ROWS * logistic_slots_per_row
+        )
     }
 
     /** List of all filter(s) for splitters, inserters and logistic chests */
@@ -1136,6 +1163,57 @@ export class Entity extends EventEmitter<EntityEvents> {
             .onDone(() => this.emit('inserterFilters'))
             .onDone(() => this.emit('filters'))
             .commit()
+    }
+
+    /**
+     * The filters an entity's dialog edits. Those are its `filters`, except on
+     * an infinity chest: there `filters` are the items it makes, which have no
+     * dialog, and the slots are its logistic requests (#611).
+     */
+    public get dialogFilters(): IFilter[] | undefined {
+        if (this.type !== 'infinity-container') return this.filters
+        return takesRequests(this.logisticMode) ? this.logisticChestFilters : []
+    }
+    public set dialogFilters(list: IFilterSlot[] | undefined) {
+        if (this.type !== 'infinity-container') {
+            this.filters = list
+        } else if (takesRequests(this.logisticMode)) {
+            this.logisticChestFilters = list?.filter(isSetFilter)
+        }
+    }
+
+    /** An infinity chest's logistic mode, or undefined for none (#611) */
+    public get logisticMode(): LogisticMode | undefined {
+        return this.m_rawEntity.override_logistic_mode
+    }
+    public set logisticMode(mode: LogisticMode | undefined) {
+        if (this.logisticMode === mode) return
+        this.writeLogisticFields(switchLogisticMode(this.m_rawEntity, mode))
+    }
+
+    private writeLogisticFields(fields: LogisticFields): void {
+        const write = <K extends keyof LogisticFields>(key: K): void => {
+            if (sameSetting(this.m_rawEntity[key], fields[key])) return
+            // Each write reports, as an undo replays them in the other order.
+            this.m_BP.history
+                .updateValue<IEntity, K>(
+                    this.m_rawEntity,
+                    key,
+                    fields[key] as IEntity[K],
+                    'Change logistic mode'
+                )
+                .onDone(() => this.emit('logisticMode', this.logisticMode))
+                .onDone(() => this.emit('filters'))
+                .onDone(() => this.emit('requestFromBufferChest'))
+                .commit()
+        }
+        this.m_BP.history.transaction('Change logistic mode', () => {
+            write('override_logistic_mode')
+            write('request_filters')
+            write('saved_request_filters')
+            write('saved_request_from_buffers')
+            write('saved_storage_filters')
+        })
     }
 
     /** Logistic chest filters */
@@ -2004,6 +2082,25 @@ export class Entity extends EventEmitter<EntityEvents> {
             // PASTE REQUESTER CHEST SETTINGS
             if (this.name === 'requester-chest' && sourceEntity.name === 'requester-chest') {
                 this.requestFromBufferChest = sourceEntity.requestFromBufferChest
+            }
+
+            // PASTE INFINITY CHEST SETTINGS (tools/oracle/fixtures/infinity-chest-switch.json)
+            if (this.type === 'infinity-container' && sourceEntity.type === 'infinity-container') {
+                this.writeLogisticFields(
+                    copyLogisticMode(sourceEntity.m_rawEntity, this.m_rawEntity)
+                )
+                const settings = sourceEntity.m_rawEntity.infinity_settings
+                if (!sameSetting(this.m_rawEntity.infinity_settings, settings)) {
+                    this.m_BP.history
+                        .updateValue(
+                            this.m_rawEntity,
+                            'infinity_settings',
+                            settings && util.duplicate(settings),
+                            'Change infinity filters'
+                        )
+                        .onDone(() => this.emit('filters'))
+                        .commit()
+                }
             }
 
             /*

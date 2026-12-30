@@ -88,9 +88,16 @@ export abstract class Editor extends Dialog {
      * @param y - Vertical position of Filter Slots from top left corner
      * @param counts - Shall filter counts be shown
      * @param columns - Slots to a row
+     * @param slotCount - Slots to draw, when not the entity's own `filterSlots`
      */
-    protected addFilters(x = 208, y = 83, amount = false, columns?: number): Filters {
-        const filters = new Filters(this.m_Entity, amount, columns)
+    protected addFilters(
+        x = 208,
+        y = 83,
+        amount = false,
+        columns?: number,
+        slotCount?: number
+    ): Filters {
+        const filters = new Filters(this.m_Entity, amount, columns, slotCount)
         filters.position.set(x, y)
         this.addChild(filters)
 
