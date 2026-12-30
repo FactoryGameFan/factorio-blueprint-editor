@@ -1,3 +1,5 @@
+import { withTimeout } from '../common/withTimeout'
+
 /*
     Which mod a prototype this build does not have probably came from (#219).
 
@@ -40,14 +42,6 @@ const loadTable = async (): Promise<ModTable> => (await import('./modNames.json'
 
 /** How long a load may wait for the table before going ahead without it. */
 const TABLE_TIMEOUT = 3000
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error(`timed out after ${ms} ms`)), ms)
-    })
-    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
-}
 
 /** The mods `names` look like they came from, sorted, each once. Never rejects. */
 export async function likelyMods(

@@ -343,8 +343,10 @@ over exact pins.
   `packages/worker/wrangler.jsonc` in local development. Do not use
   `npm audit fix --force` or override Miniflare on its own; validate the Worker
   with `wrangler dev --local`.
-- `ajv` is ~100 kB minified and nothing branches on its result; `bpString.ts`
-  logs and loads whether validation passes or fails.
+- `ajv` and `blueprintSchema.json` load with the first blueprint, not with the
+  page (#158). Reach them only through `schemaErrors.ts`; a static import puts
+  both back into the entry chunk. Nothing branches on the result: `bpString.ts`
+  warns and loads the blueprint whether validation passes, fails or cannot run.
 
 ## Architecture
 
