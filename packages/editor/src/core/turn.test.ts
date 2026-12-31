@@ -46,16 +46,22 @@ describe('turnPivotNear', () => {
     })
 
     it('stays within half a tile, or one tile with a rail', () => {
-        const far = (rail?: { x: number; y: number }) => {
-            const at = turnPivotNear({ x: 2.5, y: 3 }, rail)
+        const far = (
+            ...where: [rail?: { x: number; y: number }, drawn?: { x: number; y: number }]
+        ) => {
+            const at = turnPivotNear({ x: 2.5, y: 3 }, ...where)
             return Math.hypot(at.x - 2.5, at.y - 3)
         }
         expect(far()).toBe(0.5)
         for (const rail of [
             { x: 9, y: 5 },
             { x: 8, y: 5 },
-        ])
+        ]) {
             expect(far(rail)).toBeLessThanOrEqual(1)
+            // Every entity can be drawn half a tile over, on one axis or both.
+            const drawn = { x: 0.5, y: 0 }
+            expect(far({ x: rail.x + 0.5, y: rail.y }, drawn)).toBeLessThanOrEqual(1)
+        }
     })
 })
 

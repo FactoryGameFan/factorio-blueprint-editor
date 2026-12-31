@@ -31,11 +31,18 @@ export function turnedTile(name: string): string {
 }
 
 /** Any other point would turn tiles off the tile grid, or rails off their 2-tile grid. */
-export function turnPivotNear(middle: IPoint, rail?: IPoint): IPoint {
+export function turnPivotNear(
+    middle: IPoint,
+    rail?: IPoint,
+    drawn: IPoint = { x: 0, y: 0 }
+): IPoint {
     const spots: IPoint[] = []
     for (let dx = -2; dx <= 2; dx++) {
         for (let dy = -2; dy <= 2; dy++) {
-            const corner = { x: Math.floor(middle.x) + dx, y: Math.floor(middle.y) + dy }
+            const corner = {
+                x: Math.floor(middle.x) + dx + drawn.x,
+                y: Math.floor(middle.y) + dy + drawn.y,
+            }
             if (!rail) spots.push(corner, { x: corner.x + 0.5, y: corner.y + 0.5 })
             else if ((corner.x + corner.y - rail.x - rail.y) % 2 === 0) spots.push(corner)
         }
