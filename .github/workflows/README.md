@@ -19,6 +19,8 @@ changes ──┬── checks ─────────┐
           ├── e2e (5 shards) ─┘
           └── rust
 
+ci-result              (waits on changes, checks, e2e and rust)
+
 code-scanning          (no dependencies, and nothing depends on it)
 ```
 
@@ -62,13 +64,9 @@ single check under the literal, uninterpolated name
 `Playwright 1/4` through `4/4` (the suite had four shards then, five now) did
 not appear on the pull request at all.
 
-That is harmless today. This repo has no required checks, `allow_auto_merge` is
-false, and the only ruleset is "No ForcePush" with enforcement `disabled`
-(re-measured 2026-09-01). It stops being harmless the moment branch protection
-goes on, because a required shard name would be missing rather than skipped and
-would block the merge forever, which is the exact failure this design was chosen
-to avoid. If a shard is ever marked required, gate on an `always()`-guarded
-aggregate job instead of on the shard names.
+So never mark a shard as a required check. On a pull request that skips
+Playwright its name would be missing rather than skipped, and the merge would
+wait forever. Require `CI result` instead (next section).
 
 ### Two deliberate choices
 
@@ -86,6 +84,19 @@ and `e2e`, so narrowing either one on a push would change when the site ships.
 
 Cost: `checks` and `e2e` now wait on this job. Measured 2026-09-02 over 5 runs,
 median 3s, max 7s. It checks nothing out and makes one API call.
+
+## `ci-result`: the one check to require
+
+It runs after `changes`, `checks`, `e2e` and `rust`, whatever happened to them,
+and reports one name, `CI result`. A job may be skipped only when `changes`
+said it was not needed. If `changes` itself fails, everything behind it is
+skipped, and this job goes red instead of passing on a run that tested nothing.
+
+`code-scanning` is left out on purpose. It is red on every pull request while
+the default branch has a severe alert, including the one that fixes it, so
+requiring it would block the fix.
+
+`scripts/ci-result.test.mjs` runs the job's own filter over each case.
 
 ## `checks`: format, lint, type check, unit tests
 
@@ -569,8 +580,7 @@ The default branch's alerts are always settled.
 The price, stated plainly: **every pull request is red while the default branch
 has a severe alert open, including the pull request that fixes it.** The fix
 turns the check green only after it merges and CodeQL re-analyses the branch.
-There are no required checks (see `changes`), so nothing is blocked from
-merging. If that noise ever outweighs the signal, the one-line change is
+It is not part of `CI result` (see `ci-result`), so it does not block a merge. If that noise ever outweighs the signal, the one-line change is
 `if: github.event_name != 'pull_request'` on the job, which leaves push and
 manual runs red and pull requests silent.
 
@@ -652,6 +662,18 @@ every unit test while breaking the editor in a browser. PR #222 dropping
 Without `e2e` here, exactly that could reach fbe.factorygamefan.com.
 
 `code-scanning` is not in that list on purpose. See its section above.
+
+### The `production` environment
+
+The job runs in the `production` environment, which holds the Cloudflare
+secrets. A repository secret can be read by a workflow on any branch, so anyone
+who can push a branch could print it. An environment secret is given only to a
+job that names the environment, and the environment's deployment branch rule
+allows only `wormeyman-space-age-support`.
+
+Two settings on GitHub make that true, and neither is visible in this file: the
+branch rule on the environment, and the absence of repository secrets with the
+same names. Without the rule, any branch can name the environment and read them.
 
 The price is the deploy's critical path growing by the length of the suite's
 slowest shard, so a deploy that used to start after `checks` alone now waits

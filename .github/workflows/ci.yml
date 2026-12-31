@@ -338,6 +338,30 @@ jobs:
             /tmp/localpreview.log
           retention-days: 7
 
+  # The one check to mark as required. `always()` makes it report even when the
+  # jobs above are skipped, which a skipped Playwright matrix does not do under
+  # its own names. See README.md.
+  ci-result:
+    name: CI result
+    needs: [changes, checks, e2e, rust]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail unless every job passed or was meant to be skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq --raw-output 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq --exit-status '
+            .changes.outputs as $run
+            | .changes.result == "success"
+            and (.checks.result == "success" or (.checks.result == "skipped" and $run.web == "false"))
+            and (.e2e.result == "success" or (.e2e.result == "skipped" and $run.web == "false"))
+            and (.rust.result == "success" or (.rust.result == "skipped" and $run.rust == "false"))
+          ' <<< "$NEEDS"
+
   deploy:
     name: Deploy to Cloudflare
     # Both gates, not just `checks`. Merging to this branch deploys to
@@ -347,6 +371,12 @@ jobs:
     if: >-
       github.event_name == 'push' ||
       (github.event_name == 'workflow_dispatch' && inputs.deploy)
+    # The Cloudflare secrets belong to this environment, which only the default
+    # branch may use. Moving them back to repository secrets would let a
+    # workflow on any branch read them. See README.md.
+    environment:
+      name: production
+      url: https://fbe.factorygamefan.com
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
