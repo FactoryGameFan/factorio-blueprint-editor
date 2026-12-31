@@ -1,6 +1,11 @@
 import { Container } from 'pixi.js'
 import { DirectionType, IPoint } from '../types'
-import FD, { getEntitySize, getPossibleRotations, isUndergroundBelt } from '../core/factorioData'
+import FD, {
+    getEntityAlignSize,
+    getEntitySize,
+    getPossibleRotations,
+    isUndergroundBelt,
+} from '../core/factorioData'
 import { Entity } from '../core/Entity'
 import { isRailSignal, RAIL_SEARCH_WINDOW, snapRailSignal } from '../core/railSignalSnapping'
 import { railHalf } from '../core/railLattice'
@@ -306,7 +311,7 @@ export class PaintEntityContainer extends PaintContainer {
                 y: (this.bpc.gridData.y32 + oY) * 32,
             })
         } else {
-            this.setNewPosition(this.size)
+            this.setNewPosition(getEntityAlignSize(FD.entities[this.name], this.direction))
         }
 
         this.updateUndergroundBeltRotation()
