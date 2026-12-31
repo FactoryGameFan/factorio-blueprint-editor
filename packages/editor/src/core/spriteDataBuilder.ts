@@ -2112,9 +2112,10 @@ function draw_elevated_rail(e: RailPrototype): (data: IDrawData) => readonly Spr
         if (Object.entries(ps).length === 0) {
             ps = need(e, 'pictures')[util.getDirName8Way(dir % 8)]
         }
+        // `stone_path_background` holds the steel frame and its shadow, under `layers`.
         return [ps.stone_path_background, ps.stone_path, ps.backplates, ps.metals]
             .filter(p => p !== undefined)
-            .map(p => sheetOf(p))
+            .flatMap(p => layersOf(sheetOf(p)))
     }
 }
 function draw_elevated_curved_rail_a(
