@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { encodeBlueprint as encode, packVersion as version } from './helpers/encode-blueprint'
 import { waitForEditor } from './helpers/fbe-test-api'
+import { railHalf } from '../packages/editor/src/core/railLattice'
 
 /*
     Which tiles the position grid hands to each rail, and therefore which tiles
@@ -92,10 +93,12 @@ const buildBlueprint = (): { source: string; placed: Placed[] } => {
             n++
             const col = n % 8
             const row = Math.floor(n / 8)
+            // Where the game would put it: a rail on whole numbers, a control on a tile's middle.
+            const at = railHalf(name, direction) ?? { x: 0.5, y: 0.5 }
             entities.push({
                 entity_number: n,
                 name,
-                position: { x: col * SPACING + 0.5, y: row * SPACING + 0.5 },
+                position: { x: col * SPACING + at.x, y: row * SPACING + at.y },
                 direction,
             })
             placed.push({ name, direction, entityNumber: n })

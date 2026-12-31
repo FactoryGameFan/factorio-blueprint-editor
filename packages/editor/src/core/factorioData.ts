@@ -78,6 +78,7 @@ import {
 } from 'factorio:prototype'
 import { IPoint } from '../types'
 import { need } from './need'
+import { railHalf } from './railLattice'
 import { WireConnectionPoint } from 'factorio:prototype'
 import { BoundingBox } from 'factorio:prototype'
 import { MapPosition } from 'factorio:prototype'
@@ -890,9 +891,15 @@ export function getEntitySize(
     }
 }
 
-// The game centers a 3x3 rail support on a whole number, where only an even size belongs.
+/**
+ * The size to line an entity up with the tile grid by. The game centers every
+ * rail and rail support on whole numbers, which is where an even size belongs,
+ * though several of them cover an odd number of tiles.
+ */
 export function getEntityAlignSize(e: EntityWithOwnerPrototype, dir: number = 0): IPoint {
-    return e.type === 'rail-support' ? { x: 4, y: 4 } : getEntitySize(e, dir)
+    const { x, y } = getEntitySize(e, dir)
+    if (e.type !== 'rail-support' && railHalf(e.type, dir) === undefined) return { x, y }
+    return { x: x + (x % 2), y: y + (y % 2) }
 }
 
 /** Runtime tile sizes measured in tools/oracle/fixtures/entity-tile-size.json.
