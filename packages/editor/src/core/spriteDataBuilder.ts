@@ -2843,7 +2843,11 @@ function draw_rail_support(e: RailSupportPrototype): (data: IDrawData) => readon
     return (data: IDrawData) => {
         const layers = (e as any).graphics_set.structure.layers
         if (!layers || layers.length === 0) return []
-        return [duplicateAndSetPropertyUsing(layers[0], 'x', 'width', data.dir / 4)]
+        // 8 frames in two rows cover half a turn, and opposite directions share one.
+        const frame = data.dir % layers[0].direction_count
+        const perRow = layers[0].line_length
+        const support = duplicateAndSetPropertyUsing(layers[0], 'x', 'width', frame % perRow)
+        return [setPropertyUsing(support, 'y', 'height', Math.floor(frame / perRow))]
     }
 }
 function draw_reactor(e: ReactorPrototype): (data: IDrawData) => readonly SpriteData[] {
