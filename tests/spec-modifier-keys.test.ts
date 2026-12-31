@@ -129,6 +129,14 @@ const ALLOWLIST: AllowedChord[] = [
             'DOM input has focus at that point in the spec.',
     },
     {
+        file: 'infinity-chest-editor.spec.ts',
+        chord: 'Control+KeyZ',
+        reason:
+            "drives the editor's own undo keybind through actions.ts, same as " +
+            "chest-filters.spec.ts's entry above. The press follows a click on a " +
+            'mode button, which is canvas, so no DOM input has focus.',
+    },
+    {
         file: 'entity-quality.spec.ts',
         chord: 'Control+KeyZ',
         reason:
