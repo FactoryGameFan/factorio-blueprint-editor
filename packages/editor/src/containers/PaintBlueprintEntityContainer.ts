@@ -13,6 +13,7 @@ export type BlueprintEntityPlacement =
     | { type: 'replace' }
     | { type: 'rotate' }
     | { type: 'create' }
+    | { type: 'existing'; entity: Entity }
     | { type: 'blocked' }
 
 export class PaintBlueprintEntityContainer {
@@ -76,7 +77,8 @@ export class PaintBlueprintEntityContainer {
      * same order and short-circuits the same way.
      */
     private checkBuildable(): void {
-        const allow = this.planPlacement().type !== 'blocked'
+        const { type } = this.planPlacement()
+        const allow = type !== 'blocked' && type !== 'existing'
 
         for (const s of this.entitySprites) {
             F.applyTint(s, {
@@ -141,16 +143,26 @@ export class PaintBlueprintEntityContainer {
         )
         if (rotated) return { type: 'rotate' }
 
-        return grid.isAreaAvailable(this.entity.name, position, direction, orientation)
-            ? { type: 'create' }
-            : { type: 'blocked' }
+        if (grid.isAreaAvailable(this.entity.name, position, direction, orientation)) {
+            return { type: 'create' }
+        }
+
+        const entity = grid.getIdenticalEntity(
+            this.entity.name,
+            direction,
+            position,
+            this.entity.quality,
+            orientation
+        )
+        return entity ? { type: 'existing', entity } : { type: 'blocked' }
     }
 
     /**
      * The entity this placed, or undefined where it placed none - which is the
-     * normal outcome of three of the four paths below, not a failure. A fast
+     * normal outcome of four of the five paths below, not a failure. A fast
      * replace and a rotate-in-place both reuse an entity that already exists,
-     * and an unavailable area places nothing at all.
+     * and an unavailable area places nothing at all, even where an identical
+     * entity fills it.
      *
      * The one caller, PaintBlueprintContainer.placeEntityContainer, is building
      * an old-entity-number -> new-entity-number map to copy wires through, and
