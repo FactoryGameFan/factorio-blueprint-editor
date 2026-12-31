@@ -3,6 +3,8 @@ import { Entity } from '../../core/Entity'
 import { ICondition } from '../../types'
 import { TextInput } from '../controls/TextInput'
 import { Checkbox } from '../controls/Checkbox'
+import { ScrollArea } from '../controls/ScrollArea'
+import { layoutRichTextBlock } from '../controls/richTextLine'
 import F from '../controls/functions'
 import { styles } from '../style'
 import G from '../../common/globals'
@@ -17,6 +19,12 @@ const ICON_COL_WIDTH = 24
 const COMPARATOR_COL_WIDTH = 18
 const VALUE_COL_WIDTH = 40
 const CONDITION_WIDTH = ICON_COL_WIDTH + COMPARATOR_COL_WIDTH + VALUE_COL_WIDTH
+const TEXT_X = 24
+const TEXT_ICON_SIZE = 16
+/** Between a message and its condition's signs. */
+const TEXT_GAP = 6
+/** The list scrolls past this, the height of every row with a one-line message. */
+const MAX_LIST_HEIGHT = (MAX_ROWS + 1) * ROW_HEIGHT
 
 /*
     Every icon this file draws is named by the blueprint, in
@@ -71,6 +79,40 @@ function createConditionDisplay(condition: ICondition | undefined): Container {
     return container
 }
 
+/** Draws the icon, message and signs of one condition. A long message makes the row higher. */
+function createParameterRow(param: NonNullable<Entity['displayPanelParameters']>[number]): {
+    row: Container
+    height: number
+} {
+    const row = new Container()
+
+    const iconName = param.icon?.name
+    if (iconName) {
+        const icon = F.SafeIcon(iconName, () => F.CreateIcon(iconName, 20))
+        icon.position.set(10, 10)
+        row.addChild(icon)
+    }
+
+    let height = ROW_HEIGHT
+    if (param.text) {
+        const message = layoutRichTextBlock(
+            `"${param.text}"`,
+            styles.dialog.label,
+            TEXT_ICON_SIZE,
+            { maxWidth: ROW_WIDTH - CONDITION_WIDTH - TEXT_X - TEXT_GAP }
+        )
+        message.block.position.set(TEXT_X, 2)
+        row.addChild(message.block)
+        height = Math.max(ROW_HEIGHT, Math.ceil(message.height) + 8)
+    }
+
+    const conditionDisplay = createConditionDisplay(param.condition)
+    conditionDisplay.position.x = ROW_WIDTH - CONDITION_WIDTH
+    row.addChild(conditionDisplay)
+
+    return { row, height }
+}
+
 /**
  * Display Panel Editor.
  *
@@ -82,11 +124,27 @@ function createConditionDisplay(condition: ICondition | undefined): Container {
  */
 export class DisplayPanelEditor extends Editor {
     public constructor(entity: Entity) {
-        const allParameters = entity.displayPanelParameters || []
-        const parameters = allParameters.slice(0, MAX_ROWS)
         const connected = entity.generateConnector
-        const rowCount = parameters.length + (allParameters.length > MAX_ROWS ? 1 : 0)
-        const height = connected ? 222 + rowCount * ROW_HEIGHT : 214
+        const allParameters = (connected && entity.displayPanelParameters) || []
+        const list = new Container()
+        let listHeight = 0
+        for (const param of allParameters.slice(0, MAX_ROWS)) {
+            const { row, height } = createParameterRow(param)
+            row.position.y = listHeight
+            list.addChild(row)
+            listHeight += height
+        }
+        if (allParameters.length > MAX_ROWS) {
+            const more = new Text({
+                text: `+${allParameters.length - MAX_ROWS} more`,
+                style: styles.dialog.label,
+            })
+            more.position.y = listHeight
+            list.addChild(more)
+            listHeight += ROW_HEIGHT
+        }
+        const shownHeight = Math.min(listHeight, MAX_LIST_HEIGHT)
+        const height = connected ? 222 + shownHeight : 214
 
         super(320, height, entity)
 
@@ -107,33 +165,15 @@ export class DisplayPanelEditor extends Editor {
 
         if (connected) {
             this.addLabel(12, 190, 'Conditions (read only):')
-            parameters.forEach((param, i) => {
-                const row = new Container()
-                row.position.set(12, 210 + i * ROW_HEIGHT)
-
-                const iconName = param.icon?.name
-                if (iconName) {
-                    const icon = F.SafeIcon(iconName, () => F.CreateIcon(iconName, 20))
-                    icon.position.set(10, 10)
-                    row.addChild(icon)
-                }
-
-                const text = param.text ? `"${param.text}"` : ''
-                row.addChild(this.addLabel(24, 4, text))
-
-                const conditionDisplay = createConditionDisplay(param.condition)
-                conditionDisplay.position.x = ROW_WIDTH - CONDITION_WIDTH
-                row.addChild(conditionDisplay)
-
-                this.addChild(row)
+            const scrollArea = new ScrollArea({
+                width: ROW_WIDTH,
+                height: shownHeight,
+                trackX: ROW_WIDTH,
             })
-            if (allParameters.length > MAX_ROWS) {
-                this.addLabel(
-                    12,
-                    210 + parameters.length * ROW_HEIGHT,
-                    `+${allParameters.length - MAX_ROWS} more`
-                )
-            }
+            scrollArea.position.set(12, 210)
+            scrollArea.content.addChild(list)
+            scrollArea.contentHeight = listHeight
+            this.addChild(scrollArea)
             return
         }
 

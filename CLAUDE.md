@@ -343,8 +343,10 @@ over exact pins.
   `packages/worker/wrangler.jsonc` in local development. Do not use
   `npm audit fix --force` or override Miniflare on its own; validate the Worker
   with `wrangler dev --local`.
-- `ajv` is ~100 kB minified and nothing branches on its result; `bpString.ts`
-  logs and loads whether validation passes or fails.
+- `ajv` and `blueprintSchema.json` load with the first blueprint, not with the
+  page (#158). Reach them only through `schemaErrors.ts`; a static import puts
+  both back into the entry chunk. Nothing branches on the result: `bpString.ts`
+  warns and loads the blueprint whether validation passes, fails or cannot run.
 
 ## Architecture
 
@@ -746,7 +748,7 @@ against the CSP in `packages/website/public/_headers` that permits them.
   `try` (an `OverlayContainer` or `SafeIcon` boundary) that is a missing icon;
   on a path with none it loses the whole blueprint (#231 was this). Rich-text
   `[planet=...]`, `[space-location=...]` and `[quality=...]` tags draw as icons
-  too, through `richTextIcons.ts`; a name the data lacks is printed as typed.
+  too, through `richTextIcons.ts`; a name the data lacks is written as words.
   `item-request-proxy`, the root book icon, is still not exported.
 - `getDirName` throws on diagonal directions, so any `draw_*` that calls it
   renders a placeholder for a diagonally-placed entity. Around 20 call sites
@@ -863,15 +865,16 @@ against the CSP in `packages/website/public/_headers` that permits them.
   were measured against 2.0.77 screenshots; the data export carries no quality
   prototypes or icons. Requester and buffer chests get none, because the game
   draws no request icons on them in alt mode.
-- An infinity chest's 2.1 logistic mode is kept but not editable (#611). The
-  mode is `override_logistic_mode`, and its requests use the ordinary
-  `request_filters` sections; `tools/oracle/fixtures/infinity-chest-modes.json`
-  has every shape the game writes. Two of its import results bind any editor
-  for it: the game refuses the whole string if the mode is written as `none`
-  (no mode means no key), and it silently drops requests on a chest with no
-  mode or a provider mode, so switching modes must move them to `saved_*` the
-  way the game does. `tests/infinity-chest-modes.test.ts` pins that every key
-  survives a round trip.
+- An infinity chest's 2.1 logistic mode is set from its dialog (#611).
+  `logisticMode.ts` has the rules for what a switch or a copy does to its
+  requests, and its test holds them to the game
+  (`tools/oracle/fixtures/infinity-chest-switch.json`). Write the mode through
+  `Entity.logisticMode`, never the key alone: the game refuses the whole string
+  if the mode is written as `none` (no mode means no key), and it silently drops
+  requests left on a chest whose mode takes none. Two gaps remain. Copying
+  between an infinity chest and a logistic chest or a machine does nothing here,
+  though the game carries requests across. And the items the chest makes have no
+  editor.
 - Keybind labels in the shortcut bar's hover text name each key by its place on
   a US QWERTY keyboard, because actions match `KeyboardEvent.code`. On other
   layouts the printed letter differs: German Undo shows Z but works on the key

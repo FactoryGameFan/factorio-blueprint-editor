@@ -54,12 +54,14 @@ beforeAll(() => {
                     type: 'container',
                     name: 'iron-chest',
                     collision_box: box(0.35),
-                    circuit_connector: {
-                        points: {
-                            wire: { red: point.red, green: point.green },
-                            shadow: { red: point.red, green: point.green },
+                    circuit_connector: [
+                        {
+                            points: {
+                                wire: { red: point.red, green: point.green },
+                                shadow: { red: point.red, green: point.green },
+                            },
                         },
-                    },
+                    ],
                 },
                 'medium-electric-pole': {
                     type: 'electric-pole',

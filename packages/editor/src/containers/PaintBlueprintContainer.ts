@@ -194,10 +194,13 @@ export class PaintBlueprintContainer extends PaintContainer<EntitySprite> {
 
         this.bpc.bp.history.transaction('Create Entities', () => {
             const oldEntIDToNewEntID = new Map<number, number>()
+            const existing = new Map<number, number>()
             for (const [entity, container, placement] of placements) {
                 const e = container.placeEntityContainer(placement)
                 if (e) {
                     oldEntIDToNewEntID.set(entity.entityNumber, e.entityNumber)
+                } else if (placement.type === 'existing') {
+                    existing.set(entity.entityNumber, placement.entity.entityNumber)
                 }
             }
 
@@ -205,7 +208,8 @@ export class PaintBlueprintContainer extends PaintContainer<EntitySprite> {
             // map (#343). Inside this transaction, so the paste stays one undo.
             this.bpc.bp.wireConnections.wirePastedEntities(
                 this.bp.wireConnections,
-                oldEntIDToNewEntID
+                oldEntIDToNewEntID,
+                existing
             )
         })
     }

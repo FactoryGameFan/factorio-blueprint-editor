@@ -137,6 +137,14 @@ export interface LogisticSection {
     active?: number
 }
 
+/** An infinity chest's mode. The game refuses the whole string over any other value. */
+export type LogisticMode =
+    | 'active-provider'
+    | 'passive-provider'
+    | 'storage'
+    | 'requester'
+    | 'buffer'
+
 export interface LogisticSections {
     sections?: LogisticSection[]
     trash_not_requested?: boolean
@@ -393,6 +401,15 @@ export interface IEntity {
         remove_unfiltered_items?: boolean
     }
 
+    /** post 2.1 - only present if entity is infinity-container with a logistic mode */
+    override_logistic_mode?: LogisticMode
+    /** post 2.1 - an infinity-container's requests, kept while its mode takes none */
+    saved_request_filters?: LogisticSections
+    /** post 2.1 - only present if entity is infinity-container that was a requester */
+    saved_request_from_buffers?: boolean
+    /** post 2.1 - an infinity-container's storage filter, kept while it is in another mode */
+    saved_storage_filters?: LogisticSections
+
     /** only present if entity is rail-signal or rail-chain-signal on elevated rails */
     rail_layer?: string
 
@@ -435,10 +452,11 @@ export interface IEntity {
         /** 0 = pulse, 1 = hold, only present if entity is of type transport-belt and circuit_read_hand_contents is true */
         circuit_contents_read_mode?: defines.control_behavior.transport_belt.content_read_mode
 
-        /** only present if entity is cargo landing pad, buffer-chest or requester-chest */
-        circuit_mode_of_operation?:
-            | defines.control_behavior.cargo_landing_pad.exclusive_mode
-            | defines.control_behavior.logistic_container.exclusive_mode
+        /**
+         * Only present if entity is cargo landing pad, buffer-chest or requester-chest.
+         * 2.0's `exclusive_mode`, which the 2.1 API no longer defines.
+         */
+        circuit_mode_of_operation?: number
 
         // only present if entity is roboport
         /** pre 2.0 */

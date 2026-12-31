@@ -11,6 +11,7 @@ import {
     ICondition,
     SelectorCombinatorOperation,
     LogisticSection,
+    LogisticMode,
     LogisticSections,
     ScheduleData,
     SplitterFilter,
@@ -37,7 +38,7 @@ import FD, {
     isModule,
     isRoboport,
     mapBoundingBox,
-    getMaxWireDistance,
+    getWireReach,
     getAutoConnectWireCount,
     hasModuleFunctionality,
     recipeSupportsModule,
@@ -49,6 +50,7 @@ import FD, {
     usesMirroring,
 } from './factorioData'
 import { Blueprint } from './Blueprint'
+import { copyLogisticMode, LogisticFields, switchLogisticMode, takesRequests } from './logisticMode'
 import { WireConnections } from './WireConnections'
 import { getBeltWireConnectionIndex, getPipeWireConnectionIndex } from './spriteDataBuilder'
 import {
@@ -209,6 +211,7 @@ export interface EntityEvents {
     filterMode: [mode: FilterMode]
     logisticChestFilters: []
     requestFromBufferChest: []
+    logisticMode: [mode: LogisticMode | undefined]
     station: []
     manualTrainsLimit: []
     color: []
@@ -235,10 +238,31 @@ const PLACEMENT_KEYS = [
 
 export type Placement = Pick<IEntity, 'position' | (typeof PLACEMENT_KEYS)[number]>
 
+/** The game turns these with a blueprint even with no fluid to connect. */
 const TURNS_WITHOUT_FLUID: ReadonlySet<string> = new Set([
     'assembling-machine',
     'electric-energy-interface',
     'furnace',
+])
+
+/** Without `supports` in tools/oracle/fixtures/turn-blueprint.json. An 8-way railgun turret has it. */
+const LOSES_DIRECTION: ReadonlySet<string> = new Set([
+    'agricultural-tower',
+    'ammo-turret',
+    'electric-turret',
+    'lightning-attractor',
+    'turret',
+])
+
+/** The game writes north for south and east for west where both ends are alike. */
+const SAME_BOTH_ENDS: ReadonlySet<string> = new Set([
+    'elevated-half-diagonal-rail',
+    'elevated-straight-rail',
+    'gate',
+    'generator',
+    'half-diagonal-rail',
+    'rail-support',
+    'straight-rail',
 ])
 
 /** Rails whose mirror image is two directions on (tools/oracle/fixtures/turn-blueprint.json). */
@@ -477,7 +501,20 @@ export class Entity extends EventEmitter<EntityEvents> {
     }
 
     public get maxWireDistance(): number {
-        return getMaxWireDistance(this.entityData)
+        return getWireReach(this.entityData, this.quality)
+    }
+
+    /** The selection box turned with the entity, in tiles from its position. */
+    public get selectionBox(): { min: IPoint; max: IPoint } {
+        const box = this.entityData.selection_box
+        if (box === undefined) return { min: { x: 0, y: 0 }, max: { x: 0, y: 0 } }
+        // A signal can face a diagonal, which keeps the box unturned.
+        const direction = this.direction % 4 === 0 ? this.direction : 0
+        const [a, b] = mapBoundingBox(box).map(p => util.rotatePointBasedOnDir(p, direction))
+        return {
+            min: { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) },
+            max: { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y) },
+        }
     }
 
     public get autoConnectWireCount(): number {
@@ -870,6 +907,7 @@ export class Entity extends EventEmitter<EntityEvents> {
         ) {
             return FD.utilityConstants.max_logistic_filter_count
         }
+        if (takesRequests(this.logisticMode)) return FD.utilityConstants.max_logistic_filter_count
         return 0
     }
 
@@ -897,13 +935,36 @@ export class Entity extends EventEmitter<EntityEvents> {
      * `maxFilters` instead.
      */
     public get filterSlots(): number {
-        if (this.name === 'buffer-chest' || this.name === 'requester-chest') {
-            return this.logisticChestFilters.reduce(
-                (max, filter) => Math.max(max, filter.index),
-                Entity.LOGISTIC_FILTER_ROWS * FD.utilityConstants.logistic_slots_per_row
-            )
+        if (
+            this.name === 'buffer-chest' ||
+            this.name === 'requester-chest' ||
+            takesRequests(this.logisticMode)
+        ) {
+            return this.requestSlots
         }
         return this.maxFilters
+    }
+
+    /**
+     * Slots to draw for a chest's requests, `filterSlots` above without the
+     * question of whether the chest takes any now. An infinity chest's dialog
+     * draws its grid once and shows it when the mode does, so the requests it
+     * has saved count too (#611).
+     *
+     * Capped at the game's own 1000 slots. The index comes straight out of the
+     * blueprint, and the dialog builds a slot for every number up to it, so an
+     * absurd one would hang the page.
+     */
+    public get requestSlots(): number {
+        const { max_logistic_filter_count, logistic_slots_per_row } = FD.utilityConstants
+        const saved = this.m_rawEntity.saved_request_filters?.sections?.[0]?.filters
+        return [...this.logisticChestFilters, ...(Array.isArray(saved) ? saved : [])].reduce(
+            (max, { index }) =>
+                Number.isInteger(index)
+                    ? Math.max(max, Math.min(index, max_logistic_filter_count))
+                    : max,
+            Entity.LOGISTIC_FILTER_ROWS * logistic_slots_per_row
+        )
     }
 
     /** List of all filter(s) for splitters, inserters and logistic chests */
@@ -1136,6 +1197,57 @@ export class Entity extends EventEmitter<EntityEvents> {
             .onDone(() => this.emit('inserterFilters'))
             .onDone(() => this.emit('filters'))
             .commit()
+    }
+
+    /**
+     * The filters an entity's dialog edits. Those are its `filters`, except on
+     * an infinity chest: there `filters` are the items it makes, which have no
+     * dialog, and the slots are its logistic requests (#611).
+     */
+    public get dialogFilters(): IFilter[] | undefined {
+        if (this.type !== 'infinity-container') return this.filters
+        return takesRequests(this.logisticMode) ? this.logisticChestFilters : []
+    }
+    public set dialogFilters(list: IFilterSlot[] | undefined) {
+        if (this.type !== 'infinity-container') {
+            this.filters = list
+        } else if (takesRequests(this.logisticMode)) {
+            this.logisticChestFilters = list?.filter(isSetFilter)
+        }
+    }
+
+    /** An infinity chest's logistic mode, or undefined for none (#611) */
+    public get logisticMode(): LogisticMode | undefined {
+        return this.m_rawEntity.override_logistic_mode
+    }
+    public set logisticMode(mode: LogisticMode | undefined) {
+        if (this.logisticMode === mode) return
+        this.writeLogisticFields(switchLogisticMode(this.m_rawEntity, mode))
+    }
+
+    private writeLogisticFields(fields: LogisticFields): void {
+        const write = <K extends keyof LogisticFields>(key: K): void => {
+            if (sameSetting(this.m_rawEntity[key], fields[key])) return
+            // Each write reports, as an undo replays them in the other order.
+            this.m_BP.history
+                .updateValue<IEntity, K>(
+                    this.m_rawEntity,
+                    key,
+                    fields[key] as IEntity[K],
+                    'Change logistic mode'
+                )
+                .onDone(() => this.emit('logisticMode', this.logisticMode))
+                .onDone(() => this.emit('filters'))
+                .onDone(() => this.emit('requestFromBufferChest'))
+                .commit()
+        }
+        this.m_BP.history.transaction('Change logistic mode', () => {
+            write('override_logistic_mode')
+            write('request_filters')
+            write('saved_request_filters')
+            write('saved_request_from_buffers')
+            write('saved_storage_filters')
+        })
     }
 
     /** Logistic chest filters */
@@ -1676,9 +1788,15 @@ export class Entity extends EventEmitter<EntityEvents> {
         return new Entity(updatedRawEntity, this.m_BP)
     }
 
-    /** The game turns these with a blueprint even with no fluid to connect. */
+    /** The direction that the game's own blueprint would hold after a turn. */
     private turnedDirection(direction: number): number {
         if (TURNS_WITHOUT_FLUID.has(this.type)) return direction
+        // A train from the game has only an `orientation`.
+        if (this.orientation !== undefined) return 0
+        const eightWays = this.entityData.flags?.includes('building-direction-8-way')
+        if (LOSES_DIRECTION.has(this.type) && !eightWays) return 0
+        const straight = this.type === 'legacy-straight-rail' && direction % 4 === 0
+        if (straight || SAME_BOTH_ENDS.has(this.type)) return direction % 8
         return this.constrainDirection(direction)
     }
 
@@ -2004,6 +2122,25 @@ export class Entity extends EventEmitter<EntityEvents> {
             // PASTE REQUESTER CHEST SETTINGS
             if (this.name === 'requester-chest' && sourceEntity.name === 'requester-chest') {
                 this.requestFromBufferChest = sourceEntity.requestFromBufferChest
+            }
+
+            // PASTE INFINITY CHEST SETTINGS (tools/oracle/fixtures/infinity-chest-switch.json)
+            if (this.type === 'infinity-container' && sourceEntity.type === 'infinity-container') {
+                this.writeLogisticFields(
+                    copyLogisticMode(sourceEntity.m_rawEntity, this.m_rawEntity)
+                )
+                const settings = sourceEntity.m_rawEntity.infinity_settings
+                if (!sameSetting(this.m_rawEntity.infinity_settings, settings)) {
+                    this.m_BP.history
+                        .updateValue(
+                            this.m_rawEntity,
+                            'infinity_settings',
+                            settings && util.duplicate(settings),
+                            'Change infinity filters'
+                        )
+                        .onDone(() => this.emit('filters'))
+                        .commit()
+                }
             }
 
             /*

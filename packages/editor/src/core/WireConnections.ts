@@ -223,6 +223,9 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
      * shared here rather than on `Entity` because it is symmetric in the two
      * entities, where a method on one would have to pretend it belongs to
      * only one of them (issue #390).
+     *
+     * Two poles measure between their centers. Any other pair measures the gap
+     * between the two selection boxes. Measured in tools/oracle/probe-wire-reach.mjs.
      */
     public static reaches(
         a: Entity,
@@ -230,7 +233,20 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
         aPosition = a.position,
         bPosition = b.position
     ): boolean {
-        return U.pointInCircle(bPosition, aPosition, Math.min(a.maxWireDistance, b.maxWireDistance))
+        const reach = Math.min(a.maxWireDistance, b.maxWireDistance)
+        if (a.type === 'electric-pole' && b.type === 'electric-pole') {
+            return U.pointInCircle(bPosition, aPosition, reach)
+        }
+        const boxA = a.selectionBox
+        const boxB = b.selectionBox
+        const gap = (axis: 'x' | 'y'): number =>
+            Math.max(
+                0,
+                aPosition[axis] + boxA.min[axis] - bPosition[axis] - boxB.max[axis],
+                bPosition[axis] + boxB.min[axis] - aPosition[axis] - boxA.max[axis]
+            )
+        // The boxes hold tenths, so an exact reach can come out a hair over.
+        return Math.hypot(gap('x'), gap('y')) <= reach + 1e-6
     }
 
     public has(connection: IConnection): boolean {
@@ -472,20 +488,24 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
      * `oldEntIDToNewEntID` maps each pasted entity's number in `source` to the
      * number it got here; an entity the paste did not create (a fast replace, a
      * rotate in place) is absent from it, so its wires are not copied and it is
-     * not auto-wired. Its order is the order the paste created them in, which
+     * not auto-wired. `existing` holds the ones that landed on an identical
+     * entity, which the game wires but does not auto-wire.
+     * `oldEntIDToNewEntID` runs in the order the paste created them in, which
      * breaks distance ties the way the game's blueprint list order does. The
      * caller holds the paste's transaction, so the entities,
      * their wires and the auto-wires are one undo step.
      */
     public wirePastedEntities(
         source: WireConnections,
-        oldEntIDToNewEntID: ReadonlyMap<number, number>
+        oldEntIDToNewEntID: ReadonlyMap<number, number>,
+        existing: ReadonlyMap<number, number> = new Map()
     ): void {
-        for (const [oldID] of oldEntIDToNewEntID) {
+        const pasted = new Map([...oldEntIDToNewEntID, ...existing])
+        for (const [oldID] of pasted) {
             for (const connection of source.getEntityConnections(oldID)) {
-                const en0 = oldEntIDToNewEntID.get(connection.cps[0].entityNumber)
-                const en1 = oldEntIDToNewEntID.get(connection.cps[1].entityNumber)
-                // only copy a wire when both of its ends were pasted
+                const en0 = pasted.get(connection.cps[0].entityNumber)
+                const en1 = pasted.get(connection.cps[1].entityNumber)
+                // only copy a wire when both of its ends are on the map
                 if (en0 === undefined || en1 === undefined) continue
                 this.create({
                     ...connection,
@@ -497,7 +517,7 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
             }
         }
 
-        this.autoConnectPoles(oldEntIDToNewEntID.values())
+        this.autoConnectPoles(oldEntIDToNewEntID.values(), existing.values())
     }
 
     /**
@@ -508,7 +528,8 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
      *
      * - A new pole wires only to a pole that is not new. Two poles built by one
      *   paste never auto-wire to each other; only the blueprint's own wires join
-     *   them.
+     *   them. The same holds for an `existing` pole that a pasted one landed on
+     *   (tools/oracle/fixtures/paste-onto-existing.json).
      * - Every (new, old) pair within reach is a candidate - the reach being the
      *   shorter of the two poles' own, edge included - and all of them are
      *   tried in one walk, closest first by straight-line distance. Not
@@ -531,8 +552,9 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
      * - A pair is skipped when the two poles already share a copper neighbour,
      *   so no triangle is made. Direct neighbours only, not the whole network.
      */
-    public autoConnectPoles(newPoles: Iterable<number>): void {
+    public autoConnectPoles(newPoles: Iterable<number>, existing: Iterable<number> = []): void {
         const isNew = new Set(newPoles)
+        const inPaste = new Set([...isNew, ...existing])
 
         const pairs: {
             newPole: Entity
@@ -554,7 +576,7 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
                 h: areaSize,
             })
             for (const oldPole of nearby) {
-                if (oldPole.type !== 'electric-pole' || isNew.has(oldPole.entityNumber)) continue
+                if (oldPole.type !== 'electric-pole' || inPaste.has(oldPole.entityNumber)) continue
                 if (!WireConnections.reaches(newPole, oldPole)) continue
                 const dx = newPole.position.x - oldPole.position.x
                 const dy = newPole.position.y - oldPole.position.y

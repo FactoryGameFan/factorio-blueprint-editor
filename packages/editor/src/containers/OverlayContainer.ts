@@ -25,7 +25,7 @@ import { mirrorDirection, mirrorPoint } from '../core/mirroring'
 import { drawShapes } from '../common/drawShapes'
 import { ZOOM_MAX } from '../core/zoomLevels'
 import type { IconShape } from '../core/shortcutIcons'
-import { layoutRichTextLine } from '../UI/controls/richTextLine'
+import { layoutRichTextBlock, layoutRichTextLine } from '../UI/controls/richTextLine'
 import {
     CURSOR_BOX_FRAME,
     CornerSize,
@@ -230,14 +230,12 @@ export class OverlayContainer extends Container {
             const fbs = getFluidBoxes(
                 entity.entityData,
                 entity.assemblerHasFluidInputs || entity.assemblerHasFluidOutputs
+            ).filter(
+                conn =>
+                    !isCraftingMachine(entity.entityData) ||
+                    (entity.assemblerHasFluidInputs && conn.production_type === 'input') ||
+                    (entity.assemblerHasFluidOutputs && conn.production_type === 'output')
             )
-                .filter(
-                    conn =>
-                        !isCraftingMachine(entity.entityData) ||
-                        (entity.assemblerHasFluidInputs && conn.production_type === 'input') ||
-                        (entity.assemblerHasFluidOutputs && conn.production_type === 'output')
-                )
-                .filter(fb => !fb.hide_connection_info)
 
             for (const [i, fb] of fbs.entries()) {
                 let filter = fb.filter
@@ -263,16 +261,14 @@ export class OverlayContainer extends Container {
                     ))
                         continue
                     /*
-                        Factorio 2.1 moved hide_connection_info from the fluid box,
-                        filtered above, onto each connection (changelog 2.1.0:
+                        Factorio 2.1 moved hide_connection_info from the fluid box
+                        onto each connection (changelog 2.1.0:
                         "Added PipeConnectionDefinition::hide_connection_info.
                         Removed FluidBox::hide_connection_info."). Read only at
                         the box, every pipe, pipe-to-ground and storage tank
-                        drew arrows the game hides. typed-factorio still
-                        describes 2.0, hence the cast.
+                        drew arrows the game hides.
                     */
-                    if ((connection as { hide_connection_info?: boolean }).hide_connection_info)
-                        continue
+                    if (connection.hide_connection_info) continue
 
                     /*
                         `position` and `positions` are a discriminated union in the
@@ -958,23 +954,21 @@ export class OverlayContainer extends Container {
 }
 
 /**
- * A single line of display panel text, on a padded semi-transparent
+ * Display panel text with its rich text drawn, on a padded semi-transparent
  * background, anchored above its own origin - callers position the origin at
  * the point in the world the label should hang above.
  */
 function createDisplayPanelLabel(text: string): Container {
-    const label = new Text({
-        text,
-        style: new TextStyle({ fontSize: 16, fill: 0xffffff, align: 'center' }),
-    })
-    label.anchor.set(0.5, 1)
-    return withLabelBackground(label, label.width, label.height)
+    const style = new TextStyle({ fontSize: 16, fill: 0xffffff })
+    const { block, width, height } = layoutRichTextBlock(text, style, 20, { align: 'center' })
+    block.position.set(-width / 2, -height)
+    return withLabelBackground(block, width, height)
 }
 
 /**
  * A train stop's name as one line, with its icon tags drawn as icons in line
  * with the text - see core/richTextIcons.ts. A tag whose icon cannot be built
- * is printed as typed rather than dropped. Same look and anchoring as
+ * is written as words rather than dropped. Same look and anchoring as
  * `createDisplayPanelLabel`. Labelled `station-name`, and each icon
  * `icon:<name>`, for the `stationNameRuns` test hook.
  */

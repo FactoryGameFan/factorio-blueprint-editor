@@ -48,12 +48,12 @@ const stackingSize = (entity: Entity): number => {
     return x * y
 }
 
-/** `direction` says nothing about a loaded train, which reads 0 whichever way it faces. */
+/** A loaded train reads 0 whichever way it faces, and a pole turns with its wires. */
 const facesTheSameWay = (entity: Entity, direction: number, orientation?: number): boolean =>
     isRollingStock(entity.entityData)
         ? rollingStockHeading(entity.orientation, entity.direction) ===
           rollingStockHeading(orientation, direction)
-        : entity.direction === direction
+        : entity.type === 'electric-pole' || entity.direction === direction
 
 /** Moves X and Y to top left corner from middle (anchor 0.5 0.5 => 0 0) */
 const processArea = (area: IArea): IArea => ({
@@ -828,6 +828,25 @@ export class PositionGrid {
             return undefined
         }
         return entity
+    }
+
+    /** The same thing already here, facing the same way and of the same quality. */
+    public getIdenticalEntity(
+        name: string,
+        direction: number,
+        pos: IPoint,
+        quality: string | undefined,
+        orientation?: number
+    ): Entity | undefined {
+        const size = getEntitySize(FD.entities[name], direction, orientation)
+        return this.getEntitiesInArea({ x: pos.x, y: pos.y, w: size.x, h: size.y }).find(
+            entity =>
+                entity.name === name &&
+                entity.position.x === pos.x &&
+                entity.position.y === pos.y &&
+                facesTheSameWay(entity, direction, orientation) &&
+                (entity.quality ?? 'normal') === (quality ?? 'normal')
+        )
     }
 
     /**

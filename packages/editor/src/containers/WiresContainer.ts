@@ -5,6 +5,7 @@ import {
     IConnectionPoint,
     IDrawableConnection,
     IEntityConnectionPoint,
+    WireConnections,
 } from '../core/WireConnections'
 import U from '../core/geometry'
 import { Entity } from '../core/Entity'
@@ -170,6 +171,17 @@ export class WiresContainer extends Container {
         return entity
     }
 
+    private reaches({ cps: [a, b] }: IDrawableConnection): boolean {
+        if (!('position' in a) && !('position' in b)) {
+            return WireConnections.reaches(this.entityOf(a), this.entityOf(b))
+        }
+        // Only the anchored end limits a wire with a loose end.
+        const [loose, anchor] = 'position' in a ? [a, b] : [b, a]
+        if (!('position' in loose) || 'position' in anchor) return true
+        const entity = this.entityOf(anchor)
+        return U.pointInCircle(loose.position, entity.position, entity.maxWireDistance)
+    }
+
     private getWireSprite(connection: IDrawableConnection): Sprite {
         const getWirePos = (cp: IConnectionPoint, color: string): IPoint => {
             if ('position' in cp) {
@@ -188,25 +200,11 @@ export class WiresContainer extends Container {
                 y: (entity.position.y + point[1]) * 32,
             }
         }
-        const getPos = (cp: IConnectionPoint): IPoint =>
-            'position' in cp ? cp.position : this.entityOf(cp).position
-        /** A loose end has no reach of its own; only the anchored ends constrain it. */
-        const getMaxWireDistance = (cp: IConnectionPoint): number | undefined =>
-            'position' in cp ? undefined : this.entityOf(cp).maxWireDistance
-        const connectionsReach = U.pointInCircle(
-            getPos(connection.cps[0]),
-            getPos(connection.cps[1]),
-            Math.min(
-                Infinity,
-                ...connection.cps.map(getMaxWireDistance).filter(d => d !== undefined)
-            )
-        )
-
         return WiresContainer.createWire(
             getWirePos(connection.cps[0], connection.color),
             getWirePos(connection.cps[1], connection.color),
             connection.color,
-            connectionsReach
+            this.reaches(connection)
         )
     }
 }

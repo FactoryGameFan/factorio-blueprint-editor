@@ -108,14 +108,19 @@ export class Filters extends Container<Slot<number>> {
      */
     private readonly m_SlotCount: number
 
-    public constructor(entity: Entity, amount = false, columns = 6) {
+    public constructor(
+        entity: Entity,
+        amount = false,
+        columns = 6,
+        slotCount = entity.filterSlots
+    ) {
         super()
 
         // Store entity data reference for later usage
         this.m_Entity = entity
         this.m_Amount = amount
         this.m_Columns = columns
-        this.m_SlotCount = entity.filterSlots
+        this.m_SlotCount = slotCount
 
         // Get filters from entity
         this.m_UpdateFilters()
@@ -155,7 +160,7 @@ export class Filters extends Container<Slot<number>> {
     public updateFilter(index: number, count: number): void {
         if (this.m_Filters[index].count === count) return
         this.m_Filters[index].count = count
-        this.m_Entity.filters = this.m_Filters
+        this.m_Entity.dialogFilters = this.m_Filters
         this.m_UpdateSlots()
     }
 
@@ -190,9 +195,13 @@ export class Filters extends Container<Slot<number>> {
         */
         const slots = Math.max(this.m_SlotCount, this.m_Entity.filterSlots)
         this.m_Filters = Array.from<IFilterSlot>({ length: slots })
-        const filters = this.m_Entity.filters
+        const filters = this.m_Entity.dialogFilters
         if (filters !== undefined) {
+            // No slot can hold these, and one far past the end would make the
+            // array as long as the number the blueprint names.
+            const last = Math.max(slots, FD.utilityConstants.max_logistic_filter_count)
             for (const item of filters) {
+                if (!Number.isInteger(item.index) || item.index < 1 || item.index > last) continue
                 /*
                     A quality-only filter keeps its quality and comparator here,
                     because this list is sent back whole when any slot changes
@@ -256,7 +265,7 @@ export class Filters extends Container<Slot<number>> {
 
     /** Update slot icons */
     private m_UpdateSlots(): void {
-        const held = new Map(this.m_Entity.filters?.map(filter => [filter.index, filter]))
+        const held = new Map(this.m_Entity.dialogFilters?.map(filter => [filter.index, filter]))
         for (const slot of this.children) {
             const slotIndex = slot.data
             const slotFilter = this.m_Filters[slotIndex]
@@ -331,8 +340,10 @@ export class Filters extends Container<Slot<number>> {
         if (e.button === 0) {
             if (!this.m_Amount || this.m_Filters[index].name === undefined) {
                 this.emit('selection-started')
-                const isChest = this.m_Entity.type === 'logistic-container'
-                const held = this.m_Entity.filters?.find(filter => filter.index === index + 1)
+                const isChest =
+                    this.m_Entity.type === 'logistic-container' ||
+                    this.m_Entity.type === 'infinity-container'
+                const held = this.m_Entity.dialogFilters?.find(filter => filter.index === index + 1)
                 const inv = G.UI.createInventory(
                     'Select Filter',
                     this.m_Entity.acceptedFilters,
@@ -345,7 +356,7 @@ export class Filters extends Container<Slot<number>> {
                         if (this.m_Amount) {
                             this.m_Filters[index].count = FD.items[name].stack_size
                         }
-                        this.m_Entity.filters = this.m_Filters
+                        this.m_Entity.dialogFilters = this.m_Filters
 
                         if (this.m_Amount) {
                             this.emit('selected', index, this.m_Filters[index].count)
@@ -368,7 +379,7 @@ export class Filters extends Container<Slot<number>> {
                         // Read at each ask, as undo can bring one back meanwhile.
                         isTaken: isChest
                             ? (name, { quality }) =>
-                                  (this.m_Entity.filters ?? []).some(
+                                  (this.m_Entity.dialogFilters ?? []).some(
                                       other =>
                                           other.index !== index + 1 &&
                                           other.name === name &&
@@ -389,7 +400,7 @@ export class Filters extends Container<Slot<number>> {
             this.m_Filters[index].name = undefined
             this.m_Filters[index].quality = undefined
             this.m_Filters[index].comparator = undefined
-            this.m_Entity.filters = this.m_Filters
+            this.m_Entity.dialogFilters = this.m_Filters
             if (this.m_Amount) {
                 this.emit('selected', -1, 0)
             }

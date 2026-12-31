@@ -50,7 +50,6 @@ import {
     ComparatorString,
     IPoint,
     ISignal,
-    NamedDirection,
     SelectorCombinatorOperation,
 } from '../types'
 import FD, {
@@ -82,7 +81,7 @@ import {
     EntityWithOwnerPrototype,
     TransportBeltAnimationSetWithCorners,
     Sprite as SpriteData,
-    HeatConnection,
+    HeatConnectionDefinition,
     PipeConnectionDefinition,
     FluidBox,
     Sprite4Way,
@@ -520,7 +519,7 @@ function getHeatConnections(position: IPoint, positionGrid: PositionGrid): boole
             return false
         }
 
-        const checkConnections = (connections: readonly HeatConnection[]): boolean => {
+        const checkConnections = (connections: readonly HeatConnectionDefinition[]): boolean => {
             return (
                 connections
                     .map(conn => util.rotatePointBasedOnDir(conn.position, entity.direction))
@@ -1937,7 +1936,7 @@ function draw_constant_combinator(
     }
 }
 function draw_container(e: ContainerPrototype): (data: IDrawData) => readonly SpriteData[] {
-    return () => need(e, 'picture', 'layers')
+    return () => need(need(e, 'picture') as SpriteData, 'layers')
 }
 function draw_simple_entity(e: any): (data: IDrawData) => readonly SpriteData[] {
     return (data: IDrawData) => {
@@ -2109,9 +2108,9 @@ function draw_electric_turret(
 function draw_elevated_rail(e: RailPrototype): (data: IDrawData) => readonly SpriteData[] {
     return (data: IDrawData) => {
         const dir = data.dir
-        let ps = e.pictures[util.getDirName8Way(dir)]
+        let ps = need(e, 'pictures')[util.getDirName8Way(dir)]
         if (Object.entries(ps).length === 0) {
-            ps = e.pictures[util.getDirName8Way(dir % 8)]
+            ps = need(e, 'pictures')[util.getDirName8Way(dir % 8)]
         }
         return [ps.stone_path_background, ps.stone_path, ps.backplates, ps.metals]
             .filter(p => p !== undefined)
@@ -2237,11 +2236,10 @@ function draw_gate(e: GatePrototype): (data: IDrawData) => readonly SpriteData[]
     into `pictures` (changelog 2.1.0), keyed by direction. The steam engine and
     turbine set `two_direction_only` and carry north and east alone, which are
     the old vertical and horizontal sheets, so south draws north and west draws
-    east (#598). typed-factorio still describes 2.0, hence the local type.
+    east (#598).
 */
-type GeneratorPictures21 = Partial<Record<NamedDirection, { animation?: Animation }>>
 function draw_generator(e: GeneratorPrototype): (data: IDrawData) => readonly SpriteData[] {
-    const pictures = need(e as GeneratorPrototype & { pictures?: GeneratorPictures21 }, 'pictures')
+    const pictures = need(e, 'pictures')
     return (data: IDrawData) => {
         const facing = pictures[util.getDirName(data.dir)]
         const fallback = data.dir % 8 === 0 ? pictures.north : pictures.east
@@ -2320,7 +2318,7 @@ function draw_infinity_cargo_wagon(
 function draw_infinity_container(
     e: InfinityContainerPrototype
 ): (data: IDrawData) => readonly SpriteData[] {
-    return () => need(e, 'picture', 'layers')
+    return () => need(need(e, 'picture') as SpriteData, 'layers')
 }
 function draw_inserter(e: InserterPrototype): (data: IDrawData) => readonly SpriteData[] {
     return (data: IDrawData) => {
@@ -2482,9 +2480,9 @@ const RAIL_LAYER_KEYS = [
 function draw_rail(e: RailPrototype): (data: IDrawData) => readonly SpriteData[] {
     return (data: IDrawData) => {
         const dir = data.dir
-        let ps = e.pictures[util.getDirName8Way(dir)]
+        let ps = need(e, 'pictures')[util.getDirName8Way(dir)]
         if (Object.entries(ps).length === 0) {
-            ps = e.pictures[util.getDirName8Way(dir % 8)]
+            ps = need(e, 'pictures')[util.getDirName8Way(dir % 8)]
         }
         return RAIL_LAYER_KEYS.map(k => sheetOf(need(ps, k)))
     }
@@ -2493,9 +2491,9 @@ function draw_straight_rail(e: RailPrototype): (data: IDrawData) => readonly Spr
     return (data: IDrawData) => {
         const dir = data.dir
         function getBaseSprites(): readonly SpriteData[] {
-            let ps = e.pictures[util.getDirName8Way(dir)]
+            let ps = need(e, 'pictures')[util.getDirName8Way(dir)]
             if (Object.entries(ps).length === 0) {
-                ps = e.pictures[util.getDirName8Way(dir % 8)]
+                ps = need(e, 'pictures')[util.getDirName8Way(dir % 8)]
             }
             return RAIL_LAYER_KEYS.map(k => sheetOf(need(ps, k)))
         }
@@ -2629,13 +2627,12 @@ function draw_locomotive(e: LocomotivePrototype): (data: IDrawData) => readonly 
 /*
     Factorio 2.1 moved a logistic chest's `animation` (with its opening sound
     and timing) into `robot_door` (changelog 2.1.0), the same sheets under a new
-    parent (#598). typed-factorio still describes 2.0, hence the local type.
+    parent (#598).
 */
 function draw_logistic_container(
     e: LogisticContainerPrototype
 ): (data: IDrawData) => readonly SpriteData[] {
-    const chest = e as LogisticContainerPrototype & { robot_door?: { animation?: Animation } }
-    return () => layersOf(need(chest, 'robot_door', 'animation'))
+    return () => layersOf(need(e, 'robot_door', 'animation'))
 }
 function draw_mining_drill(e: MiningDrillPrototype): (data: IDrawData) => readonly SpriteData[] {
     switch (e.name) {
@@ -2697,23 +2694,24 @@ function draw_pipe(e: PipePrototype): (data: IDrawData) => readonly SpriteData[]
         // pipe and infinity-pipe both carry every junction sprite below; a
         // missing one is data going wrong, not a pipe piece to leave undrawn.
         const pictures = need(e, 'pictures')
+        const piece = (key: keyof typeof pictures): SpriteData => sheetOf(need(pictures, key))
         if (data.positionGrid) {
             const conn = getFluidConnections(data.position, data.positionGrid)
 
             if (conn[0] && conn[1] && conn[2] && conn[3]) {
-                return [need(pictures, 'cross')]
+                return [piece('cross')]
             }
             if (conn[0] && conn[1] && conn[3]) {
-                return [need(pictures, 't_up')]
+                return [piece('t_up')]
             }
             if (conn[1] && conn[2] && conn[3]) {
-                return [need(pictures, 't_down')]
+                return [piece('t_down')]
             }
             if (conn[0] && conn[1] && conn[2]) {
-                return [need(pictures, 't_right')]
+                return [piece('t_right')]
             }
             if (conn[0] && conn[2] && conn[3]) {
-                return [need(pictures, 't_left')]
+                return [piece('t_left')]
             }
             if (conn[0] && conn[2]) {
                 // Only show window variant in continuous straight runs (3+ pipes)
@@ -2733,11 +2731,8 @@ function draw_pipe(e: PipePrototype): (data: IDrawData) => readonly SpriteData[]
                     }
                 }
                 return useWindow
-                    ? [
-                          need(pictures, 'vertical_window_background'),
-                          need(pictures, 'straight_vertical_window'),
-                      ]
-                    : [need(pictures, 'straight_vertical')]
+                    ? [piece('vertical_window_background'), piece('straight_vertical_window')]
+                    : [piece('straight_vertical')]
             }
             if (conn[1] && conn[3]) {
                 let useWindow = false
@@ -2755,38 +2750,35 @@ function draw_pipe(e: PipePrototype): (data: IDrawData) => readonly SpriteData[]
                     }
                 }
                 return useWindow
-                    ? [
-                          need(pictures, 'horizontal_window_background'),
-                          need(pictures, 'straight_horizontal_window'),
-                      ]
-                    : [need(pictures, 'straight_horizontal')]
+                    ? [piece('horizontal_window_background'), piece('straight_horizontal_window')]
+                    : [piece('straight_horizontal')]
             }
             if (conn[0] && conn[1]) {
-                return [need(pictures, 'corner_up_right')]
+                return [piece('corner_up_right')]
             }
             if (conn[0] && conn[3]) {
-                return [need(pictures, 'corner_up_left')]
+                return [piece('corner_up_left')]
             }
             if (conn[1] && conn[2]) {
-                return [need(pictures, 'corner_down_right')]
+                return [piece('corner_down_right')]
             }
             if (conn[2] && conn[3]) {
-                return [need(pictures, 'corner_down_left')]
+                return [piece('corner_down_left')]
             }
             if (conn[0]) {
-                return [need(pictures, 'ending_up')]
+                return [piece('ending_up')]
             }
             if (conn[2]) {
-                return [need(pictures, 'ending_down')]
+                return [piece('ending_down')]
             }
             if (conn[1]) {
-                return [need(pictures, 'ending_right')]
+                return [piece('ending_right')]
             }
             if (conn[3]) {
-                return [need(pictures, 'ending_left')]
+                return [piece('ending_left')]
             }
         }
-        return [need(pictures, 'straight_vertical_single')]
+        return [piece('straight_vertical_single')]
     }
 }
 function draw_pipe_to_ground(e: PipeToGroundPrototype): (data: IDrawData) => readonly SpriteData[] {
@@ -2851,7 +2843,11 @@ function draw_rail_support(e: RailSupportPrototype): (data: IDrawData) => readon
     return (data: IDrawData) => {
         const layers = (e as any).graphics_set.structure.layers
         if (!layers || layers.length === 0) return []
-        return [duplicateAndSetPropertyUsing(layers[0], 'x', 'width', data.dir / 4)]
+        // 8 frames in two rows cover half a turn, and opposite directions share one.
+        const frame = data.dir % layers[0].direction_count
+        const perRow = layers[0].line_length
+        const support = duplicateAndSetPropertyUsing(layers[0], 'x', 'width', frame % perRow)
+        return [setPropertyUsing(support, 'y', 'height', Math.floor(frame / perRow))]
     }
 }
 function draw_reactor(e: ReactorPrototype): (data: IDrawData) => readonly SpriteData[] {

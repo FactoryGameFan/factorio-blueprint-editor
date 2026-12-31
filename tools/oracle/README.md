@@ -63,8 +63,10 @@ This is the part that saves time, and it is not "open a disassembler":
 | `probe-pole-autoconnect.mjs`         | Which copper wires pasted poles make to poles already on the map (#343)       |
 | `probe-pole-autoconnect-limit.mjs`   | How `auto_connect_up_to_n_wires` caps auto-wiring, and at which end (#343)    |
 | `probe-pole-autoconnect-edges.mjs`   | Auto-wiring's tie order, power-switch copper, and mixed pole types (#343)     |
+| `probe-wire-reach.mjs`               | How far apart two entities can be and still take a wire                       |
 | `probe-mirroring.mjs`                | What `mirror` moves on an entity, what a flip does to it, and import (#612)   |
 | `probe-infinity-chest-modes.mjs`     | How 2.1 stores an infinity chest's logistic mode and requests (#611)          |
+| `probe-infinity-chest-switch.mjs`    | What switching that mode, or copying settings, does to its requests (#611)    |
 | `probe-copy-recipe-quality.mjs`      | Whether a settings paste carries a recipe's quality (#503)                    |
 | `probe-filter-quality.mjs`           | Quality on pasted requests and filters, and without a comparator (#503)       |
 | `probe-request-quality.mjs`          | Which qualities a chest can request, and what robots bring (#503)             |
@@ -72,6 +74,7 @@ This is the part that saves time, and it is not "open a disassembler":
 | `probe-signal-quality.mjs`           | Which icons can carry a quality, and how it is written (#713)                 |
 | `probe-rolling-stock-position.mjs`   | Whether a train half a tile off its place on the rail still builds (#573)     |
 | `probe-rolling-stock-direction.mjs`  | Which way a train faces when its string gives a `direction` (#551)            |
+| `probe-paste-onto-existing.mjs`      | Which wires a paste makes to an entity already where it lands                 |
 | `probe-turret-pipes.mjs`             | Where a flamethrower turret's pipes connect at each direction (#187)          |
 
 | `probe-cargo-bay-render.mjs` | What cargo bay arrangements actually look like in the game (#378) |

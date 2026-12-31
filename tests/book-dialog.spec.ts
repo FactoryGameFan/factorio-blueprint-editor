@@ -480,7 +480,9 @@ test.describe('rich-text tags in book row labels (#651)', () => {
         'Plain label',
     ]
 
-    test('draw as icons in the label, and unresolved tags are kept as typed', async ({ page }) => {
+    test('draw as icons in the label, and unresolved tags are written as words', async ({
+        page,
+    }) => {
         const errors: string[] = []
         page.on('pageerror', error => errors.push(error.message))
         await loadBlueprint(
@@ -495,9 +497,9 @@ test.describe('rich-text tags in book row labels (#651)', () => {
             ['Mix ', 'icon:water', ' and ', 'icon:signal-fuel'],
             ['icon:nauvis', ' Nauvis'],
             ['icon:legendary', ' ', 'icon:solar-system-edge', ' edge'],
-            ['[planet=no-such-planet]', ' ', '[quality=no-such-quality]', ' kept'],
-            ['[entity=character]', ' ', '[item=no-such-item]', ' kept'],
-            ['[color=red]Red[/color] plain'],
+            ['No such planet', ' ', 'No such quality', ' kept'],
+            ['Character', ' ', 'No such item', ' kept'],
+            ['Red', ' plain'],
             ['Plain label'],
         ])
         // Nothing here is the editor's fault, so nothing is warned about.

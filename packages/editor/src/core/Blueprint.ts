@@ -910,12 +910,12 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
 
         const rotates = isRotation(turn)
         const origin = this.exportOrigin
-        const tileOrigin = { x: Math.floor(origin.x), y: Math.floor(origin.y) }
+        const half = this.tileOffset()
         const grid = this.snapToGrid
         const absolute = grid !== undefined && this.absoluteSnapping
         const pivot = this.pivotFor()
-        const land = (p: IPoint, corner: IPoint): IPoint => {
-            const from = absolute ? corner : pivot
+        const from = absolute ? origin : pivot
+        const land = (p: IPoint): IPoint => {
             const to = turnPoint(
                 { x: p.x - from.x, y: p.y - from.y },
                 turn,
@@ -929,11 +929,11 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
             const copy = rotates
                 ? entity.getRotatedCopy(turn === 'rotate-counterclockwise')
                 : entity.getFlippedCopy(turn === 'flip-vertical')
-            placements.set(number, { ...copy.placement, position: land(entity.position, origin) })
+            placements.set(number, { ...copy.placement, position: land(entity.position) })
         }
         const tiles = this.tiles.valuesArray().map(tile => {
-            const to = land({ x: tile.x, y: tile.y }, tileOrigin)
-            return new Tile(turnedTile(tile.name), to.x, to.y)
+            const to = land({ x: tile.x + half.x, y: tile.y + half.y })
+            return new Tile(turnedTile(tile.name), to.x - half.x, to.y - half.y)
         })
 
         this.history.transaction('Turn blueprint', () => {
@@ -972,6 +972,22 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
         this.emit('turn', { x: after.x - before.x, y: after.y - before.y })
     }
 
+    /** Rail sizes here differ from the game's, so a load can draw entities half a tile off. */
+    private tileOffset(): IPoint {
+        const entity = this.entities.find(
+            e => !e.type.includes('rail') && !e.entityData.flags?.includes('placeable-off-grid')
+        )
+        if (!entity) {
+            const { x, y } = this.exportOrigin
+            return { x: x - Math.floor(x), y: y - Math.floor(y) }
+        }
+        const off = (at: number, size: number): number => Math.abs(at - size / 2) % 1
+        return {
+            x: off(entity.position.x, entity.size.x),
+            y: off(entity.position.y, entity.size.y),
+        }
+    }
+
     /** Reused while the blueprint stays near it, so that turning back restores every position. */
     private pivotFor(): IPoint {
         // The game lays a platform out from its hub, so the hub stays put.
@@ -979,9 +995,10 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
         if (hub) return { ...hub.position }
 
         const { x, y } = this.getMiddle()
+        const rail = this.getFirstRailRelatedEntityPos()
         const last = this.turnPivot
         if (last && Math.abs(last.x - x) <= 2 && Math.abs(last.y - y) <= 2) return last
-        this.turnPivot = turnPivotNear({ x, y }, this.getFirstRailRelatedEntityPos())
+        this.turnPivot = turnPivotNear({ x, y }, rail, this.tileOffset())
         return this.turnPivot
     }
 
@@ -1010,11 +1027,13 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
     /**
      * Where a cardinal straight rail on the same 2-tile grid as the first rail
      * would be, which is on odd coordinates in the game. Each rail type has its
-     * own half of that grid, so a rail's own position will not do.
+     * own half of that grid, so a rail's own position will not do. The game
+     * builds a landing pad and its bays on even coordinates of the same grid.
      */
     public getFirstRailRelatedEntityPos(): IPoint | undefined {
         for (const [, e] of this.entities) {
-            const half = railHalf(e.type, e.direction)
+            const pad = e.type === 'cargo-bay' || e.type === 'cargo-landing-pad'
+            const half = pad ? { x: 0, y: 0 } : railHalf(e.type, e.direction)
             if (half) {
                 return { x: e.position.x + half.x - 1, y: e.position.y + half.y - 1 }
             }

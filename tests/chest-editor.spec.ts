@@ -516,3 +516,41 @@ test('a storage chest, whose single slot needs no room, keeps the standard dialo
     expect(await dialogWidth(page)).toBe(BASE_DIALOG)
     expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([])
 })
+
+test('a filter index past every slot does not hang the dialog', async ({ page }) => {
+    const source = encode({
+        item: 'blueprint',
+        version: version(2, 0, 55),
+        icons: [{ index: 1, signal: { type: 'item', name: 'requester-chest' } }],
+        entities: [
+            {
+                entity_number: 1,
+                name: 'requester-chest',
+                position: { x: 0.5, y: 0.5 },
+                request_filters: {
+                    sections: [
+                        {
+                            index: 1,
+                            filters: [1, 2_000_000_000].map(index => ({
+                                index,
+                                name: index === 1 ? 'iron-plate' : 'copper-plate',
+                                quality: 'normal',
+                                comparator: '=',
+                                count: 1,
+                            })),
+                        },
+                    ],
+                },
+            },
+        ],
+    })
+    const errors = await load(page, source)
+
+    await openEditorOn(page, 1)
+
+    expect(await dialogCount(page)).toBe(1)
+    // The slots stop at the game's 1000, a hundred rows of ten.
+    const { height } = await renderedDialogBounds(page)
+    expect(height).toBeLessThan(110 * SLOT_PITCH)
+    expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([])
+})
