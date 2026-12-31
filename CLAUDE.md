@@ -748,7 +748,7 @@ against the CSP in `packages/website/public/_headers` that permits them.
   `try` (an `OverlayContainer` or `SafeIcon` boundary) that is a missing icon;
   on a path with none it loses the whole blueprint (#231 was this). Rich-text
   `[planet=...]`, `[space-location=...]` and `[quality=...]` tags draw as icons
-  too, through `richTextIcons.ts`; a name the data lacks is printed as typed.
+  too, through `richTextIcons.ts`; a name the data lacks is written as words.
   `item-request-proxy`, the root book icon, is still not exported.
 - `getDirName` throws on diagonal directions, so any `draw_*` that calls it
   renders a placeholder for a diagonally-placed entity. Around 20 call sites

@@ -14,6 +14,7 @@ import util from '../common/util'
 import { Entity } from '../core/Entity'
 import F from './controls/functions'
 import { Panel } from './controls/Panel'
+import { layoutRichTextBlock, richTextBlockHeight } from './controls/richTextLine'
 import { styles } from './style'
 import { suppliesEntity } from '../core/supplyArea'
 import { beltThroughput, inserterThroughput } from '../core/throughput'
@@ -93,10 +94,16 @@ function readModule(name: string): ReturnType<typeof getModule> | undefined {
     }
 }
 
+const INFO_WIDTH = 250
+const SCHEDULE_ICON_SIZE = 16
+
 export class EntityInfoPanel extends Panel {
     private title: Text
     private m_EntityName: Text
     private m_entityInfo: Text
+    /** A locomotive's schedule, whose station names hold rich text. */
+    private readonly m_Schedule = new Container()
+    private m_ScheduleText = ''
     private m_RecipeContainer: Container
     private m_RecipeIOContainer: Container
 
@@ -114,12 +121,11 @@ export class EntityInfoPanel extends Panel {
         this.m_EntityName = new Text({ text: '', style: styles.dialog.label })
         /*
             Wrapped at the panel's inner width, which only changes a line that
-            would otherwise run off the panel. A locomotive's schedule is the
-            text that needs it: a station name is free text of any length.
+            would otherwise run off the panel.
         */
         const infoStyle = styles.dialog.label.clone()
         infoStyle.wordWrap = true
-        infoStyle.wordWrapWidth = 250
+        infoStyle.wordWrapWidth = INFO_WIDTH
         infoStyle.breakWords = true
         this.m_entityInfo = new Text({ text: '', style: infoStyle })
         this.m_RecipeContainer = new Container()
@@ -128,6 +134,7 @@ export class EntityInfoPanel extends Panel {
         this.addChild(
             this.m_EntityName,
             this.m_entityInfo,
+            this.m_Schedule,
             this.m_RecipeContainer,
             this.m_RecipeIOContainer
         )
@@ -143,12 +150,14 @@ export class EntityInfoPanel extends Panel {
      * canvas. See tests/inserter-throughput.spec.ts.
      */
     public get infoText(): string {
-        return this.m_entityInfo.text
+        return this.m_ScheduleText || this.m_entityInfo.text
     }
 
     public updateVisualization(entity?: Entity): void {
         this.m_RecipeContainer.removeChildren()
         this.m_RecipeIOContainer.removeChildren()
+        for (const old of this.m_Schedule.removeChildren()) old.destroy({ children: true })
+        this.m_ScheduleText = ''
 
         if (!entity) {
             this.visible = false
@@ -388,13 +397,20 @@ export class EntityInfoPanel extends Panel {
         a handful of measurements rather than one per dropped line.
     */
     private showSchedule(entity: Entity, top: number): void {
-        this.m_entityInfo.position.set(10, top)
+        const style = styles.dialog.label
         const room = this.height - top - 10
-        const shown = truncateLines(scheduleLines(entity.schedule), candidate => {
-            this.m_entityInfo.text = candidate.join('\n')
-            return this.m_entityInfo.height <= room
+        const shown = truncateLines(
+            scheduleLines(entity.schedule),
+            candidate =>
+                richTextBlockHeight(candidate.join('\n'), style, SCHEDULE_ICON_SIZE, INFO_WIDTH) <=
+                room
+        )
+        this.m_ScheduleText = shown.join('\n')
+        const { block } = layoutRichTextBlock(this.m_ScheduleText, style, SCHEDULE_ICON_SIZE, {
+            maxWidth: INFO_WIDTH,
         })
-        this.m_entityInfo.text = shown.join('\n')
+        this.m_Schedule.position.set(10, top)
+        this.m_Schedule.addChild(block)
     }
 
     protected override setPosition(): void {
