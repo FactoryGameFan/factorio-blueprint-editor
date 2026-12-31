@@ -1,7 +1,11 @@
 import { Container } from 'pixi.js'
 import G from '../common/globals'
-import U from '../core/geometry'
-import { IConnection, IDrawableConnection, IEntityConnectionPoint } from '../core/WireConnections'
+import {
+    IConnection,
+    IDrawableConnection,
+    IEntityConnectionPoint,
+    WireConnections,
+} from '../core/WireConnections'
 import { Entity } from '../core/Entity'
 import { EntityContainer } from './EntityContainer'
 import { PaintContainer } from './PaintContainer'
@@ -68,16 +72,11 @@ export class PaintWireContainer extends PaintContainer {
             this.color
         )
 
-        // The anchored end, if the wire already has one. It is always an entity, so
-        // reach is measured between the two entities' positions.
+        // The anchored end, if the wire already has one, which is always an entity.
         const anchor = this.entity
         let connectionsReach = true
         if (anchor !== undefined && G.BPC.limitWireReach) {
-            connectionsReach &&= U.pointInCircle(
-                entity.position,
-                anchor.position,
-                Math.min(entity.maxWireDistance ?? Infinity, anchor.maxWireDistance ?? Infinity)
-            )
+            connectionsReach &&= WireConnections.reaches(entity, anchor)
         }
 
         this.cursorBox = this.bpc.overlayContainer.createCursorBox(

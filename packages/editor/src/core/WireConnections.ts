@@ -223,6 +223,9 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
      * shared here rather than on `Entity` because it is symmetric in the two
      * entities, where a method on one would have to pretend it belongs to
      * only one of them (issue #390).
+     *
+     * Two poles measure between their centers. Any other pair measures the gap
+     * between the two selection boxes. Measured in tools/oracle/probe-wire-reach.mjs.
      */
     public static reaches(
         a: Entity,
@@ -230,7 +233,20 @@ export class WireConnections extends EventEmitter<WireConnectionsEvents> {
         aPosition = a.position,
         bPosition = b.position
     ): boolean {
-        return U.pointInCircle(bPosition, aPosition, Math.min(a.maxWireDistance, b.maxWireDistance))
+        const reach = Math.min(a.maxWireDistance, b.maxWireDistance)
+        if (a.type === 'electric-pole' && b.type === 'electric-pole') {
+            return U.pointInCircle(bPosition, aPosition, reach)
+        }
+        const boxA = a.selectionBox
+        const boxB = b.selectionBox
+        const gap = (axis: 'x' | 'y'): number =>
+            Math.max(
+                0,
+                aPosition[axis] + boxA.min[axis] - bPosition[axis] - boxB.max[axis],
+                bPosition[axis] + boxB.min[axis] - aPosition[axis] - boxA.max[axis]
+            )
+        // The boxes hold tenths, so an exact reach can come out a hair over.
+        return Math.hypot(gap('x'), gap('y')) <= reach + 1e-6
     }
 
     public has(connection: IConnection): boolean {
